@@ -9,6 +9,8 @@ import com.jme3.app.StatsAppState;
 import com.jme3.asset.plugins.ClasspathLocator;
 import com.jme3.asset.plugins.FileLocator;
 import com.jme3.audio.AudioListenerState;
+import com.jme3.bullet.BulletAppState;
+import com.jme3.bullet.control.BetterCharacterControl;
 import com.jme3.input.ChaseCamera;
 import com.jme3.input.KeyInput;
 import com.jme3.input.MouseInput;
@@ -38,6 +40,8 @@ import java.util.Set;
 import java.util.prefs.BackingStoreException;
 import lombok.extern.log4j.Log4j2;
 import org.lwjgl.system.Configuration;
+import org.project.r0kshan.props.PropLayout;
+import org.project.r0kshan.props.PropsState;
 
 /**
  * Main class for JMonkey gamebase showcasing a minimal world with basic environnemental
@@ -45,8 +49,9 @@ import org.lwjgl.system.Configuration;
  */
 @Log4j2
 // ponytail: entry class wires the whole scene and the controls; split into AppStates when
-// it grows
-@SuppressWarnings({"PMD.ExcessiveImports", "PMD.TooManyMethods"})
+// it grows. The physical character pushed it over the GodClass limit: the player controls
+// (input, movement, jump, animation) are the next part to move into their own AppState.
+@SuppressWarnings({"PMD.ExcessiveImports", "PMD.TooManyMethods", "PMD.GodClass"})
 public class Gamebase extends SimpleApplication {
 
   private static final String TITLE = "Gamebase";
@@ -66,7 +71,9 @@ public class Gamebase extends SimpleApplication {
   private static final String JUMP_ANIM = "Jump_Over_Obstacle";
   private static final String MODEL = "model-anim-renamed.glb";
 
-  private static final float MOVE_SPEED = 20f;
+  // Metres per second: a jog, about 9.6 m/s when sprinting. Physics makes speed real now:
+  // much faster and the character launches off ramps and sends crates flying.
+  private static final float MOVE_SPEED = 6f;
   private static final float SPRINT_FACTOR = 1.6f;
   // Max character turn rate (radians/second). A constant rate, unlike easing, keeps up
   // exactly with any mouse turn slower than this; S still turns around in a sixth of a second.
@@ -77,7 +84,13 @@ public class Gamebase extends SimpleApplication {
   // Camera tilt speed while left click is held (ChaseCamera default is 1)
   private static final float CAM_TILT_FACTOR = 0.5f;
   private static final float CAMERA_MAX_TILT = 60f * FastMath.DEG_TO_RAD;
+  // Character collision capsule, in metres and kilograms: the model is about 1.7 m tall
+  private static final float CHARACTER_RADIUS = 0.4f;
+  private static final float CHARACTER_HEIGHT = 1.7f;
+  private static final float CHARACTER_MASS = 80f;
+
   private Spatial player;
+  private BetterCharacterControl playerControl;
   private AnimComposer composer;
 
   // Names of the mappings currently held down
@@ -171,9 +184,11 @@ public class Gamebase extends SimpleApplication {
     assetManager.registerLocator(assetsPath, ClasspathLocator.class);
 
     setupLighting();
+    setupPhysics();
     createGrassGround();
     createCharacter();
     setupChaseCamera();
+    stateManager.attach(new PropsState(PropLayout.testArea(), player::getWorldTranslation));
 
     initKeys();
 
@@ -199,6 +214,15 @@ public class Gamebase extends SimpleApplication {
     final AmbientLight ambient = new AmbientLight();
     ambient.setColor(ColorRGBA.White.mult(0.3f));  // Subtle ambient
     rootNode.addLight(ambient);
+  }
+
+  /**
+   * Starts the physics simulation, with a floor under the grass and F7 to show collision
+   * shapes.
+   */
+  public void setupPhysics() {
+    stateManager.attach(new BulletAppState());
+    stateManager.attach(new PhysicsWorldState());
   }
 
   /**
@@ -264,6 +288,13 @@ public class Gamebase extends SimpleApplication {
     }
 
     rootNode.attachChild(player);
+
+    // Walks, jumps and collides with the props; it moves the model, which keeps its rotation
+    // as the starting view direction
+    playerControl = new BetterCharacterControl(CHARACTER_RADIUS, CHARACTER_HEIGHT,
+        CHARACTER_MASS);
+    player.addControl(playerControl);
+    stateManager.getState(BulletAppState.class, true).getPhysicsSpace().add(playerControl);
   }
 
   /**
@@ -373,9 +404,12 @@ public class Gamebase extends SimpleApplication {
   }
 
   private void startJump() {
-    if (composer == null || composer.getAnimClip(JUMP_ANIM) == null) {
+    // No jumping in mid-air; the animation needs its clip
+    if (playerControl == null || !playerControl.isOnGround() || composer == null
+        || composer.getAnimClip(JUMP_ANIM) == null) {
       return;
     }
+    playerControl.jump();
     jumpTimeLeft = (float) composer.getAnimClip(JUMP_ANIM).getLength();
     // Restart the clip from frame 0 even if it was the last action played
     composer.setCurrentAction(JUMP_ANIM);
@@ -418,18 +452,21 @@ public class Gamebase extends SimpleApplication {
   }
 
   /** Steps a yaw angle toward a target the short way round, by at most maxStep radians. */
-  /* default */ static float turnToward(final float yaw, final float targetYaw, final float maxStep) {
+  /* default */ static float turnToward(final float yaw, final float targetYaw,
+      final float maxStep) {
     final float delta = FastMath.normalize(targetYaw - yaw, -FastMath.PI, FastMath.PI);
     return yaw + FastMath.clamp(delta, -maxStep, maxStep);
   }
 
   @Override
   public void simpleUpdate(final float tpf) {
-    if (player != null) {
+    if (playerControl != null) {
       tickJump(tpf);
       final Vector3f input = movementInput();
       if (input.lengthSquared() > 0) {
-        moveCharacter(player, input, tpf);
+        moveCharacter(playerControl, input, tpf);
+      } else {
+        playerControl.setWalkDirection(Vector3f.ZERO);
       }
     }
   }
@@ -445,10 +482,12 @@ public class Gamebase extends SimpleApplication {
   }
 
   /**
-   * Runs the character along the held direction, relative to the camera. Takes the character
-   * as a parameter because simpleUpdate has already checked that it isn't null.
+   * Runs the character along the held direction, relative to the camera. The physics control
+   * moves it, so it stops against walls and pushes props. Takes the control as a parameter
+   * because simpleUpdate has already checked that it isn't null.
    */
-  private void moveCharacter(final Spatial character, final Vector3f input, final float tpf) {
+  private void moveCharacter(final BetterCharacterControl control, final Vector3f input,
+      final float tpf) {
     // 1. Camera directions on the ground plane, so looking up or down doesn't lift the run
     final Vector3f camForward = cam.getDirection().clone().setY(0).normalizeLocal();
     final Vector3f camLeft = cam.getLeft().clone().setY(0).normalizeLocal();
@@ -457,12 +496,13 @@ public class Gamebase extends SimpleApplication {
 
     // 2. Run that way; S turns the character around toward the camera
     final float speed = held.contains(SPRINT) ? MOVE_SPEED * SPRINT_FACTOR : MOVE_SPEED;
-    character.move(walk.mult(speed * tpf));
+    control.setWalkDirection(walk.mult(speed));
 
     // 3. Turn smoothly to face the run direction
-    final Vector3f facing = forwardOf(character);
+    final Vector3f facing = control.getViewDirection();
     final float yaw = turnToward(FastMath.atan2(facing.x, facing.z),
         FastMath.atan2(walk.x, walk.z), FACING_TURN_SPEED * tpf);
-    character.setLocalRotation(new Quaternion().fromAngleAxis(yaw, Vector3f.UNIT_Y));
+    control.setViewDirection(
+        new Quaternion().fromAngleAxis(yaw, Vector3f.UNIT_Y).mult(Vector3f.UNIT_Z));
   }
 }

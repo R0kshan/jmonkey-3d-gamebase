@@ -26,10 +26,14 @@ Current state:
 
 - A grass ground plane, directional and ambient lighting.
 - A humanoid GLB model animated through `AnimComposer` (idle, run, jump clips).
+- Physics with Minie (Bullet): a solid floor, and a `BetterCharacterControl` capsule on the
+  character, so it collides with the world, pushes props and jumps for real.
 - Action-game controls in the style of Elden Ring or Skyrim: the mouse always turns the camera,
   WASD moves relative to the camera, the character turns to face where it runs, Left Shift
-  sprints, Space plays the jump animation (no physics yet). Holding left click lets the mouse
-  tilt the camera up and down.
+  sprints, Space jumps. Holding left click lets the mouse tilt the camera up and down.
+- A test course of low-poly props around the start (stacks, ramps, stairs, rocks, collectible
+  coins and gems with an on-screen counter); see [docs/PROPS.md](docs/PROPS.md). F7 draws the
+  collision shapes.
 - A startup settings dialog that remembers the player's choices.
 - In-game profiling: F6 toggles the detailed profiler, F5 the stats overlay.
 
@@ -40,6 +44,7 @@ Current state:
 | Language | Java 21 |
 | Build | Maven |
 | Engine | jMonkeyEngine 3.8.1-stable (core, desktop, lwjgl3, plugins, awt-dialogs) |
+| Physics | Minie 9.0.2 (Bullet; Maven pulls in the desktop native libraries with it) |
 | Logging | Log4j2 2.25.3, configured in `src/main/resources/log4j2.xml` |
 | Boilerplate | Lombok (`@Log4j2`) |
 | Tests | JUnit 3.8.1 (`junit.framework.TestCase`) |
@@ -52,8 +57,18 @@ Current state:
 - `src/main/java/org/project/r0kshan/Gamebase.java`: the application. It extends
   `SimpleApplication` and wires the scene, the camera and the controls. Split it into jME
   `AppState` classes as it grows rather than adding more to it.
-- `src/main/resources/assets/`: models (`Models/Humanoid/*.glb`), materials and textures.
+- `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
+  physics debug view.
+- `src/main/java/org/project/r0kshan/props/`: the physics test props: their types and bodies
+  (`PropType`), where they go (`PropLayout`), how they are built (`PropFactory`), pickups
+  (`CollectibleControl`) and the app state that places them (`PropsState`).
+- `src/main/resources/assets/`: models (`Models/Humanoid/*.glb`, `Models/Props/*.glb`),
+  materials and textures.
+- `tools/blender/`: scripts that generate the prop models and their preview image.
 - `src/test/java/org/project/r0kshan/`: unit tests for logic that does not need a display.
+  Physics tests load the Bullet native library themselves
+  (`NativeLibraryLoader.loadNativeLibrary("bulletjme", true)`), and load assets through
+  `TestAssets`, which roots the classpath locator at `assets/`.
 - `config/`: Checkstyle, PMD and SpotBugs rulesets and exclusions.
 
 ## Build, check and run

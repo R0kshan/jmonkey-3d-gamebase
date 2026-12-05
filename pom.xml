@@ -77,6 +77,13 @@
             <version>${jmonkey-version}</version>
         </dependency>
 
+        <!-- Physics: Bullet through Minie, which bundles the desktop native libraries -->
+        <dependency>
+            <groupId>com.github.stephengold</groupId>
+            <artifactId>Minie</artifactId>
+            <version>9.0.2</version>
+        </dependency>
+
         <!-- Startup settings dialog (resolution, fullscreen, vsync, anti-aliasing) -->
         <dependency>
             <groupId>org.jmonkeyengine</groupId>

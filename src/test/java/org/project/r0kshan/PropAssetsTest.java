@@ -1,7 +1,6 @@
 package org.project.r0kshan;
 
 import com.jme3.asset.AssetManager;
-import com.jme3.asset.DesktopAssetManager;
 import com.jme3.bounding.BoundingBox;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
@@ -32,8 +31,7 @@ public class PropAssetsTest extends TestCase {
 
   @Override
   protected void setUp() {
-    // Registers the desktop loaders (glTF included) and the classpath locator; no display needed
-    assetManager = new DesktopAssetManager(true);
+    assetManager = TestAssets.create();
   }
 
   private BoundingBox boundsOf(final String prop) {
