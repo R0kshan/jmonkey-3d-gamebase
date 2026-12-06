@@ -27,18 +27,16 @@ Current state:
 - A grass ground plane, a sun, ambient light, and a fill light for the PBR (glTF) materials,
   which ignore ambient light.
 - A low-poly mannequin character with idle, run, sprint, push, jump, fall, pick-up and
-  climbing animations, chosen from what the character is doing; see
-  [docs/CHARACTER.md](docs/CHARACTER.md).
+  climbing animations, chosen from what the character is doing.
 - Tomb Raider-style climbing on interactables marked climbable: grab ledges, hang, shimmy, pull up,
-  and climb a rock wall freely; see [docs/CLIMBING.md](docs/CLIMBING.md).
+  and climb a rock wall freely.
 - Physics with Minie (Bullet): a solid floor, and a `BetterCharacterControl` capsule on the
   character, so it collides with the world, pushes interactables and jumps for real.
 - Action-game controls in the style of Elden Ring or Skyrim: the mouse always turns the camera,
   WASD moves relative to the camera, the character turns to face where it runs, Left Shift
   sprints, Space jumps. Holding left click lets the mouse tilt the camera up and down.
 - A test course of low-poly interactables around the start (stacks, ramps, stairs, rocks,
-  collectible coins and gems with an on-screen counter); see
-  [docs/INTERACTABLES.md](docs/INTERACTABLES.md). F7 draws the collision shapes.
+  collectible coins and gems with an on-screen counter). F7 draws the collision shapes.
 - A startup settings dialog that remembers the player's choices.
 - In-game profiling: F6 toggles the detailed profiler, F5 the stats overlay.
 

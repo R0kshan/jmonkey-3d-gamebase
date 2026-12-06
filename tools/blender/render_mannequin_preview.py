@@ -1,4 +1,5 @@
-"""Renders each mannequin animation as a strip of frames into docs/images/mannequin.png.
+"""Renders each mannequin animation as a strip of frames into mannequin.png
+in the current directory.
 
 Run from the repository root after generate_mannequin.py, with python3 (bpy and Pillow
 installed). It imports the exported .glb, so the sheet shows what the game will load.
@@ -12,7 +13,7 @@ from mathutils import Vector
 from PIL import Image, ImageDraw, ImageFont
 
 MODEL = Path("src/main/resources/assets/Models/Mannequin/Mannequin.glb")
-SHEET = Path("docs/images/mannequin.png")
+SHEET = Path("mannequin.png")
 FRAMES_PER_ROW = 6
 CELL = 220
 LABEL_WIDTH = 130

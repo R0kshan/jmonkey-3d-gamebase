@@ -1,9 +1,9 @@
 """Renders a 3/4 view of each interactable and tiles them, labelled, into
-docs/images/interactables.png.
+interactables.png in the current directory.
 
 Run from the repository root after generate_interactables.py, with python3 (bpy and Pillow
 installed). Each thumbnail is framed on its own interactable, so sizes are not comparable
-between thumbnails; see docs/INTERACTABLES.md for real dimensions.
+between thumbnails.
 """
 import math
 import tempfile
@@ -51,4 +51,4 @@ for i, path in enumerate(INTERACTABLES):
     sheet.paste(thumb, (x, y), thumb)
     w = draw.textlength(path.stem, font=font)
     draw.text((x + (THUMB - w) / 2, y + THUMB), path.stem, fill=(60, 60, 60), font=font)
-sheet.save("docs/images/interactables.png", optimize=True)
+sheet.save("interactables.png", optimize=True)

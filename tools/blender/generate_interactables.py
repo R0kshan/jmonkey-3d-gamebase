@@ -5,7 +5,7 @@ Run from the repository root, with either:
     blender -b -P tools/blender/generate_interactables.py
 
 Units are metres. Blender is Z-up; the glTF exporter converts to jME's Y-up.
-Origins follow one rule (see docs/INTERACTABLES.md): interactables meant to move (dynamic
+Origins follow one rule: interactables meant to move (dynamic
 rigid bodies) have their origin at the centre of the mesh, because Bullet uses the origin as the
 centre of mass; static interactables have it at the centre of their base, so placing them at
 y = 0 sits them on the ground.
