@@ -52,6 +52,7 @@ public class ClimbControlTest extends TestCase {
     world.attachChild(character);
     character.setLocalTranslation(0f, 0f, distance);
     body = new BetterCharacterControl(0.4f, 1.7f, 80f);
+    body.getRigidBody().setFriction(0f);
     character.addControl(body);
     body.setViewDirection(new Vector3f(0f, 0f, -1f));
     climb = new ClimbControl(input::get);

@@ -59,11 +59,14 @@ Current state:
 
 ## Repository layout
 
-- `src/main/java/org/project/r0kshan/Gamebase.java`: the application. It extends
-  `SimpleApplication` and wires the scene, the camera and the controls. Split it into jME
-  `AppState` classes as it grows rather than adding more to it.
+- `src/main/java/org/project/r0kshan/Gamebase.java`: the application. It starts the game and
+  attaches the app states; add new features as their own `AppState` rather than here.
+- `src/main/java/org/project/r0kshan/SceneState.java`: the grass ground and the lights.
 - `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
   physics debug view.
+- `src/main/java/org/project/r0kshan/player/`: the player's character (`PlayerState`): its
+  keys (`PlayerInput`), running relative to the camera (`Steering`) and the camera that follows
+  it (`ThirdPersonCamera`).
 - `src/main/java/org/project/r0kshan/character/`: the character's animations: the clips
   (`CharacterClip`), which one fits the current motion (`Motion`), and the control that plays
   them (`CharacterAnimationControl`).
@@ -100,8 +103,9 @@ Current state:
 - Commit messages follow Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`.
 - Lines are at most 100 characters (Checkstyle and PMD both enforce it).
 - Keep logic that can be tested without a display in small package-private methods marked
-  `/* default */` (required by PMD), and cover it in `src/test`. `Gamebase.java` is excluded
-  from coverage because it needs a display.
+  `/* default */` (required by PMD), and cover it in `src/test`. `Gamebase`, `SceneState`,
+  `PlayerState` and `ThirdPersonCamera` are excluded from coverage because they need a display.
 - Key mappings use physical key positions: `KeyInput.KEY_W` is the Z key on an AZERTY keyboard.
-- Tuning values (speeds, camera sensitivity, tilt limits) are named constants at the top of
-  `Gamebase`; change them there rather than adding inline numbers.
+- Tuning values are named constants at the top of the class that uses them: speeds in
+  `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`.
+  Change them there rather than adding inline numbers.

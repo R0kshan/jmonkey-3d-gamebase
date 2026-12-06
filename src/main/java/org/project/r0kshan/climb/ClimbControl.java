@@ -24,7 +24,6 @@ public class ClimbControl extends AbstractControl {
 
   private final Supplier<ClimbInput> input;
   private BetterCharacterControl body;
-  private float groundFriction;
   private ClimbPhase phase = ClimbPhase.NONE;
   private Ledge ledge;
   private ClimbPath climbPath;
@@ -42,9 +41,6 @@ public class ClimbControl extends AbstractControl {
     super.setSpatial(newSpatial);
     if (newSpatial != null) {
       body = newSpatial.getControl(BetterCharacterControl.class);
-      if (body != null) {
-        groundFriction = body.getRigidBody().getFriction();
-      }
     }
   }
 
@@ -100,11 +96,8 @@ public class ClimbControl extends AbstractControl {
   }
 
   private void tryToGrab(final BetterCharacterControl character, final float tpf) {
-    final boolean moving = input.get().moving();
-    final boolean standingStill = character.isOnGround() && !moving;
-    character.getRigidBody().setFriction(standingStill ? groundFriction : 0f);
     regrabDelay = Math.max(0f, regrabDelay - tpf);
-    if (regrabDelay <= 0 && moving) {
+    if (regrabDelay <= 0 && input.get().moving()) {
       final Vector3f feet = spatial.getWorldTranslation().clone();
       final PhysicsSpace space = character.getPhysicsSpace();
       final Vector3f view = character.getViewDirection();

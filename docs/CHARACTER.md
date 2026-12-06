@@ -66,7 +66,7 @@ blender -b -P tools/blender/render_mannequin_preview.py
 
 (or `python3` with Blender as a Python module, as in [INTERACTABLES.md](INTERACTABLES.md)).
 
-To use another character, point `MODEL` in `Gamebase` at it and give its clips the names in
+To use another character, point `MODEL` in `PlayerState` at it and give its clips the names in
 `CharacterClip`. Missing clips are skipped rather than failing, and pick-ups need a joint named
 `Spine` for the upper-body layer. Free CC0 low-poly characters with matching animations exist,
 for example the Quaternius packs; Mixamo animations can be retargeted in Blender.
