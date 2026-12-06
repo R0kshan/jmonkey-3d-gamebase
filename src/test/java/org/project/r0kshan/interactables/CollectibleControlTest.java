@@ -49,7 +49,7 @@ public class CollectibleControlTest extends TestCase {
     collectFrom(new Vector3f(5f, 0f, 0f));
     assertSame(world, item.getParent());
     assertEquals(0, pickups.get());
-    assertFalse("spins", item.getLocalRotation().getY() == 0f);
+    assertTrue("spins", Math.abs(item.getLocalRotation().getY()) > 0f);
   }
 
   public void testHudShowsProgress() {

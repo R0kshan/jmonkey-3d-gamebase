@@ -17,7 +17,7 @@ public final class ThirdPersonCamera extends ChaseCamera {
   private static final float TILT_FACTOR = 0.5f;
   private static final float DEFAULT_TILT = 0.2f;
   private static final float MAX_TILT = 60f * FastMath.DEG_TO_RAD;
-  private static final float DISTANCE = 6f;
+  private static final float FOLLOW_DISTANCE = 6f;
   private static final Vector3f LOOK_AT_OFFSET = new Vector3f(0, 1f, 0);
 
   private final BooleanSupplier tilting;
@@ -36,7 +36,7 @@ public final class ThirdPersonCamera extends ChaseCamera {
     chase.setDefaultHorizontalRotation(behindAngle(Vector3f.UNIT_Z));
     chase.setDefaultVerticalRotation(DEFAULT_TILT);
     chase.setMaxVerticalRotation(MAX_TILT);
-    chase.setDefaultDistance(DISTANCE);
+    chase.setDefaultDistance(FOLLOW_DISTANCE);
     chase.setLookAtOffset(LOOK_AT_OFFSET);
     chase.setDragToRotate(false);
     chase.setTrailingEnabled(false);
