@@ -1,9 +1,9 @@
-package org.project.r0kshan.props;
+package org.project.r0kshan.interactables;
 
 /**
- * How a prop takes part in the world, which also decides where its model's origin sits.
+ * How an interactable takes part in the world, which also decides where its model's origin sits.
  */
-public enum PropKind {
+public enum InteractableKind {
   /** Never moves; other bodies collide with it. Origin at the centre of its base. */
   STATIC(false, true),
   /** Moved by gravity, collisions and the character. Origin at its centre of mass. */
@@ -18,33 +18,34 @@ public enum PropKind {
   private final boolean centred;
   private final boolean solid;
 
-  PropKind(final boolean centred, final boolean solid) {
+  InteractableKind(final boolean centred, final boolean solid) {
     this.centred = centred;
     this.solid = solid;
   }
 
   /**
-   * Whether props of this kind get a rigid body that collides with the rest of the world.
+   * Whether interactables of this kind get a rigid body that collides with the rest of the world.
    *
-   * @return true for static and dynamic props
+   * @return true for static and dynamic interactables
    */
   public boolean isSolid() {
     return solid;
   }
 
   /**
-   * Whether the character can grab this prop's ledges.
+   * Whether the character can grab this interactable's ledges.
    *
-   * @return true for climbable props and climbing walls
+   * @return true for climbable interactables and climbing walls
    */
   public boolean isClimbable() {
     return this == CLIMBABLE || this == CLIMBING_WALL;
   }
 
   /**
-   * Height to give the model's origin so that the bottom of the prop rests at the base height.
+   * Height to give the model's origin so that the bottom of the interactable rests at the base
+   * height.
    *
-   * @param baseHeight height of the bottom of the prop
+   * @param baseHeight height of the bottom of the interactable
    * @param halfHeight half of the model's height
    * @return the height of the model's origin
    */

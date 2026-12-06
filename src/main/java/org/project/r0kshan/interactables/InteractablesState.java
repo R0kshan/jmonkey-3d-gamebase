@@ -1,4 +1,4 @@
-package org.project.r0kshan.props;
+package org.project.r0kshan.interactables;
 
 import com.jme3.app.Application;
 import com.jme3.app.SimpleApplication;
@@ -15,19 +15,19 @@ import java.util.function.Supplier;
 import lombok.extern.log4j.Log4j2;
 
 /**
- * Places the props in the world and counts the collectibles picked up, shown in a corner of
+ * Places the interactables in the world and counts the collectibles picked up, shown in a corner of
  * the screen. Needs a {@link BulletAppState} attached before it.
  */
 @Log4j2
-public class PropsState extends BaseAppState {
+public class InteractablesState extends BaseAppState {
 
   private static final String HUD_FONT = "Interface/Fonts/Default.fnt";
   private static final float HUD_MARGIN = 10f;
 
-  private final List<PropPlacement> layout;
+  private final List<Placement> layout;
   private final Supplier<Vector3f> collectorLocation;
   private final Runnable onCollected;
-  private final Node propsNode = new Node("Props");
+  private final Node propsNode = new Node("Interactables");
   private BitmapText hud;
   private int collected;
   private int collectibleCount;
@@ -35,12 +35,12 @@ public class PropsState extends BaseAppState {
   /**
    * Creates the state.
    *
-   * @param layout the props to place
+   * @param layout the interactables to place
    * @param collectorLocation world location of the character that picks up collectibles, at
    *     its feet
    * @param onCollected called each time the character picks something up
    */
-  public PropsState(final List<PropPlacement> layout,
+  public InteractablesState(final List<Placement> layout,
       final Supplier<Vector3f> collectorLocation, final Runnable onCollected) {
     super();
     this.layout = List.copyOf(layout);
@@ -51,27 +51,27 @@ public class PropsState extends BaseAppState {
   @Override
   protected void initialize(final Application app) {
     final AssetManager assets = app.getAssetManager();
-    for (final PropPlacement placement : layout) {
+    for (final Placement placement : layout) {
       propsNode.attachChild(createProp(assets, placement));
     }
     hud = new BitmapText(assets.loadFont(HUD_FONT));
     hud.setLocalTranslation(HUD_MARGIN, app.getCamera().getHeight() - HUD_MARGIN, 0);
     updateHud();
-    log.info("Placed {} props", layout.size());
+    log.info("Placed {} interactables", layout.size());
   }
 
-  private Spatial createProp(final AssetManager assets, final PropPlacement placement) {
-    final Spatial prop = PropFactory.create(assets, placement);
-    if (placement.type().getKind() == PropKind.COLLECTIBLE) {
+  private Spatial createProp(final AssetManager assets, final Placement placement) {
+    final Spatial interactable = InteractableFactory.create(assets, placement);
+    if (placement.type().getKind() == InteractableKind.COLLECTIBLE) {
       collectibleCount++;
-      prop.addControl(new CollectibleControl(collectorLocation, this::countCollected));
+      interactable.addControl(new CollectibleControl(collectorLocation, this::countCollected));
     }
-    return prop;
+    return interactable;
   }
 
   @Override
   protected void cleanup(final Application app) {
-    // Nothing to release: onDisable already took the props out of the scene and physics
+    // Nothing to release: onDisable already took the interactables out of the scene and physics
   }
 
   @Override

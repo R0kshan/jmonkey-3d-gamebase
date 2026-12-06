@@ -1,4 +1,4 @@
-package org.project.r0kshan.props;
+package org.project.r0kshan.interactables;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.bounding.BoundingBox;
@@ -10,27 +10,28 @@ import java.util.Optional;
 import org.project.r0kshan.climb.Climbable;
 
 /**
- * Builds props: loads the model, gives solid props a rigid body, and puts them in place.
+ * Builds interactables: loads the model, gives solid interactables a rigid body, and puts them in
+ * place.
  */
-public final class PropFactory {
+public final class InteractableFactory {
 
-  private PropFactory() {
+  private InteractableFactory() {
     // Static factory only
   }
 
   /**
-   * Builds one prop. Solid props carry a {@link RigidBodyControl}; add the spatial to a
-   * {@code PhysicsSpace} (for example with {@code addAll}) to make it collide.
+   * Builds one interactable. Solid interactables carry a {@link RigidBodyControl}; add the spatial
+   * to a {@code PhysicsSpace} (for example with {@code addAll}) to make it collide.
    *
    * @param assets the asset manager that loads the model
-   * @param placement which prop and where
-   * @return the prop's spatial, named after its model and not attached to any node
+   * @param placement which interactable and where
+   * @return the interactable's spatial, named after its model and not attached to any node
    */
-  public static Spatial create(final AssetManager assets, final PropPlacement placement) {
-    final PropType type = placement.type();
+  public static Spatial create(final AssetManager assets, final Placement placement) {
+    final InteractableType type = placement.type();
     final Spatial model = assets.loadModel(type.getAssetPath());
     model.setName(type.getModelName());
-    if (type.getKind() == PropKind.CLIMBING_WALL) {
+    if (type.getKind() == InteractableKind.CLIMBING_WALL) {
       Climbable.markWall(model);
     } else if (type.getKind().isClimbable()) {
       Climbable.mark(model);

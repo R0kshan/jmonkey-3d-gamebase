@@ -2,7 +2,7 @@
 
 The character climbs like in Tomb Raider: it grabs ledges it runs or jumps into, hangs,
 shimmies along them and pulls itself up, and it climbs rock walls freely, up, down and
-sideways. Only props marked climbable can be climbed; ledges have a yellow top, and the rock
+sideways. Only interactables marked climbable can be climbed; ledges have a yellow top, and the rock
 wall has orange holds, so players can see what to grab.
 
 ![Climbing ledges in the game](images/climbing-in-game.png)
@@ -28,9 +28,9 @@ wall has orange holds, so players can see what to grab.
 A jump reaches about 1.2 m, so the highest ledge the character can grab is about 3.5 m above
 the ground.
 
-## The climbing props
+## The climbing interactables
 
-| Prop | Size (m) | Ledge height | Tests |
+| Interactable | Size (m) | Ledge height | Tests |
 |------|----------|--------------|-------|
 | `ClimbBlockLow` | 2 × 1.2 × 1.5 | 1.2 m | Climbing straight on |
 | `ClimbBlock` | 2 × 2 × 2 | 2 m | Grabbing from the ground, hanging, pulling up |
@@ -39,8 +39,8 @@ the ground.
 | `RockWall` | 6 × 6 × 1.4 | 6 m | Free climbing up, down and sideways, then pulling up; a gem on top |
 
 They stand east of the start (x = 19 to 30), with gems on top of the ledge wall, the tower
-and the rock wall. Any other prop can be made climbable with the `CLIMBABLE` kind in
-`PropType` (ledges only) or `CLIMBING_WALL` (its whole face).
+and the rock wall. Any other interactable can be made climbable with the `CLIMBABLE` kind in
+`InteractableType` (ledges only) or `CLIMBING_WALL` (its whole face).
 
 ## How it works
 
@@ -67,7 +67,7 @@ and the rock wall. Any other prop can be made climbable with the `CLIMBABLE` kin
   ledges; the character control steers by velocity, so friction only matters for standing still
   on slopes.
 
-`ClimbControlTest` climbs the real props in a physics space: grab and pull up, climb straight
+`ClimbControlTest` climbs the real interactables in a physics space: grab and pull up, climb straight
 onto the low block, jump to the ledge wall, shimmy to its end and let go, climb the rock wall
 up and down, sideways to its edge and over its top, jump off it, and check that an ordinary
 wall is not climbable.

@@ -1,4 +1,4 @@
-package org.project.r0kshan.props;
+package org.project.r0kshan.interactables;
 
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
@@ -58,6 +58,6 @@ public class CollectibleControlTest extends TestCase {
   }
 
   public void testHudShowsProgress() {
-    assertEquals("Collected: 2 / 8", PropsState.hudText(2, 8));
+    assertEquals("Collected: 2 / 8", InteractablesState.hudText(2, 8));
   }
 }

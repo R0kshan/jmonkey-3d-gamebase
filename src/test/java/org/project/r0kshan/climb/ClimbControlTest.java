@@ -13,14 +13,14 @@ import com.jme3.system.NativeLibraryLoader;
 import java.util.concurrent.atomic.AtomicReference;
 import junit.framework.TestCase;
 import org.project.r0kshan.TestAssets;
-import org.project.r0kshan.props.PropFactory;
-import org.project.r0kshan.props.PropPlacement;
-import org.project.r0kshan.props.PropType;
+import org.project.r0kshan.interactables.InteractableFactory;
+import org.project.r0kshan.interactables.Placement;
+import org.project.r0kshan.interactables.InteractableType;
 
 /**
- * Climbs the real climbing props in a physics space, frame by frame as the game does.
+ * Climbs the real climbing interactables in a physics space, frame by frame as the game does.
  *
- * <p>Each prop is placed at the origin, so its front wall faces +Z; the character starts in
+ * <p>Each interactable is placed at the origin, so its front wall faces +Z; the character starts in
  * front of it facing -Z, and the test holds the controls the player would.
  */
 public class ClimbControlTest extends TestCase {
@@ -53,9 +53,9 @@ public class ClimbControlTest extends TestCase {
     space.destroy();
   }
 
-  /** Puts one prop at the origin and the character facing it, a few metres in front. */
-  private void standBefore(final PropType prop, final float distance) {
-    world.attachChild(PropFactory.create(assets, PropPlacement.place(prop, 0f, 0f)));
+  /** Puts one interactable at the origin and the character facing it, a few metres in front. */
+  private void standBefore(final InteractableType interactable, final float distance) {
+    world.attachChild(InteractableFactory.create(assets, Placement.place(interactable, 0f, 0f)));
     world.attachChild(character);
     character.setLocalTranslation(0f, 0f, distance);
     body = new BetterCharacterControl(0.4f, 1.7f, 80f);
@@ -82,7 +82,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   public void testRunningIntoAHeadHighLedgeGrabsIt() {
-    standBefore(PropType.CLIMB_BLOCK, 3f);
+    standBefore(InteractableType.CLIMB_BLOCK, 3f);
     input.set(FORWARD);
     run(1.5f);
     assertEquals(ClimbPhase.HANGING, climb.getPhase());
@@ -91,7 +91,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   public void testClimbUpEndsStandingOnTop() {
-    standBefore(PropType.CLIMB_BLOCK, 3f);
+    standBefore(InteractableType.CLIMB_BLOCK, 3f);
     input.set(FORWARD);
     run(1.5f);
     input.set(IDLE);
@@ -106,7 +106,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   public void testWaistHighLedgeIsClimbedStraightOnto() {
-    standBefore(PropType.CLIMB_BLOCK_LOW, 2.5f);
+    standBefore(InteractableType.CLIMB_BLOCK_LOW, 2.5f);
     input.set(FORWARD);
     run(1f);
     assertEquals(ClimbPhase.CLIMBING_UP, climb.getPhase());
@@ -116,7 +116,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   public void testJumpGrabShimmyAndDrop() {
-    standBefore(PropType.LEDGE_WALL, 1f);
+    standBefore(InteractableType.LEDGE_WALL, 1f);
     input.set(FORWARD);
     run(0.3f);
     body.jump();
@@ -142,7 +142,7 @@ public class ClimbControlTest extends TestCase {
 
   /** Runs into the rock wall and holds on to it. */
   private void holdOnToRockWall() {
-    standBefore(PropType.ROCK_WALL, 2f);
+    standBefore(InteractableType.ROCK_WALL, 2f);
     input.set(FORWARD);
     run(1f);
     assertEquals(ClimbPhase.WALL_HOLDING, climb.getPhase());
@@ -198,7 +198,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   public void testOrdinaryWallsAreNotClimbable() {
-    standBefore(PropType.WALL, 2f);
+    standBefore(InteractableType.WALL, 2f);
     input.set(FORWARD);
     run(1.5f);
     assertEquals(ClimbPhase.NONE, climb.getPhase());

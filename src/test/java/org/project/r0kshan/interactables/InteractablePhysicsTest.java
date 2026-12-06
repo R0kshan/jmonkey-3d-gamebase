@@ -1,4 +1,4 @@
-package org.project.r0kshan.props;
+package org.project.r0kshan.interactables;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.bullet.PhysicsSpace;
@@ -18,10 +18,10 @@ import org.project.r0kshan.TestAssets;
 
 /**
  * Drops the whole test course into a real physics space and lets it run, as the game does but
- * without a display: props must settle where they were placed instead of sinking through the
- * floor or exploding out of each other.
+ * without a display: interactables must settle where they were placed instead of sinking through
+ * the floor or exploding out of each other.
  */
-public class PropPhysicsTest extends TestCase {
+public class InteractablePhysicsTest extends TestCase {
 
   private static final float STEP = 1f / 60f;
   private static final int SIMULATED_SECONDS = 4;
@@ -39,8 +39,8 @@ public class PropPhysicsTest extends TestCase {
         new PlaneCollisionShape(new Plane(Vector3f.UNIT_Y, 0f)), PhysicsBody.massForStatic));
 
     final AssetManager assets = TestAssets.create();
-    for (final PropPlacement placement : PropLayout.testArea()) {
-      course.attachChild(PropFactory.create(assets, placement));
+    for (final Placement placement : InteractableLayout.testArea()) {
+      course.attachChild(InteractableFactory.create(assets, placement));
     }
     space.addAll(course);
     for (int step = 0; step < SIMULATED_SECONDS / STEP; step++) {
@@ -53,50 +53,50 @@ public class PropPhysicsTest extends TestCase {
     space.destroy();
   }
 
-  private List<Vector3f> locationsOf(final PropType type) {
+  private List<Vector3f> locationsOf(final InteractableType type) {
     return course.getChildren().stream()
-        .filter(prop -> type.getModelName().equals(prop.getName()))
-        .map(prop -> prop.getControl(RigidBodyControl.class).getPhysicsLocation())
+        .filter(interactable -> type.getModelName().equals(interactable.getName()))
+        .map(interactable -> interactable.getControl(RigidBodyControl.class).getPhysicsLocation())
         .toList();
   }
 
   public void testNothingFallsThroughTheFloor() {
-    for (final Spatial prop : course.getChildren()) {
-      final RigidBodyControl body = prop.getControl(RigidBodyControl.class);
-      // Static props have their origin on the floor and never move; check the moving ones
+    for (final Spatial interactable : course.getChildren()) {
+      final RigidBodyControl body = interactable.getControl(RigidBodyControl.class);
+      // Static interactables have their origin on the floor and never move; check the moving ones
       if (body != null && body.isDynamic()) {
-        assertTrue(prop.getName() + " sank to " + body.getPhysicsLocation(),
+        assertTrue(interactable.getName() + " sank to " + body.getPhysicsLocation(),
             body.getPhysicsLocation().y > 0);
       }
     }
   }
 
-  /** Checks a stack standing at (x, z) in the layout still has one prop on top of another. */
-  private void assertStackStands(final PropType type, final float height, final float x,
+  /** Checks a stack at (x, z) in the layout still has one interactable on top of another. */
+  private void assertStackStands(final InteractableType type, final float height, final float x,
       final float z) {
     final List<Vector3f> stack = locationsOf(type).stream()
-        .filter(prop -> prop.distance(new Vector3f(x, prop.y, z)) < 1f)
-        .sorted(Comparator.comparingDouble(prop -> prop.y))
+        .filter(interactable -> interactable.distance(new Vector3f(x, interactable.y, z)) < 1f)
+        .sorted(Comparator.comparingDouble(interactable -> interactable.y))
         .toList();
     for (int level = 0; level < stack.size(); level++) {
-      final Vector3f prop = stack.get(level);
+      final Vector3f interactable = stack.get(level);
       final String name = type.getModelName() + " " + level;
-      assertEquals(name + " height", (level + 0.5f) * height, prop.y, TOLERANCE);
-      assertEquals(name + " x", x, prop.x, TOLERANCE);
-      assertEquals(name + " z", z, prop.z, TOLERANCE);
+      assertEquals(name + " height", (level + 0.5f) * height, interactable.y, TOLERANCE);
+      assertEquals(name + " x", x, interactable.x, TOLERANCE);
+      assertEquals(name + " z", z, interactable.z, TOLERANCE);
     }
   }
 
   public void testCrateStackStillStands() {
-    assertStackStands(PropType.CRATE, 1f, 5f, 8f);
+    assertStackStands(InteractableType.CRATE, 1f, 5f, 8f);
   }
 
   public void testBrickTowerStillStands() {
-    assertStackStands(PropType.BRICK, 0.2f, -5f, 8f);
+    assertStackStands(InteractableType.BRICK, 0.2f, -5f, 8f);
   }
 
   public void testBoulderRollsDownTheRamp() {
-    final Vector3f boulder = locationsOf(PropType.BOULDER).get(0);
+    final Vector3f boulder = locationsOf(InteractableType.BOULDER).get(0);
     // It started at the top (z = -1, about 1.7 m up) and the ramp descends towards +Z
     assertTrue("rolled downhill to " + boulder, boulder.z > 1f);
     assertTrue("ended lower: " + boulder, boulder.y < 1f);

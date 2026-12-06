@@ -1,14 +1,14 @@
-"""Generates the low-poly physics test props as .glb files for jMonkeyEngine.
+"""Generates the low-poly physics test interactables as .glb files for jMonkeyEngine.
 
 Run from the repository root, with either:
-    python3 tools/blender/generate_props.py       (Blender as a module: pip install bpy)
-    blender -b -P tools/blender/generate_props.py
+    python3 tools/blender/generate_interactables.py   (Blender as a module: pip install bpy)
+    blender -b -P tools/blender/generate_interactables.py
 
 Units are metres. Blender is Z-up; the glTF exporter converts to jME's Y-up.
-Origins follow one rule (see docs/PROPS.md): props meant to move (dynamic rigid bodies) have
-their origin at the centre of the mesh, because Bullet uses the origin as the centre of mass;
-static props have it at the centre of their base, so placing them at y = 0 sits them on the
-ground.
+Origins follow one rule (see docs/INTERACTABLES.md): interactables meant to move (dynamic
+rigid bodies) have their origin at the centre of the mesh, because Bullet uses the origin as the
+centre of mass; static interactables have it at the centre of their base, so placing them at
+y = 0 sits them on the ground.
 """
 
 import math
@@ -19,7 +19,7 @@ import bpy  # must come first: as a pip module, bpy is what makes bmesh and math
 import bmesh
 from mathutils import Vector, noise
 
-OUTPUT_DIR = Path("src/main/resources/assets/Models/Props")
+OUTPUT_DIR = Path("src/main/resources/assets/Models/Interactables")
 
 # Colours (linear RGB) and roughness of the shared materials
 STONE = ("Stone", (0.30, 0.29, 0.27), 0.9)
@@ -51,7 +51,7 @@ CRATE_PANEL_DEPTH = 0.03
 # ---------------------------------------------------------------------------- scene helpers
 
 def reset_scene():
-    """Starts from an empty scene so each prop exports alone."""
+    """Starts from an empty scene so each interactable exports alone."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
@@ -89,7 +89,7 @@ def object_from_bmesh(name, bm, materials):
 
 
 def export(obj):
-    """Writes the object as <name>.glb in the props folder."""
+    """Writes the object as <name>.glb in the interactables folder."""
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
@@ -196,7 +196,7 @@ def dented_sphere(radius, scale, seed, dynamic):
     return centre_on_origin(bm, dynamic)
 
 
-# ---------------------------------------------------------------------------- props
+# ---------------------------------------------------------------------------- interactables
 
 def rock(name, radius, scale, seed):
     """Static rock resting on the ground."""
@@ -375,7 +375,7 @@ def apply_rotation(obj):
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
 
-PROPS = [
+INTERACTABLES = [
     lambda: rock("RockSmall", 0.4, (1.0, 0.8, 0.7), 1),
     lambda: rock("RockMedium", 0.9, (1.2, 1.0, 0.75), 2),
     lambda: rock("RockLarge", 1.8, (1.3, 1.0, 0.6), 3),
@@ -393,7 +393,7 @@ PROPS = [
 
 
 def main():
-    for build in PROPS:
+    for build in INTERACTABLES:
         reset_scene()
         obj = build()
         export(obj)

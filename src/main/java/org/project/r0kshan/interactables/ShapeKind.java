@@ -1,4 +1,4 @@
-package org.project.r0kshan.props;
+package org.project.r0kshan.interactables;
 
 import com.jme3.bounding.BoundingBox;
 import com.jme3.bullet.PhysicsSpace;
@@ -11,10 +11,10 @@ import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
 
 /**
- * Collision shape built for a prop from its model.
+ * Collision shape built for an interactable from its model.
  *
  * <p>Primitive shapes (box, sphere, cylinder) are sized from the model's bounding box and are
- * centred on the body, so they only suit models centred on their origin: the dynamic props.
+ * centred on the body, so they only suit models centred on their origin: the dynamic interactables.
  * Bullet handles primitives far faster and more reliably than meshes for moving bodies.
  */
 public enum ShapeKind {
@@ -46,7 +46,7 @@ public enum ShapeKind {
       return CollisionShapeFactory.createMergedHullShape(model);
     }
   },
-  /** The model's exact triangles. Accurate, but only for props that never move. */
+  /** The model's exact triangles. Accurate, but only for interactables that never move. */
   MESH {
     @Override
     public CollisionShape create(final Spatial model) {
@@ -57,7 +57,7 @@ public enum ShapeKind {
   /**
    * Builds the shape for a model that has not been moved, rotated or scaled yet.
    *
-   * @param model the prop's model, with an up-to-date bounding volume
+   * @param model the interactable's model, with an up-to-date bounding volume
    * @return a new collision shape
    */
   public abstract CollisionShape create(Spatial model);

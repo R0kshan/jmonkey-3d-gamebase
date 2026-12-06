@@ -1,4 +1,4 @@
-package org.project.r0kshan.props;
+package org.project.r0kshan.interactables;
 
 import com.jme3.math.FastMath;
 import com.jme3.math.Vector3f;
@@ -9,8 +9,8 @@ import com.jme3.scene.control.AbstractControl;
 import java.util.function.Supplier;
 
 /**
- * Makes a prop a pickup: it spins and bobs in place, and disappears when the collector comes
- * within reach.
+ * Makes an interactable a pickup: it spins and bobs in place, and disappears when the collector
+ * comes within reach.
  */
 public class CollectibleControl extends AbstractControl {
 

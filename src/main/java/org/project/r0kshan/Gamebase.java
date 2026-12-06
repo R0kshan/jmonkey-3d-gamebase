@@ -44,8 +44,8 @@ import org.project.r0kshan.character.Motion;
 import org.project.r0kshan.climb.ClimbControl;
 import org.project.r0kshan.climb.ClimbInput;
 import org.project.r0kshan.climb.ClimbPhase;
-import org.project.r0kshan.props.PropLayout;
-import org.project.r0kshan.props.PropsState;
+import org.project.r0kshan.interactables.InteractableLayout;
+import org.project.r0kshan.interactables.InteractablesState;
 
 /**
  * Main class for JMonkey gamebase showcasing a minimal world with basic environnemental
@@ -92,7 +92,7 @@ public class Gamebase extends SimpleApplication {
   private static final float CHARACTER_MASS = 80f;
   // Brightness of the fill light on faces turned away from the sun (the sun is 1.2)
   private static final float FILL_LIGHT = 0.45f;
-  // How far in front of the character's surface a movable prop counts as being pushed
+  // How far in front of the character's surface a movable interactable counts as being pushed
   private static final float PUSH_REACH = 0.35f;
   // Height of the push check above the feet: about the hands in the push pose
   private static final float PUSH_HEIGHT = 0.9f;
@@ -191,7 +191,8 @@ public class Gamebase extends SimpleApplication {
     createGrassGround();
     createCharacter();
     setupChaseCamera();
-    stateManager.attach(new PropsState(PropLayout.testArea(), player::getWorldTranslation,
+    stateManager.attach(new InteractablesState(InteractableLayout.testArea(),
+        player::getWorldTranslation,
         animation::playPickUp));
 
     initKeys();
@@ -276,8 +277,8 @@ public class Gamebase extends SimpleApplication {
 
     rootNode.attachChild(player);
 
-    // Walks, jumps and collides with the props; it moves the model, which keeps its rotation
-    // as the starting view direction
+    // Walks, jumps and collides with the interactables; it moves the model, which keeps its
+    // rotation as the starting view direction
     playerControl = new BetterCharacterControl(CHARACTER_RADIUS, CHARACTER_HEIGHT,
         CHARACTER_MASS);
     player.addControl(playerControl);
@@ -367,7 +368,7 @@ public class Gamebase extends SimpleApplication {
     }
   }
 
-  /** Whether the character is moving into a movable prop right in front of it. */
+  /** Whether the character is moving into a movable interactable right in front of it. */
   private boolean isPushingProp() {
     boolean pushing = false;
     if (player != null && playerControl != null && isMoving()) {
@@ -444,7 +445,7 @@ public class Gamebase extends SimpleApplication {
 
   /**
    * Runs the character along the held direction, relative to the camera. The physics control
-   * moves it, so it stops against walls and pushes props. Takes the control as a parameter
+   * moves it, so it stops against walls and pushes interactables. Takes the control as a parameter
    * because simpleUpdate has already checked that it isn't null.
    */
   private void moveCharacter(final BetterCharacterControl control, final Vector3f input,

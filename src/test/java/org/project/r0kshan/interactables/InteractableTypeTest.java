@@ -1,4 +1,4 @@
-package org.project.r0kshan.props;
+package org.project.r0kshan.interactables;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.bullet.collision.shapes.CollisionShape;
@@ -12,9 +12,9 @@ import junit.framework.TestCase;
 import org.project.r0kshan.TestAssets;
 
 /**
- * Checks that every prop type points at a real model and gets the right kind of body.
+ * Checks that every interactable type points at a real model and gets the right kind of body.
  */
-public class PropTypeTest extends TestCase {
+public class InteractableTypeTest extends TestCase {
 
   private AssetManager assets;
 
@@ -25,22 +25,22 @@ public class PropTypeTest extends TestCase {
     assets = TestAssets.create();
   }
 
-  private Optional<RigidBodyControl> bodyOf(final PropType type) {
+  private Optional<RigidBodyControl> bodyOf(final InteractableType type) {
     final Spatial model = assets.loadModel(type.getAssetPath());
     model.updateGeometricState();
     return type.createBody(model);
   }
 
   public void testEveryTypeHasItsModelOnTheClasspath() {
-    for (final PropType type : PropType.values()) {
+    for (final InteractableType type : InteractableType.values()) {
       assertNotNull(type + " model " + type.getAssetPath(),
           getClass().getResource("/assets/" + type.getAssetPath()));
     }
   }
 
   public void testDynamicPropsGetAMovingBodyWithoutMeshShape() {
-    for (final PropType type : PropType.values()) {
-      if (type.getKind() == PropKind.DYNAMIC) {
+    for (final InteractableType type : InteractableType.values()) {
+      if (type.getKind() == InteractableKind.DYNAMIC) {
         final RigidBodyControl body = bodyOf(type).orElseThrow();
         assertTrue(type + " moves", body.isDynamic());
         // Bullet does not support triangle-mesh shapes on moving bodies
@@ -52,28 +52,30 @@ public class PropTypeTest extends TestCase {
   }
 
   public void testStaticPropsGetAStaticBody() {
-    for (final PropType type : PropType.values()) {
-      if (type.getKind() != PropKind.DYNAMIC && type.getKind() != PropKind.COLLECTIBLE) {
+    for (final InteractableType type : InteractableType.values()) {
+      final InteractableKind kind = type.getKind();
+      if (kind != InteractableKind.DYNAMIC && kind != InteractableKind.COLLECTIBLE) {
         assertTrue(type + " is static", bodyOf(type).orElseThrow().isStatic());
       }
     }
   }
 
   public void testCollectiblesHaveNoBody() {
-    assertTrue(bodyOf(PropType.COIN).isEmpty());
-    assertTrue(bodyOf(PropType.GEM).isEmpty());
+    assertTrue(bodyOf(InteractableType.COIN).isEmpty());
+    assertTrue(bodyOf(InteractableType.GEM).isEmpty());
   }
 
   public void testOnlyTheBallBounces() {
-    for (final PropType type : PropType.values()) {
+    for (final InteractableType type : InteractableType.values()) {
       bodyOf(type).ifPresent(body ->
-          assertEquals(type + " bounces", type == PropType.BALL, body.getRestitution() > 0));
+          assertEquals(type + " bounces", type == InteractableType.BALL,
+              body.getRestitution() > 0));
     }
   }
 
   public void testStaticOriginSitsAtTheBaseAndOthersAtTheCentre() {
-    assertEquals(2f, PropKind.STATIC.originHeight(2f, 0.5f), 0f);
-    assertEquals(2.5f, PropKind.DYNAMIC.originHeight(2f, 0.5f), 0f);
-    assertEquals(2.5f, PropKind.COLLECTIBLE.originHeight(2f, 0.5f), 0f);
+    assertEquals(2f, InteractableKind.STATIC.originHeight(2f, 0.5f), 0f);
+    assertEquals(2.5f, InteractableKind.DYNAMIC.originHeight(2f, 0.5f), 0f);
+    assertEquals(2.5f, InteractableKind.COLLECTIBLE.originHeight(2f, 0.5f), 0f);
   }
 }

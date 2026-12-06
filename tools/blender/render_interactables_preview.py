@@ -1,8 +1,9 @@
-"""Renders a 3/4 view of each prop and tiles them, labelled, into docs/images/props.png.
+"""Renders a 3/4 view of each interactable and tiles them, labelled, into
+docs/images/interactables.png.
 
-Run from the repository root after generate_props.py, with python3 (bpy and Pillow installed).
-Each thumbnail is framed on its own prop, so sizes are not comparable between thumbnails; see
-docs/PROPS.md for real dimensions.
+Run from the repository root after generate_interactables.py, with python3 (bpy and Pillow
+installed). Each thumbnail is framed on its own interactable, so sizes are not comparable
+between thumbnails; see docs/INTERACTABLES.md for real dimensions.
 """
 import math
 import tempfile
@@ -11,11 +12,11 @@ import bpy
 from mathutils import Vector
 from PIL import Image, ImageDraw, ImageFont
 
-PROPS = sorted(Path("src/main/resources/assets/Models/Props").glob("*.glb"))
+INTERACTABLES = sorted(Path("src/main/resources/assets/Models/Interactables").glob("*.glb"))
 THUMB, COLS, LABEL_H = 320, 6, 34
-out_dir = Path(tempfile.mkdtemp(prefix="prop-thumbs-"))
+out_dir = Path(tempfile.mkdtemp(prefix="interactable-thumbs-"))
 
-for path in PROPS:
+for path in INTERACTABLES:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(path))
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
@@ -37,17 +38,17 @@ for path in PROPS:
     s.render.filepath = str(out_dir / f"{path.stem}.png")
     bpy.ops.render.render(write_still=True)
 
-rows = math.ceil(len(PROPS) / COLS)
+rows = math.ceil(len(INTERACTABLES) / COLS)
 sheet = Image.new("RGB", (COLS * THUMB, rows * (THUMB + LABEL_H)), (236, 238, 240))
 draw = ImageDraw.Draw(sheet)
 try:
     font = ImageFont.truetype("DejaVuSans.ttf", 22)
 except OSError:
     font = ImageFont.load_default()
-for i, path in enumerate(PROPS):
+for i, path in enumerate(INTERACTABLES):
     x, y = (i % COLS) * THUMB, (i // COLS) * (THUMB + LABEL_H)
     thumb = Image.open(out_dir / f"{path.stem}.png").convert("RGBA")
     sheet.paste(thumb, (x, y), thumb)
     w = draw.textlength(path.stem, font=font)
     draw.text((x + (THUMB - w) / 2, y + THUMB), path.stem, fill=(60, 60, 60), font=font)
-sheet.save("docs/images/props.png", optimize=True)
+sheet.save("docs/images/interactables.png", optimize=True)

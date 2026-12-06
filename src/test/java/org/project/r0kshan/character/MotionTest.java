@@ -15,7 +15,7 @@ public class MotionTest extends TestCase {
 
   public void testStandingStillIdles() {
     assertEquals(CharacterClip.IDLE, motion(false, false, false, 0f).clip());
-    // Holding sprint or touching a prop does nothing without moving
+    // Holding sprint or touching an interactable does nothing without moving
     assertEquals(CharacterClip.IDLE, motion(false, true, true, 0f).clip());
   }
 

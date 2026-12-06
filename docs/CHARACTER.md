@@ -1,7 +1,7 @@
 # The mannequin character
 
 A low-poly articulated mannequin in the same faceted, flat-colour style as the
-[physics test props](PROPS.md). It replaces the previous humanoid as the player character; the
+[physics test interactables](INTERACTABLES.md). It replaces the previous humanoid as the player character; the
 old model is still in `Models/Humanoid/`.
 
 ![Every animation, six frames each](images/mannequin.png)
@@ -27,7 +27,7 @@ crates, and jumping.
 | `Idle` | 3 s | yes | Standing still: breathing and a slow look around |
 | `Run` | 0.7 s | yes | Moving |
 | `Sprint` | 0.55 s | yes | Moving with Left Shift held |
-| `Push` | 1.2 s | yes | Moving into a movable prop (crate, barrel, ball, boulder...) |
+| `Push` | 1.2 s | yes | Moving into a movable interactable (crate, barrel, ball, boulder...) |
 | `Jump` | 1.0 s | no | Space, as long as the jump's time in the air |
 | `Fall` | 0.8 s | yes | In the air for more than 0.25 s without jumping, such as off a ledge |
 | `PickUp` | 0.8 s | no | Collecting a coin or gem, on the upper body only |
@@ -47,7 +47,7 @@ it, so the legs keep running or standing while the arm reaches out.
   seconds in the air. `Motion.clip()` decides the full-body clip; `MotionTest` covers the rules.
 - **`CharacterAnimationControl`**, on the character's model, reads a fresh `Motion` every frame
   and switches clips when needed. The game calls `playJump()` on Space and `playPickUp()` when
-  `PropsState` reports a pickup.
+  `InteractablesState` reports a pickup.
 - **Pushing** is detected by a short physics ray from the character's hands forward: it counts
   when the ray hits a moving (dynamic) body. Walls and rocks are static, so running into them
   keeps the run animation.
@@ -64,7 +64,7 @@ blender -b -P tools/blender/generate_mannequin.py
 blender -b -P tools/blender/render_mannequin_preview.py
 ```
 
-(or `python3` with Blender as a Python module, as in [PROPS.md](PROPS.md)).
+(or `python3` with Blender as a Python module, as in [INTERACTABLES.md](INTERACTABLES.md)).
 
 To use another character, point `MODEL` in `Gamebase` at it and give its clips the names in
 `CharacterClip`. Missing clips are skipped rather than failing, and pick-ups need a joint named

@@ -4,7 +4,7 @@ Run from the repository root, with either:
     python3 tools/blender/generate_mannequin.py       (Blender as a module: pip install bpy)
     blender -b -P tools/blender/generate_mannequin.py
 
-The mannequin matches the physics props: faceted, flat colours, 1 unit = 1 metre. It is
+The mannequin matches the physics interactables: faceted, flat colours, 1 unit = 1 metre. It is
 1.72 m tall, stands on the origin and faces -Y in Blender, which the glTF exporter turns into
 +Z, the direction jME characters face.
 

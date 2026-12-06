@@ -29,15 +29,15 @@ Current state:
 - A low-poly mannequin character with idle, run, sprint, push, jump, fall, pick-up and
   climbing animations, chosen from what the character is doing; see
   [docs/CHARACTER.md](docs/CHARACTER.md).
-- Tomb Raider-style climbing on props marked climbable: grab ledges, hang, shimmy, pull up,
+- Tomb Raider-style climbing on interactables marked climbable: grab ledges, hang, shimmy, pull up,
   and climb a rock wall freely; see [docs/CLIMBING.md](docs/CLIMBING.md).
 - Physics with Minie (Bullet): a solid floor, and a `BetterCharacterControl` capsule on the
-  character, so it collides with the world, pushes props and jumps for real.
+  character, so it collides with the world, pushes interactables and jumps for real.
 - Action-game controls in the style of Elden Ring or Skyrim: the mouse always turns the camera,
   WASD moves relative to the camera, the character turns to face where it runs, Left Shift
   sprints, Space jumps. Holding left click lets the mouse tilt the camera up and down.
-- A test course of low-poly props around the start (stacks, ramps, stairs, rocks, collectible
-  coins and gems with an on-screen counter); see [docs/PROPS.md](docs/PROPS.md). F7 draws the
+- A test course of low-poly interactables around the start (stacks, ramps, stairs, rocks, collectible
+  coins and gems with an on-screen counter); see [docs/INTERACTABLES.md](docs/INTERACTABLES.md). F7 draws the
   collision shapes.
 - A startup settings dialog that remembers the player's choices.
 - In-game profiling: F6 toggles the detailed profiler, F5 the stats overlay.
@@ -71,12 +71,12 @@ Current state:
   (`Climbable`), finding ledges and climbing walls with physics rays (`LedgeFinder`, `Ledge`,
   `LedgeReach`, `WallFinder`, `WallSpot`), and the control that hangs, shimmies and climbs
   (`ClimbControl`, `ClimbPhase`, `ClimbPath`).
-- `src/main/java/org/project/r0kshan/props/`: the physics test props: their types and bodies
-  (`PropType`), where they go (`PropLayout`), how they are built (`PropFactory`), pickups
-  (`CollectibleControl`) and the app state that places them (`PropsState`).
-- `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`, `Models/Props/*.glb`,
+- `src/main/java/org/project/r0kshan/interactables/`: the physics test interactables: their types and bodies
+  (`InteractableType`), where they go (`InteractableLayout`), how they are built (`InteractableFactory`), pickups
+  (`CollectibleControl`) and the app state that places them (`InteractablesState`).
+- `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`, `Models/Interactables/*.glb`,
   and the previous `Models/Humanoid/*.glb`), materials and textures.
-- `tools/blender/`: scripts that generate the mannequin and the prop models, and their preview
+- `tools/blender/`: scripts that generate the mannequin and the interactable models, and their preview
   images.
 - `src/test/java/org/project/r0kshan/`: unit tests for logic that does not need a display.
   Physics tests load the Bullet native library themselves

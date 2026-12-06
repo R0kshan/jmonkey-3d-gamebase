@@ -4,7 +4,7 @@ import org.project.r0kshan.climb.ClimbPhase;
 
 /**
  * What the character is doing this frame, which decides its animation: its climb phase,
- * whether a movement key and the sprint key are held, whether it pushes a movable prop, and
+ * whether a movement key and the sprint key are held, whether it pushes a movable interactable, and
  * the seconds since it last stood on something (0 on the ground).
  */
 public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolean pushing,

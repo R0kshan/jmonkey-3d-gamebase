@@ -7,15 +7,15 @@ import com.jme3.scene.Spatial;
 import junit.framework.TestCase;
 
 /**
- * Loads every physics test prop the way the game does and checks its size and origin.
+ * Loads every physics test interactable the way the game does and checks its size and origin.
  *
- * <p>Props that move (dynamic rigid bodies) must be centred on their origin, because Bullet uses
- * the origin as the centre of mass. Static props must have their origin at the centre of their
- * base, so placing them at y = 0 sits them on the ground. See docs/PROPS.md.
+ * <p>Interactables that move (dynamic rigid bodies) must be centred on their origin, because Bullet
+ * uses the origin as the centre of mass. Static interactables must have their origin at the centre
+ * of their base, so placing them at y = 0 sits them on the ground. See docs/INTERACTABLES.md.
  */
-public class PropAssetsTest extends TestCase {
+public class InteractableAssetsTest extends TestCase {
 
-  private static final String PROPS_PATH = "Models/Props/";
+  private static final String MODELS_PATH = "Models/Interactables/";
   // Exported meshes are rounded to float precision; a millimetre is plenty
   private static final float TOLERANCE = 1e-3f;
 
@@ -35,8 +35,8 @@ public class PropAssetsTest extends TestCase {
     assetManager = TestAssets.create();
   }
 
-  private BoundingBox boundsOf(final String prop) {
-    final Spatial model = assetManager.loadModel(PROPS_PATH + prop + ".glb");
+  private BoundingBox boundsOf(final String interactable) {
+    final Spatial model = assetManager.loadModel(MODELS_PATH + interactable + ".glb");
     model.updateGeometricState();
     return (BoundingBox) model.getWorldBound();
   }
@@ -52,18 +52,18 @@ public class PropAssetsTest extends TestCase {
   }
 
   public void testDynamicPropsAreCentredOnTheirOrigin() {
-    for (final String prop : DYNAMIC_PROPS) {
-      assertVector(prop + " centre", Vector3f.ZERO, boundsOf(prop).getCenter());
+    for (final String interactable : DYNAMIC_PROPS) {
+      assertVector(interactable + " centre", Vector3f.ZERO, boundsOf(interactable).getCenter());
     }
   }
 
   public void testStaticPropsSitOnTheGroundAroundTheirOrigin() {
-    for (final String prop : STATIC_PROPS) {
-      final BoundingBox bounds = boundsOf(prop);
+    for (final String interactable : STATIC_PROPS) {
+      final BoundingBox bounds = boundsOf(interactable);
       final Vector3f centre = bounds.getCenter();
-      assertEquals(prop + " base height", 0f, bounds.getMin(null).y, TOLERANCE);
-      assertEquals(prop + " centre x", 0f, centre.x, TOLERANCE);
-      assertEquals(prop + " centre z", 0f, centre.z, TOLERANCE);
+      assertEquals(interactable + " base height", 0f, bounds.getMin(null).y, TOLERANCE);
+      assertEquals(interactable + " centre x", 0f, centre.x, TOLERANCE);
+      assertEquals(interactable + " centre z", 0f, centre.z, TOLERANCE);
     }
   }
 
