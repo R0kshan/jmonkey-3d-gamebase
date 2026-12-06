@@ -65,6 +65,7 @@ public class PhysicsWorldState extends BaseAppState {
   }
 
   private PhysicsSpace physicsSpace() {
-    return getState(BulletAppState.class, true).getPhysicsSpace();
+    final BulletAppState bullet = getState(BulletAppState.class);
+    return bullet == null ? null : bullet.getPhysicsSpace();
   }
 }

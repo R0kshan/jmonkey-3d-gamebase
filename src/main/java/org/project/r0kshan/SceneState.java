@@ -11,13 +11,19 @@ import com.jme3.math.ColorRGBA;
 import com.jme3.math.FastMath;
 import com.jme3.math.Vector2f;
 import com.jme3.math.Vector3f;
+import com.jme3.renderer.ViewPort;
+import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.scene.shape.Quad;
+import com.jme3.shadow.DirectionalLightShadowRenderer;
+import com.jme3.shadow.EdgeFilteringMode;
+import com.jme3.system.AppSettings;
 import com.jme3.texture.Texture;
 import java.util.List;
+import org.project.r0kshan.settings.Setting;
 
-/** The grass ground and the lights. */
+/** The grass ground, the lights, and the sun's shadows at the quality chosen in the settings. */
 public class SceneState extends BaseAppState {
   private static final float GROUND_SIZE = 100f;
   private static final float GRASS_REPEATS = 10f;
@@ -28,21 +34,29 @@ public class SceneState extends BaseAppState {
   private static final Vector3f SUN_FROM = new Vector3f(-0.5f, -1f, -0.5f);
   private static final Vector3f PBR_FILL_FROM = new Vector3f(0.5f, -0.6f, 0.5f);
 
-  private Geometry ground;
-  private List<Light> lights;
+  private static final int[] SHADOW_MAP_SIZES = {0, 1024, 2048};
+  private static final int[] SHADOW_SPLITS = {0, 2, 3};
 
-  /** Creates the state. */
-  public SceneState() {
+  private final AppSettings settings;
+  private Geometry ground;
+  private DirectionalLight sun;
+  private List<Light> lights;
+  private final DirectionalLightShadowRenderer[] shadowRenderers =
+      new DirectionalLightShadowRenderer[SHADOW_MAP_SIZES.length];
+  private int shadowQuality;
+
+  /** Creates the state, following the shadow quality in these settings as it changes. */
+  public SceneState(final AppSettings settings) {
     super();
-    // Everything is built in initialize, once the asset manager is ready
+    this.settings = settings;
   }
 
   @Override
   protected void initialize(final Application app) {
     ground = createGround(app);
-    lights = List.of(
-        directional(SUN_FROM, SUN_LEVEL),
-        new AmbientLight(ColorRGBA.White.mult(AMBIENT_LEVEL)),
+    ground.setShadowMode(RenderQueue.ShadowMode.Receive);
+    sun = directional(SUN_FROM, SUN_LEVEL);
+    lights = List.of(sun, new AmbientLight(ColorRGBA.White.mult(AMBIENT_LEVEL)),
         directional(PBR_FILL_FROM, PBR_FILL_LEVEL));
   }
 
@@ -72,6 +86,7 @@ public class SceneState extends BaseAppState {
     final Node root = ((SimpleApplication) getApplication()).getRootNode();
     root.attachChild(ground);
     lights.forEach(root::addLight);
+    root.setShadowMode(RenderQueue.ShadowMode.CastAndReceive);
   }
 
   @Override
@@ -79,5 +94,37 @@ public class SceneState extends BaseAppState {
     final Node root = ((SimpleApplication) getApplication()).getRootNode();
     ground.removeFromParent();
     lights.forEach(root::removeLight);
+    root.setShadowMode(RenderQueue.ShadowMode.Inherit);
+    useShadows(0);
+  }
+
+  @Override
+  public void update(final float tpf) {
+    final int wanted = Setting.SHADOWS.selected(settings);
+    if (wanted != shadowQuality) {
+      useShadows(wanted);
+    }
+  }
+
+  private void useShadows(final int quality) {
+    final ViewPort view = getApplication().getViewPort();
+    if (shadowQuality > 0) {
+      view.removeProcessor(shadowRenderers[shadowQuality]);
+    }
+    if (quality > 0) {
+      view.addProcessor(shadowRenderer(quality));
+    }
+    shadowQuality = quality;
+  }
+
+  private DirectionalLightShadowRenderer shadowRenderer(final int quality) {
+    if (shadowRenderers[quality] == null) {
+      final DirectionalLightShadowRenderer renderer = new DirectionalLightShadowRenderer(
+          getApplication().getAssetManager(), SHADOW_MAP_SIZES[quality], SHADOW_SPLITS[quality]);
+      renderer.setLight(sun);
+      renderer.setEdgeFilteringMode(EdgeFilteringMode.PCF4);
+      shadowRenderers[quality] = renderer;
+    }
+    return shadowRenderers[quality];
   }
 }

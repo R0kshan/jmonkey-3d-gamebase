@@ -10,13 +10,16 @@ import com.jme3.bullet.control.BetterCharacterControl;
 import com.jme3.bullet.objects.PhysicsRigidBody;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
+import org.project.r0kshan.audio.Sound;
+import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.character.CharacterAnimationControl;
 import org.project.r0kshan.character.Motion;
 import org.project.r0kshan.climb.ClimbControl;
 
 /**
  * The player's character: runs relative to the camera, jumps, pushes, climbs and animates.
- * Needs a {@link BulletAppState} attached before it.
+ * Needs a {@link BulletAppState} attached before it. While disabled the character stays in the
+ * world but ignores the keys and the mouse.
  */
 public class PlayerState extends BaseAppState {
   private static final String MODEL = "Models/Mannequin/Mannequin.glb";
@@ -29,6 +32,8 @@ public class PlayerState extends BaseAppState {
   private static final float PUSH_HEIGHT = 0.9f;
 
   private final PlayerInput input = new PlayerInput(this::jump);
+  private final Vector3f startFeet;
+  private final Vector3f startFacing;
   private Spatial character;
   private BetterCharacterControl body;
   private CharacterAnimationControl animation;
@@ -37,10 +42,11 @@ public class PlayerState extends BaseAppState {
   private float groundFriction;
   private float secondsInAir;
 
-  /** Creates the state. */
-  public PlayerState() {
+  /** Creates the character standing here, facing that way. */
+  public PlayerState(final Vector3f feet, final Vector3f facing) {
     super();
-    // Everything is built in initialize, once physics and assets are ready
+    this.startFeet = feet.clone();
+    this.startFacing = facing.clone();
   }
 
   @Override
@@ -56,33 +62,46 @@ public class PlayerState extends BaseAppState {
     character.addControl(climb);
     camera = ThirdPersonCamera.follow(app.getCamera(), character, app.getInputManager(),
         input::isAdjustingTilt);
+    input.register(app.getInputManager());
+    ((SimpleApplication) app).getRootNode().attachChild(character);
+    physicsSpace().add(body);
+    body.warp(startFeet);
+    body.setViewDirection(startFacing);
   }
 
   @Override
   protected void cleanup(final Application app) {
-    character.removeControl(camera);
-  }
-
-  @Override
-  protected void onEnable() {
-    ((SimpleApplication) getApplication()).getRootNode().attachChild(character);
-    physicsSpace().add(body);
-    input.register(getApplication().getInputManager());
-  }
-
-  @Override
-  protected void onDisable() {
-    input.unregister(getApplication().getInputManager());
     final PhysicsSpace space = physicsSpace();
     if (space != null) {
       space.remove(body);
     }
     character.removeFromParent();
+    input.unregister(app.getInputManager());
+    camera.cleanupWithInput(app.getInputManager());
+    character.removeControl(camera);
+  }
+
+  @Override
+  protected void onEnable() {
+    input.setActive(true);
+    camera.setEnabled(true);
+    getApplication().getInputManager().setCursorVisible(false);
+  }
+
+  @Override
+  protected void onDisable() {
+    input.setActive(false);
+    camera.setEnabled(false);
   }
 
   /** The character's feet in the world; the origin before the character exists. */
   public Vector3f getFeet() {
     return character == null ? new Vector3f() : character.getWorldTranslation();
+  }
+
+  /** The direction the character faces. */
+  public Vector3f getFacing() {
+    return body == null ? startFacing.clone() : body.getViewDirection();
   }
 
   /** Plays the pick-up animation, for when the character collects something. */
@@ -111,6 +130,7 @@ public class PlayerState extends BaseAppState {
     } else if (body.isOnGround()) {
       body.jump();
       animation.playJump();
+      SoundState.play(getStateManager(), Sound.JUMP);
     }
   }
 
@@ -130,6 +150,7 @@ public class PlayerState extends BaseAppState {
   }
 
   private PhysicsSpace physicsSpace() {
-    return getState(BulletAppState.class, true).getPhysicsSpace();
+    final BulletAppState bullet = getState(BulletAppState.class);
+    return bullet == null ? null : bullet.getPhysicsSpace();
   }
 }

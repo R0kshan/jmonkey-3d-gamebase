@@ -6,75 +6,58 @@ import com.jme3.app.SimpleApplication;
 import com.jme3.app.StatsAppState;
 import com.jme3.asset.plugins.ClasspathLocator;
 import com.jme3.audio.AudioListenerState;
-import com.jme3.bullet.BulletAppState;
 import com.jme3.system.AppSettings;
-import java.util.prefs.BackingStoreException;
-import lombok.extern.log4j.Log4j2;
 import org.lwjgl.system.Configuration;
-import org.project.r0kshan.interactables.InteractableLayout;
-import org.project.r0kshan.interactables.InteractablesState;
-import org.project.r0kshan.player.PlayerState;
+import org.project.r0kshan.audio.SoundState;
+import org.project.r0kshan.menu.MenuScreen;
+import org.project.r0kshan.save.SaveStore;
+import org.project.r0kshan.settings.Setting;
+import org.project.r0kshan.settings.SettingsStore;
 
-/** A minimal world with physics, a climbing character and interactables to test them. */
-@Log4j2
+/** A minimal world with physics, a climbing character and interactables, behind a main menu. */
 public class Gamebase extends SimpleApplication {
-  private static final String TITLE = "Gamebase";
   private static final String ASSETS_ROOT = "assets";
   private static final String ASYNC_GLFW = "glfw_async";
-  private static final String FIRST_THREAD_VAR = "JAVA_STARTED_ON_FIRST_THREAD_";
+  private static final int FULL_STATS = 2;
 
-  /** Creates the game with the stats overlay, audio and debug keys. */
-  public Gamebase() {
+  private final AppSettings liveSettings;
+  private int shownOverlay = -1;
+
+  /** Creates the game with the stats overlay, audio and debug keys, using these settings. */
+  public Gamebase(final AppSettings settings) {
     super(new StatsAppState(), new AudioListenerState(), new DebugKeysAppState());
+    this.liveSettings = settings;
   }
 
   /** Starts the game, with the settings the player last chose. */
   public static void main(final String[] args) {
-    final boolean onFirstThread = isOnMacFirstThread();
-    if (isMac() && !onFirstThread) {
+    if (System.getProperty("os.name").startsWith("Mac")) {
       Configuration.GLFW_LIBRARY_NAME.set(ASYNC_GLFW);
     }
-    final Gamebase app = new Gamebase();
-    app.setSettings(savedSettings());
-    if (onFirstThread) {
-      log.warn("Settings dialog skipped: it hangs under -XstartOnFirstThread, which is not "
-          + "needed on macOS any more");
-      app.setShowSettings(false);
-    }
+    final AppSettings settings = SettingsStore.load();
+    final Gamebase app = new Gamebase(settings);
+    app.setSettings(settings);
+    app.setShowSettings(false);
     app.start();
-  }
-
-  private static boolean isMac() {
-    return System.getProperty("os.name").startsWith("Mac");
-  }
-
-  private static boolean isOnMacFirstThread() {
-    return isMac()
-        && System.getenv(FIRST_THREAD_VAR + ProcessHandle.current().pid()) != null;
-  }
-
-  // AppSettings extends HashMap, but jME's API requires that exact type
-  @SuppressWarnings("PMD.LooseCoupling")
-  private static AppSettings savedSettings() {
-    final AppSettings settings = new AppSettings(true);
-    settings.setTitle(TITLE);
-    try {
-      settings.load(TITLE);
-    } catch (BackingStoreException e) {
-      log.warn("Could not load saved settings, using defaults: {}", e.getMessage());
-    }
-    return settings;
   }
 
   @Override
   public void simpleInitApp() {
     assetManager.registerLocator(ASSETS_ROOT, ClasspathLocator.class);
-    final PlayerState player = new PlayerState();
-    stateManager.attachAll(new BulletAppState(), new PhysicsWorldState(), new SceneState(),
-        player,
-        new InteractablesState(InteractableLayout.testArea(), player::getFeet,
-            player::playPickUp),
-        disabledProfiler());
+    final MenuScreen menu = new MenuScreen();
+    stateManager.attachAll(new SoundState(liveSettings), menu, disabledProfiler());
+    new GameFlow(this, liveSettings, SaveStore.inUserStorage(), menu).start();
+  }
+
+  @Override
+  public void simpleUpdate(final float tpf) {
+    final int overlay = Setting.OVERLAY.selected(liveSettings);
+    if (overlay != shownOverlay) {
+      final StatsAppState stats = stateManager.getState(StatsAppState.class);
+      stats.setDisplayFps(overlay > 0);
+      stats.setDisplayStatView(overlay == FULL_STATS);
+      shownOverlay = overlay;
+    }
   }
 
   private static DetailedProfilerState disabledProfiler() {
