@@ -26,6 +26,7 @@ public class PropsState extends BaseAppState {
 
   private final List<PropPlacement> layout;
   private final Supplier<Vector3f> collectorLocation;
+  private final Runnable onCollected;
   private final Node propsNode = new Node("Props");
   private BitmapText hud;
   private int collected;
@@ -37,12 +38,14 @@ public class PropsState extends BaseAppState {
    * @param layout the props to place
    * @param collectorLocation world location of the character that picks up collectibles, at
    *     its feet
+   * @param onCollected called each time the character picks something up
    */
   public PropsState(final List<PropPlacement> layout,
-      final Supplier<Vector3f> collectorLocation) {
+      final Supplier<Vector3f> collectorLocation, final Runnable onCollected) {
     super();
     this.layout = List.copyOf(layout);
     this.collectorLocation = collectorLocation;
+    this.onCollected = onCollected;
   }
 
   @Override
@@ -61,7 +64,7 @@ public class PropsState extends BaseAppState {
     final Spatial prop = PropFactory.create(assets, placement);
     if (placement.type().getKind() == PropKind.COLLECTIBLE) {
       collectibleCount++;
-      prop.addControl(new CollectibleControl(collectorLocation, this::onCollected));
+      prop.addControl(new CollectibleControl(collectorLocation, this::countCollected));
     }
     return prop;
   }
@@ -94,10 +97,11 @@ public class PropsState extends BaseAppState {
     return getState(BulletAppState.class, true).getPhysicsSpace();
   }
 
-  private void onCollected() {
+  private void countCollected() {
     collected++;
     updateHud();
     log.info("Collected {} of {}", collected, collectibleCount);
+    onCollected.run();
   }
 
   private void updateHud() {

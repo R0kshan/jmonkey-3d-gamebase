@@ -1,6 +1,5 @@
 package org.project.r0kshan;
 
-import com.jme3.anim.AnimComposer;
 import com.jme3.app.DebugKeysAppState;
 import com.jme3.app.DetailedProfilerState;
 import com.jme3.app.FlyCamAppState;
@@ -10,7 +9,9 @@ import com.jme3.asset.plugins.ClasspathLocator;
 import com.jme3.asset.plugins.FileLocator;
 import com.jme3.audio.AudioListenerState;
 import com.jme3.bullet.BulletAppState;
+import com.jme3.bullet.collision.PhysicsRayTestResult;
 import com.jme3.bullet.control.BetterCharacterControl;
+import com.jme3.bullet.objects.PhysicsRigidBody;
 import com.jme3.input.ChaseCamera;
 import com.jme3.input.KeyInput;
 import com.jme3.input.MouseInput;
@@ -26,7 +27,6 @@ import com.jme3.math.Quaternion;
 import com.jme3.math.Vector2f;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Geometry;
-import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
 import com.jme3.scene.shape.Quad;
 import com.jme3.system.AppSettings;
@@ -35,11 +35,12 @@ import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 import java.util.prefs.BackingStoreException;
 import lombok.extern.log4j.Log4j2;
 import org.lwjgl.system.Configuration;
+import org.project.r0kshan.character.CharacterAnimationControl;
+import org.project.r0kshan.character.Motion;
 import org.project.r0kshan.props.PropLayout;
 import org.project.r0kshan.props.PropsState;
 
@@ -49,9 +50,8 @@ import org.project.r0kshan.props.PropsState;
  */
 @Log4j2
 // ponytail: entry class wires the whole scene and the controls; split into AppStates when
-// it grows. The physical character pushed it over the GodClass limit: the player controls
-// (input, movement, jump, animation) are the next part to move into their own AppState.
-@SuppressWarnings({"PMD.ExcessiveImports", "PMD.TooManyMethods", "PMD.GodClass"})
+// it grows
+@SuppressWarnings({"PMD.ExcessiveImports", "PMD.TooManyMethods"})
 public class Gamebase extends SimpleApplication {
 
   private static final String TITLE = "Gamebase";
@@ -66,10 +66,9 @@ public class Gamebase extends SimpleApplication {
   private static final String JUMP = "Jump";
   private static final String ADJUST_TILT = "AdjustTilt"; // left mouse held: tilt follows mouse
 
-  private static final String IDLE_ANIM = "Idle";
-  private static final String RUNNING_ANIM = "Run_03";
-  private static final String JUMP_ANIM = "Jump_Over_Obstacle";
-  private static final String MODEL = "model-anim-renamed.glb";
+  // Low-poly mannequin made by tools/blender/generate_mannequin.py. Another model works if its
+  // clips are named as in CharacterClip (the old Models/Humanoid one names them differently).
+  private static final String MODEL = "Models/Mannequin/Mannequin.glb";
 
   // Metres per second: a jog, about 9.6 m/s when sprinting. Physics makes speed real now:
   // much faster and the character launches off ramps and sends crates flying.
@@ -88,31 +87,29 @@ public class Gamebase extends SimpleApplication {
   private static final float CHARACTER_RADIUS = 0.4f;
   private static final float CHARACTER_HEIGHT = 1.7f;
   private static final float CHARACTER_MASS = 80f;
+  // How far in front of the character's surface a movable prop counts as being pushed
+  private static final float PUSH_REACH = 0.35f;
+  // Height of the push check above the feet: about the hands in the push pose
+  private static final float PUSH_HEIGHT = 0.9f;
 
   private Spatial player;
   private BetterCharacterControl playerControl;
-  private AnimComposer composer;
+  private CharacterAnimationControl animation;
+  // Seconds since the character last stood on something
+  private float airTime;
 
   // Names of the mappings currently held down
   private final Set<String> held = new HashSet<>();
-  // Seconds left in the current jump; jump plays once per press, not while held
-  private float jumpTimeLeft;
   private final ActionListener actionListener = (name, isPressed, tpf) -> {
-
-    if (isPressed) {
-      log.info("Key Pressed: {}", name);
-    }
-
     if (isPressed) {
       held.add(name);
     } else {
       held.remove(name);
     }
-    if (JUMP.equals(name) && isPressed && jumpTimeLeft <= 0) {
+    // One jump per press, not while held
+    if (JUMP.equals(name) && isPressed) {
       startJump();
     }
-    // Update animation state
-    updateAnimation();
   };
 
   /**
@@ -188,7 +185,8 @@ public class Gamebase extends SimpleApplication {
     createGrassGround();
     createCharacter();
     setupChaseCamera();
-    stateManager.attach(new PropsState(PropLayout.testArea(), player::getWorldTranslation));
+    stateManager.attach(new PropsState(PropLayout.testArea(), player::getWorldTranslation,
+        animation::playPickUp));
 
     initKeys();
 
@@ -257,35 +255,11 @@ public class Gamebase extends SimpleApplication {
    * Create the character.
    */
   public void createCharacter() {
-    player = assetManager.loadModel("Models/Humanoid/" + MODEL);
-    player.setLocalScale(1.0f);
-    player.setLocalTranslation(0, 0, 0);
-    player.rotate(0, -10f, 0);
-
-    // Use the helper method to search the whole model tree
-    composer = findComposer(player);
-
-
-    if (composer != null) {
-
-      // 1. Wipe out any animations that started automatically
-      composer.reset();
-
-      log.info("Success! Found composer on: {}", composer.getSpatial().getName());
-      log.info("Available animations: {}", composer.getAnimClipsNames());
-      log.info("Available animations layers: {}", composer.getLayerNames());
-
-
-      // Ensure "Idle" exists before playing
-      if (composer.getAnimClipsNames().contains(IDLE_ANIM)) {
-        composer.setCurrentAction(IDLE_ANIM); // maps to idle
-        // composer.setCurrentAction("Idle_4"); // maps to idle
-
-        log.info("Current animation : {}", composer.getCurrentAction());
-      }
-    } else {
-      log.error("Could not find AnimComposer .glb!");
-    }
+    player = assetManager.loadModel(MODEL);
+    // Animations follow what the character is doing, read fresh every frame
+    animation = new CharacterAnimationControl(() -> new Motion(isMoving(),
+        held.contains(SPRINT), isPushingProp(), airTime));
+    player.addControl(animation);
 
     rootNode.attachChild(player);
 
@@ -295,24 +269,6 @@ public class Gamebase extends SimpleApplication {
         CHARACTER_MASS);
     player.addControl(playerControl);
     stateManager.getState(BulletAppState.class, true).getPhysicsSpace().add(playerControl);
-  }
-
-  /**
-   * Helper to find AnimComposer anywhere in the model's hierarchy.
-   */
-  private AnimComposer findComposer(final Spatial spatial) {
-
-    AnimComposer control = spatial.getControl(AnimComposer.class);
-
-    if (control == null && spatial instanceof Node node) {
-      control = node.getChildren().stream()
-          .map(this::findComposer)
-          .filter(Objects::nonNull)
-          .findFirst()
-          .orElse(null);
-    }
-
-    return control;
   }
 
   /**
@@ -373,47 +329,29 @@ public class Gamebase extends SimpleApplication {
         ADJUST_TILT);
   }
 
-  private void updateAnimation() {
-
-    log.info("Composer : {}", composer);
-    if (composer == null) {
-      return;
-    }
-
-    log.info("Determine animation");
-
-    // Determine which animation we WANT to play
-    String desiredAnim = isMoving() ? RUNNING_ANIM : IDLE_ANIM;
-    if (jumpTimeLeft > 0) {
-      desiredAnim = JUMP_ANIM;
-    }
-
-    // Only change if it's different from the CURRENTLY playing animation
-    if (composer.getCurrentAction() == null
-        || !composer.getCurrentAction().toString().equals(desiredAnim)) {
-
-      // Safety check: verify the model actually has this animation
-      if (composer.getAnimClipsNames().contains(desiredAnim)) {
-        composer.setCurrentAction(desiredAnim);
-
-        log.info("Current animation: {}", desiredAnim);
-      } else {
-        log.error("Error: Model is missing animation: {}", desiredAnim);
-      }
+  private void startJump() {
+    // No jumping in mid-air
+    if (playerControl != null && animation != null && playerControl.isOnGround()) {
+      playerControl.jump();
+      animation.playJump();
     }
   }
 
-  private void startJump() {
-    // No jumping in mid-air; the animation needs its clip
-    if (playerControl == null || !playerControl.isOnGround() || composer == null
-        || composer.getAnimClip(JUMP_ANIM) == null) {
-      return;
+  /** Whether the character is moving into a movable prop right in front of it. */
+  private boolean isPushingProp() {
+    boolean pushing = false;
+    if (player != null && playerControl != null && isMoving()) {
+      final Vector3f rayStart = player.getWorldTranslation().add(0, PUSH_HEIGHT, 0);
+      final Vector3f rayEnd = rayStart.add(
+          playerControl.getViewDirection().mult(CHARACTER_RADIUS + PUSH_REACH));
+      final PhysicsRigidBody self = playerControl.getRigidBody();
+      pushing = stateManager.getState(BulletAppState.class, true).getPhysicsSpace()
+          .rayTest(rayStart, rayEnd).stream()
+          .map(PhysicsRayTestResult::getCollisionObject)
+          .anyMatch(hit -> hit instanceof PhysicsRigidBody body && body.isDynamic()
+              && !self.equals(body));
     }
-    playerControl.jump();
-    jumpTimeLeft = (float) composer.getAnimClip(JUMP_ANIM).getLength();
-    // Restart the clip from frame 0 even if it was the last action played
-    composer.setCurrentAction(JUMP_ANIM);
-    composer.setTime(0);
+    return pushing;
   }
 
   private boolean isMoving() {
@@ -461,22 +399,12 @@ public class Gamebase extends SimpleApplication {
   @Override
   public void simpleUpdate(final float tpf) {
     if (playerControl != null) {
-      tickJump(tpf);
+      airTime = playerControl.isOnGround() ? 0f : airTime + tpf;
       final Vector3f input = movementInput();
       if (input.lengthSquared() > 0) {
         moveCharacter(playerControl, input, tpf);
       } else {
         playerControl.setWalkDirection(Vector3f.ZERO);
-      }
-    }
-  }
-
-  /** Counts down the jump clip, then goes back to idle/run. */
-  private void tickJump(final float tpf) {
-    if (jumpTimeLeft > 0) {
-      jumpTimeLeft -= tpf;
-      if (jumpTimeLeft <= 0) {
-        updateAnimation();
       }
     }
   }

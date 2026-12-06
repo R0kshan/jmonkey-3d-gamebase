@@ -25,7 +25,8 @@ The current goals (see [README.md](README.md)) are:
 Current state:
 
 - A grass ground plane, directional and ambient lighting.
-- A humanoid GLB model animated through `AnimComposer` (idle, run, jump clips).
+- A low-poly mannequin character with idle, run, sprint, push, jump, fall and pick-up
+  animations, chosen from what the character is doing; see [docs/CHARACTER.md](docs/CHARACTER.md).
 - Physics with Minie (Bullet): a solid floor, and a `BetterCharacterControl` capsule on the
   character, so it collides with the world, pushes props and jumps for real.
 - Action-game controls in the style of Elden Ring or Skyrim: the mouse always turns the camera,
@@ -59,12 +60,16 @@ Current state:
   `AppState` classes as it grows rather than adding more to it.
 - `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
   physics debug view.
+- `src/main/java/org/project/r0kshan/character/`: the character's animations: the clips
+  (`CharacterClip`), which one fits the current motion (`Motion`), and the control that plays
+  them (`CharacterAnimationControl`).
 - `src/main/java/org/project/r0kshan/props/`: the physics test props: their types and bodies
   (`PropType`), where they go (`PropLayout`), how they are built (`PropFactory`), pickups
   (`CollectibleControl`) and the app state that places them (`PropsState`).
-- `src/main/resources/assets/`: models (`Models/Humanoid/*.glb`, `Models/Props/*.glb`),
-  materials and textures.
-- `tools/blender/`: scripts that generate the prop models and their preview image.
+- `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`, `Models/Props/*.glb`,
+  and the previous `Models/Humanoid/*.glb`), materials and textures.
+- `tools/blender/`: scripts that generate the mannequin and the prop models, and their preview
+  images.
 - `src/test/java/org/project/r0kshan/`: unit tests for logic that does not need a display.
   Physics tests load the Bullet native library themselves
   (`NativeLibraryLoader.loadNativeLibrary("bulletjme", true)`), and load assets through
