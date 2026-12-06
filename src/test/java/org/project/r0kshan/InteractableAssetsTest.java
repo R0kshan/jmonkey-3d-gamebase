@@ -7,17 +7,9 @@ import com.jme3.scene.Spatial;
 import junit.framework.TestCase;
 import org.project.r0kshan.interactables.InteractableType;
 
-/**
- * Loads every physics test interactable the way the game does and checks its size and origin.
- *
- * <p>Interactables that move (dynamic rigid bodies) must be centred on their origin, because Bullet
- * uses the origin as the centre of mass. Static interactables must have their origin at the centre
- * of their base, so placing them at y = 0 sits them on the ground. See docs/INTERACTABLES.md.
- */
+/** Loads every physics test interactable the way the game does and checks its size and origin. */
 public class InteractableAssetsTest extends TestCase {
-
   private static final String MODELS_PATH = "Models/Interactables/";
-  // Exported meshes are rounded to float precision; a millimetre is plenty
   private static final float TOLERANCE = 1e-3f;
 
   private AssetManager assetManager;
@@ -47,8 +39,6 @@ public class InteractableAssetsTest extends TestCase {
     for (final InteractableType type : InteractableType.values()) {
       final BoundingBox bounds = boundsOf(type.getModelName());
       final Vector3f centre = bounds.getCenter();
-      // With the origin at 0, the bottom must sit where the kind puts it: -half height for
-      // centred kinds, 0 for kinds whose origin is at the base
       final float origin = type.getKind().originHeight(0f, bounds.getYExtent());
       assertEquals(type + " bottom", -origin, bounds.getMin(null).y, TOLERANCE);
       assertEquals(type + " centre x", 0f, centre.x, TOLERANCE);
@@ -56,7 +46,7 @@ public class InteractableAssetsTest extends TestCase {
     }
   }
 
-  /** Sizes are in metres, in jME axes: x, y = up, z. Catches wrong scale or a lost Y-up. */
+  /** Sizes are in metres, in jME axes: x, y = up, z. */
   public void testRegularPropsHaveTheirDocumentedSize() {
     assertVector("Crate", new Vector3f(1f, 1f, 1f), sizeOf(boundsOf("Crate")));
     assertVector("Brick", new Vector3f(0.4f, 0.2f, 0.2f), sizeOf(boundsOf("Brick")));
@@ -77,7 +67,6 @@ public class InteractableAssetsTest extends TestCase {
   public void testUprightPropsStandAlongTheUpAxis() {
     assertEquals("Pillar height", 3f, sizeOf(boundsOf("Pillar")).y, TOLERANCE);
     assertEquals("Barrel height", 0.9f, sizeOf(boundsOf("Barrel")).y, TOLERANCE);
-    // The coin stands on its edge: thin along z, full diameter upright
     final Vector3f coin = sizeOf(boundsOf("Coin"));
     assertEquals("Coin height", 0.4f, coin.y, TOLERANCE);
     assertEquals("Coin thickness", 0.04f, coin.z, TOLERANCE);

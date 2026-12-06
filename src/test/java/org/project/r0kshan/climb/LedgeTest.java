@@ -3,12 +3,8 @@ package org.project.r0kshan.climb;
 import com.jme3.math.Vector3f;
 import junit.framework.TestCase;
 
-/**
- * Checks where a ledge puts the character, and when a ledge can be grabbed.
- */
+/** Checks where a ledge puts the character, and when a ledge can be grabbed. */
 public class LedgeTest extends TestCase {
-
-  // Top at 3 m, wall face at z = 1, facing +Z (the character stands at z > 1)
   private final Ledge ledge = new Ledge(2f, 1f, 3f, 0f, 1f);
 
   public void testHangingPutsTheHandsOnTheEdge() {
@@ -27,7 +23,6 @@ public class LedgeTest extends TestCase {
   }
 
   public void testShimmyingFollowsTheWall() {
-    // Facing -Z, the character's left is -X
     assertEquals(0f, new Vector3f(-1f, 1f, 1.3f)
         .distance(ledge.alongEdge(new Vector3f(0f, 1f, 1.3f), 1f)), 1e-6f);
   }

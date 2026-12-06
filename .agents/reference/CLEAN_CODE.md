@@ -40,14 +40,11 @@ _____________________________________
 6. Don't use flag arguments. Split method into several independent methods that can be called from the client without the flag.
 
 ## Comments rules
-1. Always try to explain yourself in code.
-2. Don't be redundant.
-3. Don't add obvious noise.
-4. Don't use closing brace comments.
-5. Don't comment out code. Just remove.
-6. Use as explanation of intent.
-7. Use as clarification of code.
-8. Use as warning of consequences.
+1. Don't write comments: explain yourself in code, with names that say what and why.
+2. Only exceptions, because the tools require them: a one-line Javadoc on public types and
+   public methods (Checkstyle), a comment in an otherwise empty method body (PMD), the
+   `/* default */` marker (PMD), and the reason next to a `@SuppressWarnings`.
+3. Don't comment out code. Just remove.
 
 ## Source code structure
 1. Separate concepts vertically.

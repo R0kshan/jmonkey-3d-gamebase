@@ -10,10 +10,7 @@ import junit.framework.TestCase;
  * clear.
  */
 public class InteractableLayoutTest extends TestCase {
-
-  // The grass ground is 100 m wide, centred on the origin; keep a margin from its edge
   private static final float GROUND_LIMIT = 45f;
-  // The character spawns at the origin; nothing may start on top of it
   private static final float SPAWN_CLEARANCE = 2f;
 
   private final List<Placement> layout = InteractableLayout.testArea();

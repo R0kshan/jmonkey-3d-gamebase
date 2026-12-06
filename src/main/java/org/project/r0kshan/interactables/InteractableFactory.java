@@ -14,19 +14,11 @@ import org.project.r0kshan.climb.Climbable;
  * place.
  */
 public final class InteractableFactory {
-
   private InteractableFactory() {
-    // Static factory only
+    // Intentionally empty
   }
 
-  /**
-   * Builds one interactable. Solid interactables carry a {@link RigidBodyControl}; add the spatial
-   * to a {@code PhysicsSpace} (for example with {@code addAll}) to make it collide.
-   *
-   * @param assets the asset manager that loads the model
-   * @param placement which interactable and where
-   * @return the interactable's spatial, named after its model and not attached to any node
-   */
+  /** Builds one interactable. */
   public static Spatial create(final AssetManager assets, final Placement placement) {
     final InteractableType type = placement.type();
     final Spatial model = assets.loadModel(type.getAssetPath());
@@ -37,14 +29,12 @@ public final class InteractableFactory {
       Climbable.mark(model);
     }
     model.updateGeometricState();
-    // Measure and build the shape before moving the model: both read its bounds
     final float halfHeight = ((BoundingBox) model.getWorldBound()).getYExtent();
     final Optional<RigidBodyControl> body = type.createBody(model);
 
     model.setLocalTranslation(placement.positionX(),
         type.getKind().originHeight(placement.baseHeight(), halfHeight), placement.positionZ());
     model.setLocalRotation(new Quaternion().fromAngleAxis(placement.yaw(), Vector3f.UNIT_Y));
-    // A body takes its spatial's position when added, so add it once the model is in place
     body.ifPresent(model::addControl);
     return model;
   }

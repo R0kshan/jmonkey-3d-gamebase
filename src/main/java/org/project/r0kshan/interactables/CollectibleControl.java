@@ -13,13 +13,9 @@ import java.util.function.Supplier;
  * comes within reach.
  */
 public class CollectibleControl extends AbstractControl {
-
-  // Half a turn per second
   private static final float SPIN_SPEED = FastMath.PI;
   private static final float BOB_HEIGHT = 0.1f;
-  // Radians of the bobbing wave per second: one bob every three seconds or so
   private static final float BOB_SPEED = 2f;
-  // The collector's origin is at its feet; measure reach from about its waist instead
   private static final float WAIST_HEIGHT = 1f;
   private static final float REACH = 1f;
 
@@ -28,12 +24,7 @@ public class CollectibleControl extends AbstractControl {
   private float restHeight;
   private float elapsed;
 
-  /**
-   * Creates the control.
-   *
-   * @param collectorLocation world location of whoever picks the item up, at its feet
-   * @param onCollected called once, right after the item is picked up
-   */
+  /** Creates the control. */
   public CollectibleControl(final Supplier<Vector3f> collectorLocation,
       final Runnable onCollected) {
     super();
@@ -64,7 +55,7 @@ public class CollectibleControl extends AbstractControl {
 
   @Override
   protected void controlRender(final RenderManager renderManager, final ViewPort viewPort) {
-    // Nothing to draw: the item is a regular model
+    // Intentionally empty
   }
 
   /* default */ static float bobOffset(final float seconds) {

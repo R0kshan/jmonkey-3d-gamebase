@@ -16,11 +16,10 @@ import lombok.extern.log4j.Log4j2;
 
 /**
  * Places the interactables in the world and counts the collectibles picked up, shown in a corner of
- * the screen. Needs a {@link BulletAppState} attached before it.
+ * the screen.
  */
 @Log4j2
 public class InteractablesState extends BaseAppState {
-
   private static final String HUD_FONT = "Interface/Fonts/Default.fnt";
   private static final float HUD_MARGIN = 10f;
 
@@ -32,14 +31,7 @@ public class InteractablesState extends BaseAppState {
   private int collected;
   private int collectibleCount;
 
-  /**
-   * Creates the state.
-   *
-   * @param layout the interactables to place
-   * @param collectorLocation world location of the character that picks up collectibles, at
-   *     its feet
-   * @param onCollected called each time the character picks something up
-   */
+  /** Creates the state. */
   public InteractablesState(final List<Placement> layout,
       final Supplier<Vector3f> collectorLocation, final Runnable onCollected) {
     super();
@@ -71,7 +63,7 @@ public class InteractablesState extends BaseAppState {
 
   @Override
   protected void cleanup(final Application app) {
-    // Nothing to release: onDisable already took the interactables out of the scene and physics
+    // Intentionally empty
   }
 
   @Override
@@ -84,7 +76,6 @@ public class InteractablesState extends BaseAppState {
 
   @Override
   protected void onDisable() {
-    // On shutdown the physics state may be cleaned up first and its space already gone
     final PhysicsSpace space = physicsSpace();
     if (space != null) {
       space.removeAll(node);

@@ -5,11 +5,8 @@ import com.jme3.scene.Node;
 import java.util.concurrent.atomic.AtomicInteger;
 import junit.framework.TestCase;
 
-/**
- * Checks when a collectible is picked up and what happens then.
- */
+/** Checks when a collectible is picked up and what happens then. */
 public class CollectibleControlTest extends TestCase {
-
   private static final float FRAME = 1f / 60f;
 
   private final Node world = new Node("World");
@@ -28,9 +25,7 @@ public class CollectibleControlTest extends TestCase {
   }
 
   public void testReachIsMeasuredFromTheCollectorsWaist() {
-    // An item at waist height right above the feet is in reach
     assertTrue(CollectibleControl.isWithinReach(new Vector3f(0, 1, 0), Vector3f.ZERO));
-    // On the ground just under 1 m to the side: the waist is too far
     assertFalse(CollectibleControl.isWithinReach(new Vector3f(0.9f, 0, 0), Vector3f.ZERO));
     assertFalse(CollectibleControl.isWithinReach(new Vector3f(2, 1, 0), Vector3f.ZERO));
   }

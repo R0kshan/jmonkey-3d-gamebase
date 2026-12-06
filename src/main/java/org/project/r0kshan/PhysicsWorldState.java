@@ -15,12 +15,10 @@ import com.jme3.math.Plane;
 import com.jme3.math.Vector3f;
 
 /**
- * The parts of the physics world that belong to no object: a solid, endless floor at height 0
- * under the grass, and the F7 key that draws every collision shape as a wireframe. Needs a
- * {@link BulletAppState} attached before it.
+ * The parts of the physics world that belong to no object: a solid, endless floor at height 0 under
+ * the grass, and the F7 key that draws every collision shape as a wireframe.
  */
 public class PhysicsWorldState extends BaseAppState {
-
   private static final String TOGGLE_DEBUG = "TogglePhysicsDebug";
 
   private final ActionListener debugToggle = (name, isPressed, tpf) -> {
@@ -31,12 +29,9 @@ public class PhysicsWorldState extends BaseAppState {
   };
   private PhysicsRigidBody floor;
 
-  /**
-   * Creates the state.
-   */
+  /** Creates the state. */
   public PhysicsWorldState() {
     super();
-    // Everything is built in initialize, once the physics engine is loaded
   }
 
   @Override
@@ -47,7 +42,7 @@ public class PhysicsWorldState extends BaseAppState {
 
   @Override
   protected void cleanup(final Application app) {
-    // Nothing to release: onDisable already took the floor out of the physics space
+    // Intentionally empty
   }
 
   @Override
@@ -60,7 +55,6 @@ public class PhysicsWorldState extends BaseAppState {
 
   @Override
   protected void onDisable() {
-    // On shutdown the physics state may be cleaned up first and its space already gone
     final PhysicsSpace space = physicsSpace();
     if (space != null) {
       space.removeCollisionObject(floor);

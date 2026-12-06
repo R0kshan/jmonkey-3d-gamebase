@@ -6,8 +6,8 @@ Entry point for AI agents and new contributors working in this repository.
 
 Read [.agents/reference/CLEAN_CODE.md](.agents/reference/CLEAN_CODE.md) and follow its principles.
 Every change is expected to respect them: small focused functions, descriptive names, named
-constants instead of magic numbers, comments that explain intent rather than repeat the code,
-and the boy scout rule.
+constants instead of magic numbers, no comments (the code explains itself; only the Javadoc and
+markers the tools require), and the boy scout rule.
 
 Then follow [.agents/reference/WORKING_METHODOLOGY.md](.agents/reference/WORKING_METHODOLOGY.md)
 for every feature: meaningful unit tests that pass, 0 PMD warnings, and a project that compiles,

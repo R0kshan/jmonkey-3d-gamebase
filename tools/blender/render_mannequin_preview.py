@@ -19,11 +19,9 @@ LABEL_WIDTH = 130
 
 
 def setup_scene():
-    """Imports the mannequin and points an orthographic camera at it from the front-left."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(MODEL))
     rig = next(obj for obj in bpy.data.objects if obj.type == "ARMATURE")
-    # Character faces -Y: look from its front-left so legs and arms both show
     direction = Vector((1.0, -1.4, 0.35)).normalized()
     target = Vector((0, 0, 0.85))
     bpy.ops.object.camera_add(location=target + direction * 6)
@@ -43,7 +41,6 @@ def setup_scene():
 
 
 def render_strip(rig, scene, action, out_dir):
-    """Renders evenly spaced frames of one action; returns the image paths."""
     rig.animation_data.action = action
     start, end = (int(frame) for frame in action.frame_range)
     paths = []
@@ -69,7 +66,6 @@ def main():
     except OSError:
         font = ImageFont.load_default()
     for row, (name, paths) in enumerate(strips.items()):
-        # Blender names imported actions after the armature: "Idle_Mannequin" -> "Idle"
         draw.text((12, row * CELL + CELL / 2 - 12), name.split("_")[0], fill=(60, 60, 60),
                   font=font)
         for column, path in enumerate(paths):

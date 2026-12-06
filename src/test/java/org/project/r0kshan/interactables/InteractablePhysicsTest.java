@@ -22,7 +22,6 @@ import org.project.r0kshan.TestAssets;
  * the floor or exploding out of each other.
  */
 public class InteractablePhysicsTest extends TestCase {
-
   private static final float STEP = 1f / 60f;
   private static final int SIMULATED_SECONDS = 4;
   private static final float TOLERANCE = 0.1f;
@@ -32,7 +31,6 @@ public class InteractablePhysicsTest extends TestCase {
 
   @Override
   protected void setUp() {
-    // The game's window does this on start; tests have no window
     NativeLibraryLoader.loadNativeLibrary("bulletjme", true);
     space = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
     space.addCollisionObject(new PhysicsRigidBody(
@@ -63,7 +61,6 @@ public class InteractablePhysicsTest extends TestCase {
   public void testNothingFallsThroughTheFloor() {
     for (final Spatial interactable : course.getChildren()) {
       final RigidBodyControl body = interactable.getControl(RigidBodyControl.class);
-      // Static interactables have their origin on the floor and never move; check the moving ones
       if (body != null && body.isDynamic()) {
         assertTrue(interactable.getName() + " sank to " + body.getPhysicsLocation(),
             body.getPhysicsLocation().y > 0);
@@ -71,7 +68,6 @@ public class InteractablePhysicsTest extends TestCase {
     }
   }
 
-  /** Checks a stack at (x, z) in the layout still has one interactable on top of another. */
   private void assertStackStands(final InteractableType type, final float height, final float x,
       final float z) {
     final List<Vector3f> stack = locationsOf(type).stream()
@@ -97,7 +93,6 @@ public class InteractablePhysicsTest extends TestCase {
 
   public void testBoulderRollsDownTheRamp() {
     final Vector3f boulder = locationsOf(InteractableType.BOULDER).get(0);
-    // It started at the top (z = -1, about 1.7 m up) and the ramp descends towards +Z
     assertTrue("rolled downhill to " + boulder, boulder.z > 1f);
     assertTrue("ended lower: " + boulder, boulder.y < 1f);
   }

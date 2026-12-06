@@ -1,8 +1,6 @@
 package org.project.r0kshan.character;
 
-/**
- * The character's animations, by the clip names in its model.
- */
+/** The character's animations, by the clip names in its model. */
 public enum CharacterClip {
   IDLE("Idle"),
   RUN("Run"),
@@ -10,7 +8,6 @@ public enum CharacterClip {
   PUSH("Push"),
   FALL("Fall"),
   JUMP("Jump"),
-  /** Played on the upper body only, over whatever the legs are doing. */
   PICK_UP("PickUp"),
   HANG("Hang"),
   SHIMMY("Shimmy"),
@@ -25,11 +22,7 @@ public enum CharacterClip {
     this.clipName = clipName;
   }
 
-  /**
-   * Name of the animation clip in the model.
-   *
-   * @return the clip name, such as {@code Run}
-   */
+  /** Name of the animation clip in the model. */
   public String getClipName() {
     return clipName;
   }

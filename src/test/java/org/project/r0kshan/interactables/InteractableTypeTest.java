@@ -11,16 +11,12 @@ import java.util.Optional;
 import junit.framework.TestCase;
 import org.project.r0kshan.TestAssets;
 
-/**
- * Checks that every interactable type gets the right kind of body from its model.
- */
+/** Checks that every interactable type gets the right kind of body from its model. */
 public class InteractableTypeTest extends TestCase {
-
   private AssetManager assets;
 
   @Override
   protected void setUp() {
-    // Rigid bodies live in the native physics library; the game window loads it on start
     NativeLibraryLoader.loadNativeLibrary("bulletjme", true);
     assets = TestAssets.create();
   }
@@ -36,7 +32,6 @@ public class InteractableTypeTest extends TestCase {
       if (type.getKind() == InteractableKind.DYNAMIC) {
         final RigidBodyControl body = bodyOf(type).orElseThrow();
         assertTrue(type + " moves", body.isDynamic());
-        // Bullet does not support triangle-mesh shapes on moving bodies
         final CollisionShape shape = body.getCollisionShape();
         assertFalse(type + " shape " + shape, shape instanceof MeshCollisionShape
             || shape instanceof CompoundCollisionShape);

@@ -7,11 +7,8 @@ import junit.framework.TestCase;
 import org.project.r0kshan.climb.ClimbPhase;
 import org.project.r0kshan.TestAssets;
 
-/**
- * Loads the mannequin and checks that the control plays the right clips on it.
- */
+/** Loads the mannequin and checks that the control plays the right clips on it. */
 public class CharacterAnimationControlTest extends TestCase {
-
   private static final String MODEL = "Models/Mannequin/Mannequin.glb";
   private static final float FRAME = 1f / 60f;
   private static final Motion STANDING = new Motion(ClimbPhase.NONE, false, false, false, 0f);
