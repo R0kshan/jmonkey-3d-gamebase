@@ -30,7 +30,9 @@ public final class PropFactory {
     final PropType type = placement.type();
     final Spatial model = assets.loadModel(type.getAssetPath());
     model.setName(type.getModelName());
-    if (type.getKind().isClimbable()) {
+    if (type.getKind() == PropKind.CLIMBING_WALL) {
+      Climbable.markWall(model);
+    } else if (type.getKind().isClimbable()) {
       Climbable.mark(model);
     }
     model.updateGeometricState();

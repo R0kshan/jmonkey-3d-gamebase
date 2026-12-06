@@ -41,6 +41,12 @@ public class MotionTest extends TestCase {
         new Motion(ClimbPhase.SHIMMYING, true, false, false, 0f).clip());
     assertEquals(CharacterClip.CLIMB_UP,
         new Motion(ClimbPhase.CLIMBING_UP, false, false, false, 0f).clip());
+    assertEquals(CharacterClip.CLIMB_WALL_UP,
+        new Motion(ClimbPhase.WALL_CLIMBING, true, false, false, 0f).clip());
+    assertEquals(CharacterClip.CLIMB_WALL_DOWN,
+        new Motion(ClimbPhase.WALL_DESCENDING, true, false, false, 0f).clip());
+    assertEquals(CharacterClip.CLIMB_WALL_IDLE,
+        new Motion(ClimbPhase.WALL_HOLDING, false, false, false, 1f).clip());
     assertTrue(new Motion(ClimbPhase.HANGING, false, false, false, 0f).isClimbing());
     assertFalse(motion(true, false, false, 0f).isClimbing());
   }

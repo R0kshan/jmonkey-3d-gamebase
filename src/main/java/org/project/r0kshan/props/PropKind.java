@@ -11,7 +11,9 @@ public enum PropKind {
   /** Picked up by walking into it; no physics body. Origin at its centre. */
   COLLECTIBLE(true, false),
   /** Static, and the character can grab its top edges and climb onto it. */
-  CLIMBABLE(false, true);
+  CLIMBABLE(false, true),
+  /** Static, and the character can climb its whole face as well as its top edges. */
+  CLIMBING_WALL(false, true);
 
   private final boolean centred;
   private final boolean solid;
@@ -33,10 +35,10 @@ public enum PropKind {
   /**
    * Whether the character can grab this prop's ledges.
    *
-   * @return true for climbable props
+   * @return true for climbable props and climbing walls
    */
   public boolean isClimbable() {
-    return this == CLIMBABLE;
+    return this == CLIMBABLE || this == CLIMBING_WALL;
   }
 
   /**

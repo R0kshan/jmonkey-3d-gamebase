@@ -35,6 +35,8 @@ BRICK = ("Brick", (0.55, 0.18, 0.10), 0.9)
 CLIMB_STONE = ("ClimbStone", (0.36, 0.34, 0.31), 0.9)
 # Painted band along climbable top edges, so players can read where to grab
 LEDGE_PAINT = ("LedgePaint", (0.95, 0.70, 0.03), 0.6)
+ROCK_FACE = ("RockFace", (0.33, 0.27, 0.22), 0.95)
+HOLD = ("Hold", (0.90, 0.35, 0.10), 0.7)
 
 # Rock noise: how strongly and at what frequency the sphere is dented
 ROCK_DENT_STRENGTH = 0.3
@@ -308,6 +310,63 @@ def climb_tower():
     return object_from_bmesh("ClimbTower", bm, [CLIMB_STONE, LEDGE_PAINT])
 
 
+def rock_wall():
+    """Static 6 m rock face to climb freely, with handholds and a flat top to pull up onto.
+
+    The front (-Y in Blender, +Z in jME) is a grid pushed in and out by noise, so its faces
+    stay close to vertical: a climbing surface, not ledges. The holds are rounded so their
+    tops are not flat enough to count as ledges either.
+    """
+    width, height, depth = 6.0, 6.0, 1.2
+    columns, rows = 12, 12
+    bm = bmesh.new()
+    rng = random.Random(11)
+    offset = Vector((rng.uniform(0, 100), rng.uniform(0, 100), 0))
+    front = []
+    for row in range(rows + 1):
+        line = []
+        for column in range(columns + 1):
+            x = -width / 2 + width * column / columns
+            z = height * row / rows
+            inner = 0 < column < columns and 0 < row < rows
+            dent = noise.noise(Vector((x * 1.1, z * 1.1, 0)) + offset) if inner else 0.0
+            line.append(bm.verts.new((x, -depth / 2 + 0.25 * dent, z)))
+        front.append(line)
+    for row in range(rows):
+        for column in range(columns):
+            bm.faces.new((front[row][column], front[row][column + 1],
+                          front[row + 1][column + 1], front[row + 1][column]))
+    back = [bm.verts.new((x, depth / 2, z)) for x, z in
+            ((-width / 2, 0), (width / 2, 0), (width / 2, height), (-width / 2, height))]
+    bm.faces.new(back)
+    # Close the block: top, bottom and sides join the front's border to the back
+    bottom_edge = front[0]
+    top_edge = front[rows]
+    left_edge = [line[0] for line in front]
+    right_edge = [line[columns] for line in front]
+    bm.faces.new(bottom_edge + [back[1], back[0]])
+    top = bm.faces.new(list(reversed(top_edge)) + [back[3], back[2]])
+    top.material_index = 1
+    bm.faces.new(list(reversed(left_edge)) + [back[0], back[3]])
+    bm.faces.new(right_edge + [back[2], back[1]])
+    # Holds: a staggered grid, jittered, on the face
+    for row in range(1, 10):
+        for column in range(5):
+            x = -2.4 + column * 1.2 + (0.6 if row % 2 else 0) + rng.uniform(-0.2, 0.2)
+            z = row * 0.6 + rng.uniform(-0.15, 0.15)
+            if abs(x) > width / 2 - 0.3:
+                continue
+            hold = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.12)
+            bmesh.ops.scale(bm, vec=Vector((1.3, 0.6, 1.0)), verts=hold["verts"])
+            bmesh.ops.translate(bm, vec=Vector((x, -depth / 2 - 0.02, z)),
+                                verts=hold["verts"])
+            for face in {f for v in hold["verts"] for f in v.link_faces}:
+                face.material_index = 2
+    # The holds stick out of the front: re-centre so the base stays centred on the origin
+    return object_from_bmesh("RockWall", centre_on_origin(bm, dynamic=False),
+                             [ROCK_FACE, LEDGE_PAINT, HOLD])
+
+
 def apply_rotation(obj):
     """Bakes the object's rotation into the mesh so the exported node is unrotated."""
     bpy.ops.object.select_all(action="DESELECT")
@@ -329,6 +388,7 @@ PROPS = [
     lambda: climb_block("ClimbBlock", 2.0, 2.0, 2.0),
     lambda: climb_block("LedgeWall", 8.0, 1.0, 3.2),
     climb_tower,
+    rock_wall,
 ]
 
 

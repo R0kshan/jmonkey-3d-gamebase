@@ -397,6 +397,47 @@ def climb_up(time):
     return pose
 
 
+def wall_grip(reach):
+    """Pose on a climbing wall; reach -1..1 swaps which arm and leg are high.
+
+    Climbers move opposite limbs together: left hand up with right foot up, then the other
+    pair. reach = 1 is left hand high, right knee high.
+    """
+    pose = {
+        # Hips in close to the wall, chest leaning back a little to look up
+        "Hips": ((-8, 0, 4 * reach), (0, 0, 0)),
+        "Spine": (12, 0, 0),
+        "Chest": (-6, 0, 0),
+        "Head": (-25, 0, 0),
+    }
+    for side, sign in (("L", 1), ("R", -1)):
+        high = reach * sign  # 1 when this arm is the high one
+        pose[f"UpperArm.{side}"] = (-135 - 30 * high, 0, -sign * (20 - 8 * high))
+        pose[f"Forearm.{side}"] = (-45 + 30 * high, 0, 0)
+        pose[f"Hand.{side}"] = (-30, 0, 0)
+        # The opposite leg steps up: bent high when this arm is low
+        knee = -high
+        pose[f"Thigh.{side}"] = (-40 - 35 * knee, 0, -sign * 12)
+        pose[f"Shin.{side}"] = (55 + 45 * knee, 0, 0)
+        pose[f"Foot.{side}"] = (-20, 0, 0)
+    return pose
+
+
+def wall_idle(phase):
+    """Holding on to a climbing wall, breathing, one hand a little higher."""
+    return wall_grip(0.4 + 0.05 * wave(phase))
+
+
+def wall_up(phase):
+    """Climbing up: each pair of opposite limbs reaches up in turn. One loop is two moves."""
+    return wall_grip(wave(phase))
+
+
+def wall_down(phase):
+    """Climbing down: the same moves as climbing up, played backwards."""
+    return wall_grip(wave(1.0 - phase))
+
+
 # Name in the game: (pose function, seconds, loops)
 ANIMATIONS = {
     "Idle": (idle, 3.0, True),
@@ -409,6 +450,9 @@ ANIMATIONS = {
     "Hang": (hang, 2.0, True),
     "Shimmy": (shimmy, 0.9, True),
     "ClimbUp": (climb_up, 1.0, False),
+    "ClimbWallIdle": (wall_idle, 2.0, True),
+    "ClimbWallUp": (wall_up, 1.2, True),
+    "ClimbWallDown": (wall_down, 1.2, True),
 }
 
 

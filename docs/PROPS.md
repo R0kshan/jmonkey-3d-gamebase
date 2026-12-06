@@ -51,6 +51,7 @@ Size is x × y (up) × z, in metres. Shape and mass are set in `PropType`; the c
 | `ClimbBlock` | 2 × 2 × 2 | climbable | mesh | 0 | Grabbing a ledge, hanging, pulling up |
 | `LedgeWall` | 8 × 3.2 × 1 | climbable | mesh | 0 | Jumping to grab, shimmying along |
 | `ClimbTower` | 4 × 6 × 4 | climbable | mesh | 0 | Three 2 m tiers to climb, a gem on top |
+| `RockWall` | 6 × 6 × 1.4 | climbing wall | mesh | 0 | Free climbing on a rock face with holds |
 
 Climbable props are static, with a yellow top marking the ledge; see
 [CLIMBING.md](CLIMBING.md).
@@ -78,9 +79,10 @@ around the character, grouped by what each part tests:
   balanced on a brick as a seesaw.
 - **Slopes and steps:** both ramps and both staircases.
 - **Obstacles:** the wall, two pillars and the three rocks.
-- **Climbing:** the four climbable props, east of the start.
+- **Climbing:** the five climbable props, east of the start.
 - **Collectibles:** a line of five coins in front of the start, and five gems: on the large rock,
-  at the top of the stairs, beside a pillar, on the ledge wall and on top of the climbing tower. A counter in the top-left corner shows how many
+  at the top of the stairs, beside a pillar, and on top of the ledge wall, the climbing tower
+  and the rock wall. A counter in the top-left corner shows how many
   have been picked up.
 
 Press **F7** to draw every collision shape as a wireframe, which shows at a glance whether a

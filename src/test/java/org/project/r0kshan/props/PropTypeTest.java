@@ -53,7 +53,7 @@ public class PropTypeTest extends TestCase {
 
   public void testStaticPropsGetAStaticBody() {
     for (final PropType type : PropType.values()) {
-      if (type.getKind() == PropKind.STATIC || type.getKind() == PropKind.CLIMBABLE) {
+      if (type.getKind() != PropKind.DYNAMIC && type.getKind() != PropKind.COLLECTIBLE) {
         assertTrue(type + " is static", bodyOf(type).orElseThrow().isStatic());
       }
     }

@@ -34,6 +34,9 @@ crates, and jumping.
 | `Hang` | 2 s | yes | Hanging from a ledge |
 | `Shimmy` | 0.9 s | yes | Moving sideways along a ledge |
 | `ClimbUp` | 1 s | no | Pulling up onto a ledge, or climbing straight onto a low one |
+| `ClimbWallIdle` | 2 s | yes | Holding still on the rock wall |
+| `ClimbWallUp` | 1.2 s | yes | Climbing the rock wall upwards or sideways |
+| `ClimbWallDown` | 1.2 s | yes | Climbing the rock wall downwards (the climb-up moves reversed) |
 
 `PickUp` plays on a separate animation layer that only moves the spine and everything above
 it, so the legs keep running or standing while the arm reaches out.

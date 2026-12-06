@@ -24,12 +24,13 @@ The current goals (see [README.md](README.md)) are:
 
 Current state:
 
-- A grass ground plane, directional and ambient lighting.
+- A grass ground plane, a sun, ambient light, and a fill light for the PBR (glTF) materials,
+  which ignore ambient light.
 - A low-poly mannequin character with idle, run, sprint, push, jump, fall, pick-up and
   climbing animations, chosen from what the character is doing; see
   [docs/CHARACTER.md](docs/CHARACTER.md).
-- Tomb Raider-style climbing on props marked climbable: grab ledges, hang, shimmy, pull up;
-  see [docs/CLIMBING.md](docs/CLIMBING.md).
+- Tomb Raider-style climbing on props marked climbable: grab ledges, hang, shimmy, pull up,
+  and climb a rock wall freely; see [docs/CLIMBING.md](docs/CLIMBING.md).
 - Physics with Minie (Bullet): a solid floor, and a `BetterCharacterControl` capsule on the
   character, so it collides with the world, pushes props and jumps for real.
 - Action-game controls in the style of Elden Ring or Skyrim: the mouse always turns the camera,
@@ -67,8 +68,9 @@ Current state:
   (`CharacterClip`), which one fits the current motion (`Motion`), and the control that plays
   them (`CharacterAnimationControl`).
 - `src/main/java/org/project/r0kshan/climb/`: climbing: which objects are climbable
-  (`Climbable`), finding ledges with physics rays (`LedgeFinder`, `Ledge`, `LedgeReach`), and the
-  control that hangs, shimmies and climbs (`ClimbControl`, `ClimbPhase`, `ClimbPath`).
+  (`Climbable`), finding ledges and climbing walls with physics rays (`LedgeFinder`, `Ledge`,
+  `LedgeReach`, `WallFinder`, `WallSpot`), and the control that hangs, shimmies and climbs
+  (`ClimbControl`, `ClimbPhase`, `ClimbPath`).
 - `src/main/java/org/project/r0kshan/props/`: the physics test props: their types and bodies
   (`PropType`), where they go (`PropLayout`), how they are built (`PropFactory`), pickups
   (`CollectibleControl`) and the app state that places them (`PropsState`).

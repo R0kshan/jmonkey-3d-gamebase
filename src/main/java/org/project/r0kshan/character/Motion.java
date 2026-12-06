@@ -33,6 +33,9 @@ public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolea
       case HANGING -> CharacterClip.HANG;
       case SHIMMYING -> CharacterClip.SHIMMY;
       case CLIMBING_UP -> CharacterClip.CLIMB_UP;
+      case WALL_HOLDING -> CharacterClip.CLIMB_WALL_IDLE;
+      case WALL_CLIMBING -> CharacterClip.CLIMB_WALL_UP;
+      case WALL_DESCENDING -> CharacterClip.CLIMB_WALL_DOWN;
     };
   }
 

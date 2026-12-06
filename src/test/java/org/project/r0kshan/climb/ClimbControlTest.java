@@ -27,8 +27,8 @@ public class ClimbControlTest extends TestCase {
 
   private static final float FRAME = 1f / 60f;
   private static final float RUN_SPEED = 3f;
-  private static final ClimbInput IDLE = new ClimbInput(false, 0f, false);
-  private static final ClimbInput FORWARD = new ClimbInput(true, 0f, false);
+  private static final ClimbInput IDLE = new ClimbInput(false, 0f, 0f, false);
+  private static final ClimbInput FORWARD = new ClimbInput(true, 0f, 0f, false);
   private static final float TOLERANCE = 0.05f;
 
   private final Node world = new Node("World");
@@ -95,7 +95,7 @@ public class ClimbControlTest extends TestCase {
     input.set(FORWARD);
     run(1.5f);
     input.set(IDLE);
-    climb.climbUp();
+    climb.jump();
     assertEquals(ClimbPhase.CLIMBING_UP, climb.getPhase());
     run(1.2f);
     assertEquals(ClimbPhase.NONE, climb.getPhase());
@@ -125,7 +125,7 @@ public class ClimbControlTest extends TestCase {
     assertEquals(1.2f, feet().y, TOLERANCE);
 
     // Facing -Z, the character's left is -X
-    input.set(new ClimbInput(false, 1f, false));
+    input.set(new ClimbInput(false, 0f, 1f, false));
     run(1f);
     assertEquals(ClimbPhase.SHIMMYING, climb.getPhase());
     assertEquals(-1.2f, feet().x, 0.1f);
@@ -134,10 +134,67 @@ public class ClimbControlTest extends TestCase {
     assertEquals(ClimbPhase.HANGING, climb.getPhase());
     assertTrue("stopped at the end: " + feet(), feet().x > -4.1f && feet().x < -3.3f);
 
-    input.set(new ClimbInput(false, 0f, true));
+    input.set(new ClimbInput(false, 0f, 0f, true));
     run(1.5f);
     assertEquals(ClimbPhase.NONE, climb.getPhase());
     assertEquals("fell back to the ground", 0f, feet().y, TOLERANCE);
+  }
+
+  /** Runs into the rock wall and holds on to it. */
+  private void holdOnToRockWall() {
+    standBefore(PropType.ROCK_WALL, 2f);
+    input.set(FORWARD);
+    run(1f);
+    assertEquals(ClimbPhase.WALL_HOLDING, climb.getPhase());
+  }
+
+  public void testRockWallIsClimbedUpAndDown() {
+    holdOnToRockWall();
+    input.set(new ClimbInput(true, 1f, 0f, false));
+    run(2f);
+    assertEquals(ClimbPhase.WALL_CLIMBING, climb.getPhase());
+    assertEquals("0.8 m/s up the face", 1.6f, feet().y, 0.1f);
+    assertTrue("stays close to the face: " + feet(), feet().z > 0.7f && feet().z < 1.4f);
+
+    input.set(new ClimbInput(true, -1f, 0f, false));
+    run(1f);
+    assertEquals(ClimbPhase.WALL_DESCENDING, climb.getPhase());
+    run(2f);
+    assertEquals("stepped off at the bottom", ClimbPhase.NONE, climb.getPhase());
+    assertEquals(0f, feet().y, TOLERANCE);
+  }
+
+  public void testClimbingPastTheTopPullsUpOntoIt() {
+    holdOnToRockWall();
+    input.set(new ClimbInput(true, 1f, 0f, false));
+    // About 6 s to the top at 0.8 m/s; the pull-up then plays on its own. Let go of the key
+    // before it ends, or the character walks on and off the 1.2 m deep top.
+    run(6.5f);
+    assertEquals(ClimbPhase.CLIMBING_UP, climb.getPhase());
+    input.set(IDLE);
+    run(1.5f);
+    assertEquals(ClimbPhase.NONE, climb.getPhase());
+    assertEquals("standing on the 6 m top", 6f, feet().y, TOLERANCE);
+  }
+
+  public void testClimbingSidewaysStopsAtTheEdge() {
+    holdOnToRockWall();
+    // Facing -Z, the character's left is -X; the wall is 6 m wide
+    input.set(new ClimbInput(true, 0f, 1f, false));
+    run(6f);
+    assertEquals(ClimbPhase.WALL_HOLDING, climb.getPhase());
+    assertTrue("stopped at the edge: " + feet(), feet().x < -2.4f && feet().x > -3.1f);
+  }
+
+  public void testJumpKeyLetsGoOfTheWall() {
+    holdOnToRockWall();
+    input.set(new ClimbInput(true, 1f, 0f, false));
+    run(1.5f);
+    input.set(IDLE);
+    climb.jump();
+    run(1.5f);
+    assertEquals(ClimbPhase.NONE, climb.getPhase());
+    assertEquals("fell back down", 0f, feet().y, TOLERANCE);
   }
 
   public void testOrdinaryWallsAreNotClimbable() {

@@ -90,6 +90,8 @@ public class Gamebase extends SimpleApplication {
   private static final float CHARACTER_RADIUS = 0.4f;
   private static final float CHARACTER_HEIGHT = 1.7f;
   private static final float CHARACTER_MASS = 80f;
+  // Brightness of the fill light on faces turned away from the sun (the sun is 1.2)
+  private static final float FILL_LIGHT = 0.45f;
   // How far in front of the character's surface a movable prop counts as being pushed
   private static final float PUSH_REACH = 0.35f;
   // Height of the push check above the feet: about the hands in the push pose
@@ -216,6 +218,13 @@ public class Gamebase extends SimpleApplication {
     final AmbientLight ambient = new AmbientLight();
     ambient.setColor(ColorRGBA.White.mult(0.3f));  // Subtle ambient
     rootNode.addLight(ambient);
+
+    // glTF models use PBR materials, which ignore ambient light: without this weaker light
+    // from the opposite side, every face turned away from the sun is pure black
+    final DirectionalLight fill = new DirectionalLight();
+    fill.setDirection(new Vector3f(0.5f, -0.6f, 0.5f).normalizeLocal());
+    fill.setColor(ColorRGBA.White.mult(FILL_LIGHT));
+    rootNode.addLight(fill);
   }
 
   /**
@@ -283,10 +292,11 @@ public class Gamebase extends SimpleApplication {
     return climb == null ? ClimbPhase.NONE : climb.getPhase();
   }
 
-  /** Left and right shimmy along a ledge, back lets go. */
+  /** Forward and back climb walls; left and right move sideways; back lets go of a ledge. */
   private ClimbInput climbInput() {
-    final float sideways = (held.contains(LEFT) ? 1f : 0f) - (held.contains(RIGHT) ? 1f : 0f);
-    return new ClimbInput(isMoving(), sideways, held.contains(BACKWARD));
+    // Movement input: z is forward (+1) or back (-1), x is left (+1) or right (-1)
+    final Vector3f keys = movementInput();
+    return new ClimbInput(isMoving(), keys.z, keys.x, held.contains(BACKWARD));
   }
 
   /**
@@ -350,7 +360,7 @@ public class Gamebase extends SimpleApplication {
   private void startJump() {
     // On a ledge, the jump key pulls up onto it; on the ground it jumps, never in mid-air
     if (climb != null && climb.isClimbing()) {
-      climb.climbUp();
+      climb.jump();
     } else if (playerControl != null && animation != null && playerControl.isOnGround()) {
       playerControl.jump();
       animation.playJump();

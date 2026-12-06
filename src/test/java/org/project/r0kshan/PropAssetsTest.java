@@ -25,6 +25,7 @@ public class PropAssetsTest extends TestCase {
   private static final String[] STATIC_PROPS = {
       "Pillar", "Ramp", "RampSteep", "RockLarge", "RockMedium", "RockSmall", "Stairs",
       "StairsTall", "Wall", "ClimbBlockLow", "ClimbBlock", "LedgeWall", "ClimbTower",
+      "RockWall",
   };
 
   private AssetManager assetManager;

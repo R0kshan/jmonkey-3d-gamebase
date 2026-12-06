@@ -32,7 +32,9 @@ public enum PropType {
   CLIMB_BLOCK_LOW("ClimbBlockLow", PropKind.CLIMBABLE),
   CLIMB_BLOCK("ClimbBlock", PropKind.CLIMBABLE),
   LEDGE_WALL("LedgeWall", PropKind.CLIMBABLE),
-  CLIMB_TOWER("ClimbTower", PropKind.CLIMBABLE);
+  CLIMB_TOWER("ClimbTower", PropKind.CLIMBABLE),
+  /** A rock face with holds, climbed anywhere on its face. */
+  ROCK_WALL("RockWall", PropKind.CLIMBING_WALL);
 
   private static final String PROPS_FOLDER = "Models/Props/";
   private static final String MODEL_EXTENSION = ".glb";

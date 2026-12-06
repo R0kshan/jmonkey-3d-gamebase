@@ -102,7 +102,9 @@ public final class PropLayout {
         // Turned so it runs north-south, facing the start
         place(PropType.LEDGE_WALL, 26f, -2f).turnedTo(QUARTER_TURN),
         // Its tiers face +Z, towards the other blocks
-        place(PropType.CLIMB_TOWER, 20f, -11f));
+        place(PropType.CLIMB_TOWER, 20f, -11f),
+        // Its holds face west, towards the start
+        place(PropType.ROCK_WALL, 30f, 6f).turnedTo(-QUARTER_TURN));
   }
 
   /** A line of coins to run through, and gems to reach by climbing. */
@@ -118,6 +120,8 @@ public final class PropLayout {
     // On top of the climbing tower and of the ledge wall
     collectibles.add(place(PropType.GEM, 20f, -12.35f).raisedTo(6.2f));
     collectibles.add(place(PropType.GEM, 26f, -2f).raisedTo(3.4f));
+    // On top of the rock wall
+    collectibles.add(place(PropType.GEM, 30.2f, 6f).raisedTo(6.2f));
     return collectibles;
   }
 }
