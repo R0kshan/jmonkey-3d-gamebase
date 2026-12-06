@@ -20,7 +20,7 @@
         <jmonkey-version>3.8.1-stable</jmonkey-version>
         <sonar.organization>r0kshan</sonar.organization>
         <!-- jME bootstrap/render glue: needs a display, cannot run in CI tests -->
-        <sonar.coverage.exclusions>**/Gamebase.java</sonar.coverage.exclusions>
+        <sonar.coverage.exclusions>**/Gamebase.java,**/SceneState.java,**/PlayerState.java,**/ThirdPersonCamera.java</sonar.coverage.exclusions>
     </properties>
 
     <dependencyManagement>
@@ -75,6 +75,13 @@
             <groupId>org.jmonkeyengine</groupId>
             <artifactId>jme3-plugins</artifactId>
             <version>${jmonkey-version}</version>
+        </dependency>
+
+        <!-- Physics: Bullet through Minie, which bundles the desktop native libraries -->
+        <dependency>
+            <groupId>com.github.stephengold</groupId>
+            <artifactId>Minie</artifactId>
+            <version>9.0.2</version>
         </dependency>
 
         <!-- Startup settings dialog (resolution, fullscreen, vsync, anti-aliasing) -->

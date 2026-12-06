@@ -36,8 +36,8 @@ _____________________________________
 ## Camera
 1. `cam` is the default camera. `ChaseCamera` orbits and follows a target; `FlyByCamera` is the default free camera and must be disabled when replacing it. [Camera](https://wiki.jmonkeyengine.org/docs/3.9/core/renderer/camera.html), [Follow a Character](https://wiki.jmonkeyengine.org/docs/3.9/core/renderer/making_the_camera_follow_a_character.html)
 
-## Physics (planned)
-1. Physics uses Bullet through a `BulletAppState`. A walking character is usually a `BetterCharacterControl`; read the pitfalls page before starting. [Physics](https://wiki.jmonkeyengine.org/docs/3.9/physics/physics.html), [Walking Character](https://wiki.jmonkeyengine.org/docs/3.9/physics/control/walking_character.html), [Bullet Pitfalls](https://wiki.jmonkeyengine.org/docs/3.9/physics/bullet_pitfalls.html), [Hello Physics](https://wiki.jmonkeyengine.org/docs/3.9/tutorials/beginner/hello_physics.html)
+## Physics
+1. Physics uses Bullet through [Minie](https://stephengold.github.io/Minie/minie/overview.html) and a `BulletAppState`. Minie replaces `jme3-jbullet`; its API differs in places, so check its JavaDoc. A walking character is usually a `BetterCharacterControl`; read the pitfalls page before starting. [Physics](https://wiki.jmonkeyengine.org/docs/3.9/physics/physics.html), [Walking Character](https://wiki.jmonkeyengine.org/docs/3.9/physics/control/walking_character.html), [Bullet Pitfalls](https://wiki.jmonkeyengine.org/docs/3.9/physics/bullet_pitfalls.html), [Hello Physics](https://wiki.jmonkeyengine.org/docs/3.9/tutorials/beginner/hello_physics.html)
 2. Collisions without physics (rays, bounding volumes). [Collision and Intersection](https://wiki.jmonkeyengine.org/docs/3.9/core/collision/collision_and_intersection.html)
 
 ## Landscapes, effects, GUI (planned)
