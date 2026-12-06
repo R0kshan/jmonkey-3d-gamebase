@@ -4,6 +4,7 @@ import com.jme3.anim.AnimComposer;
 import com.jme3.scene.Spatial;
 import java.util.concurrent.atomic.AtomicReference;
 import junit.framework.TestCase;
+import org.project.r0kshan.climb.ClimbPhase;
 import org.project.r0kshan.TestAssets;
 
 /**
@@ -13,8 +14,8 @@ public class CharacterAnimationControlTest extends TestCase {
 
   private static final String MODEL = "Models/Mannequin/Mannequin.glb";
   private static final float FRAME = 1f / 60f;
-  private static final Motion STANDING = new Motion(false, false, false, 0f);
-  private static final Motion RUNNING = new Motion(true, false, false, 0f);
+  private static final Motion STANDING = new Motion(ClimbPhase.NONE, false, false, false, 0f);
+  private static final Motion RUNNING = new Motion(ClimbPhase.NONE, true, false, false, 0f);
 
   private final AtomicReference<Motion> motion = new AtomicReference<>(STANDING);
   private final CharacterAnimationControl control = new CharacterAnimationControl(motion::get);
@@ -60,6 +61,14 @@ public class CharacterAnimationControlTest extends TestCase {
     assertEquals("Jump", playing(AnimComposer.DEFAULT_LAYER));
     advance(1f);
     assertEquals("Run", playing(AnimComposer.DEFAULT_LAYER));
+  }
+
+  public void testGrabbingALedgeMidJumpShowsTheHang() {
+    control.playJump();
+    advance(0.2f);
+    motion.set(new Motion(ClimbPhase.HANGING, false, false, false, 0f));
+    advance(FRAME);
+    assertEquals("Hang", playing(AnimComposer.DEFAULT_LAYER));
   }
 
   public void testPickUpUsesTheUpperBodyOnlyAndOnce() {

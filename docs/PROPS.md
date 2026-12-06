@@ -47,6 +47,13 @@ Size is x × y (up) × z, in metres. Shape and mass are set in `PropType`; the c
 | `Stairs` | 2 × 1 × 1.75 | static | mesh | 0 | 5 steps of 0.2 m: the character climbs them |
 | `StairsTall` | 2 × 2 × 2 | static | mesh | 0 | 4 steps of 0.5 m: the character is blocked |
 | `Wall` | 4 × 2 × 0.3 | static | mesh | 0 | Sliding along walls, camera collision |
+| `ClimbBlockLow` | 2 × 1.2 × 1.5 | climbable | mesh | 0 | Climbing straight onto a waist-high ledge |
+| `ClimbBlock` | 2 × 2 × 2 | climbable | mesh | 0 | Grabbing a ledge, hanging, pulling up |
+| `LedgeWall` | 8 × 3.2 × 1 | climbable | mesh | 0 | Jumping to grab, shimmying along |
+| `ClimbTower` | 4 × 6 × 4 | climbable | mesh | 0 | Three 2 m tiers to climb, a gem on top |
+
+Climbable props are static, with a yellow top marking the ledge; see
+[CLIMBING.md](CLIMBING.md).
 
 Static props use their exact triangles (`CollisionShapeFactory.createMeshShape`). Moving props
 use a primitive sized from the model's bounding box, or a convex hull for the boulder: Bullet
@@ -71,8 +78,9 @@ around the character, grouped by what each part tests:
   balanced on a brick as a seesaw.
 - **Slopes and steps:** both ramps and both staircases.
 - **Obstacles:** the wall, two pillars and the three rocks.
-- **Collectibles:** a line of five coins in front of the start, and three gems: on the large rock,
-  at the top of the stairs, and beside a pillar. A counter in the top-left corner shows how many
+- **Climbing:** the four climbable props, east of the start.
+- **Collectibles:** a line of five coins in front of the start, and five gems: on the large rock,
+  at the top of the stairs, beside a pillar, on the ledge wall and on top of the climbing tower. A counter in the top-left corner shows how many
   have been picked up.
 
 Press **F7** to draw every collision shape as a wireframe, which shows at a glance whether a

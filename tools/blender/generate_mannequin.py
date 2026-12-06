@@ -212,6 +212,16 @@ def bump(time, start, end):
     return math.sin(math.pi * (time - start) / (end - start))
 
 
+def ramp(time, start, end):
+    """Smooth 0 -> 1 between two times (0..1): 0 before, 1 after."""
+    if time <= start:
+        return 0.0
+    if time >= end:
+        return 1.0
+    progress = (time - start) / (end - start)
+    return progress * progress * (3 - 2 * progress)
+
+
 def stride(phase, swing, knee, arm, elbow, lean, bounce):
     """Pose for a walking or running gait; legs and arms swing in opposition."""
     pose = {
@@ -326,6 +336,67 @@ def pick_up(time):
     return pose
 
 
+def hang(phase):
+    """Hanging from a ledge by both hands, legs dangling and swaying a little."""
+    sway = wave(phase)
+    pose = {
+        "Spine": (-4, 0, 0),
+        "Head": (-15, 0, 0),
+    }
+    for side, sign in (("L", 1), ("R", -1)):
+        # Arms straight up and slightly forward, hands on the edge in front of the face
+        pose[f"UpperArm.{side}"] = (-165, 0, -sign * 8)
+        pose[f"Forearm.{side}"] = (-10, 0, 0)
+        pose[f"Hand.{side}"] = (-20, 0, 0)
+        pose[f"Thigh.{side}"] = (-12 + 6 * sway, 0, 0)
+        pose[f"Shin.{side}"] = (20 + 6 * sway, 0, 0)
+        pose[f"Foot.{side}"] = (25, 0, 0)
+    return pose
+
+
+def shimmy(phase):
+    """Moving sideways along a ledge, hand over hand, hips swinging with each reach."""
+    pose = hang(0.0)
+    reach = wave(phase)
+    pose["Hips"] = ((0, 0, 8 * reach), (0, 0, 0))
+    for side, sign in (("L", 1), ("R", -1)):
+        # One arm bends to pull while the other reaches out along the edge
+        pull = lift(phase, 0.0 if side == "L" else 0.5)
+        pose[f"UpperArm.{side}"] = (-165 + 25 * pull, 0, -sign * (8 + 12 * (1 - pull)))
+        pose[f"Forearm.{side}"] = (-10 - 50 * pull, 0, 0)
+        pose[f"Thigh.{side}"] = (-12, 0, -sign * 8 * reach)
+    return pose
+
+
+def climb_up(time):
+    """From hanging to standing on the ledge: pull up, push down, knee over, stand.
+
+    The game moves the character up and over the edge during the clip, so the clip only
+    poses the body: rising during the first 60%, moving forward from 45% to the end.
+    """
+    pull = ramp(time, 0.0, 0.35)
+    push = ramp(time, 0.3, 0.6)
+    knee = bump(time, 0.45, 0.95)
+    stand = ramp(time, 0.8, 1.0)
+    lean = 40 * push * (1 - stand)
+    pose = {
+        "Spine": (lean, 0, 0),
+        "Chest": (lean * 0.4, 0, 0),
+        "Head": (-15 * (1 - stand), 0, 0),
+        "Thigh.R": (-12 * (1 - push) - 95 * knee, 0, 0),
+        "Shin.R": (20 * (1 - push) + 120 * knee, 0, 0),
+        "Thigh.L": (-12 * (1 - push) + 20 * push * (1 - stand), 0, 0),
+        "Shin.L": (20 * (1 - push) + 40 * knee, 0, 0),
+    }
+    for side, sign in (("L", 1), ("R", -1)):
+        # Arms come down from overhead, then push on the ledge beside the body
+        hold = 1 - push
+        pose[f"UpperArm.{side}"] = (-165 * (1 - pull) * hold - 60 * pull * hold
+                                    + 15 * push * (1 - stand), 0, -sign * 10 * (1 - stand))
+        pose[f"Forearm.{side}"] = (-10 - 80 * pull * hold - 30 * push * (1 - stand), 0, 0)
+    return pose
+
+
 # Name in the game: (pose function, seconds, loops)
 ANIMATIONS = {
     "Idle": (idle, 3.0, True),
@@ -335,6 +406,9 @@ ANIMATIONS = {
     "Fall": (fall, 0.8, True),
     "Jump": (jump, 1.0, False),
     "PickUp": (pick_up, 0.8, False),
+    "Hang": (hang, 2.0, True),
+    "Shimmy": (shimmy, 0.9, True),
+    "ClimbUp": (climb_up, 1.0, False),
 }
 
 

@@ -27,7 +27,12 @@ public enum PropType {
   ROCK_LARGE("RockLarge", PropKind.STATIC),
   STAIRS("Stairs", PropKind.STATIC),
   STAIRS_TALL("StairsTall", PropKind.STATIC),
-  WALL("Wall", PropKind.STATIC);
+  WALL("Wall", PropKind.STATIC),
+  // Climbable, by ledge height: climbed straight onto, grabbed standing, grabbed by jumping
+  CLIMB_BLOCK_LOW("ClimbBlockLow", PropKind.CLIMBABLE),
+  CLIMB_BLOCK("ClimbBlock", PropKind.CLIMBABLE),
+  LEDGE_WALL("LedgeWall", PropKind.CLIMBABLE),
+  CLIMB_TOWER("ClimbTower", PropKind.CLIMBABLE);
 
   private static final String PROPS_FOLDER = "Models/Props/";
   private static final String MODEL_EXTENSION = ".glb";
@@ -44,7 +49,7 @@ public enum PropType {
     this(modelName, PropKind.DYNAMIC, shape, mass, bounce.restitution);
   }
 
-  /** A static prop (exact mesh shape) or a collectible (no body). */
+  /** A static or climbable prop (exact mesh shape), or a collectible (no body). */
   PropType(final String modelName, final PropKind kind) {
     this(modelName, kind, ShapeKind.MESH, 0f, Bounce.NONE.restitution);
   }

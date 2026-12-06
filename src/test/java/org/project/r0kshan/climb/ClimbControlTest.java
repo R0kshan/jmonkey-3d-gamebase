@@ -1,0 +1,150 @@
+package org.project.r0kshan.climb;
+
+import com.jme3.asset.AssetManager;
+import com.jme3.bullet.PhysicsSpace;
+import com.jme3.bullet.collision.shapes.PlaneCollisionShape;
+import com.jme3.bullet.control.BetterCharacterControl;
+import com.jme3.bullet.objects.PhysicsBody;
+import com.jme3.bullet.objects.PhysicsRigidBody;
+import com.jme3.math.Plane;
+import com.jme3.math.Vector3f;
+import com.jme3.scene.Node;
+import com.jme3.system.NativeLibraryLoader;
+import java.util.concurrent.atomic.AtomicReference;
+import junit.framework.TestCase;
+import org.project.r0kshan.TestAssets;
+import org.project.r0kshan.props.PropFactory;
+import org.project.r0kshan.props.PropPlacement;
+import org.project.r0kshan.props.PropType;
+
+/**
+ * Climbs the real climbing props in a physics space, frame by frame as the game does.
+ *
+ * <p>Each prop is placed at the origin, so its front wall faces +Z; the character starts in
+ * front of it facing -Z, and the test holds the controls the player would.
+ */
+public class ClimbControlTest extends TestCase {
+
+  private static final float FRAME = 1f / 60f;
+  private static final float RUN_SPEED = 3f;
+  private static final ClimbInput IDLE = new ClimbInput(false, 0f, false);
+  private static final ClimbInput FORWARD = new ClimbInput(true, 0f, false);
+  private static final float TOLERANCE = 0.05f;
+
+  private final Node world = new Node("World");
+  private final Node character = new Node("Character");
+  private final AtomicReference<ClimbInput> input = new AtomicReference<>(IDLE);
+  private PhysicsSpace space;
+  private AssetManager assets;
+  private BetterCharacterControl body;
+  private ClimbControl climb;
+
+  @Override
+  protected void setUp() {
+    NativeLibraryLoader.loadNativeLibrary("bulletjme", true);
+    space = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
+    space.addCollisionObject(new PhysicsRigidBody(
+        new PlaneCollisionShape(new Plane(Vector3f.UNIT_Y, 0f)), PhysicsBody.massForStatic));
+    assets = TestAssets.create();
+  }
+
+  @Override
+  protected void tearDown() {
+    space.destroy();
+  }
+
+  /** Puts one prop at the origin and the character facing it, a few metres in front. */
+  private void standBefore(final PropType prop, final float distance) {
+    world.attachChild(PropFactory.create(assets, PropPlacement.place(prop, 0f, 0f)));
+    world.attachChild(character);
+    character.setLocalTranslation(0f, 0f, distance);
+    body = new BetterCharacterControl(0.4f, 1.7f, 80f);
+    character.addControl(body);
+    body.setViewDirection(new Vector3f(0f, 0f, -1f));
+    climb = new ClimbControl(input::get);
+    character.addControl(climb);
+    space.addAll(world);
+  }
+
+  private void run(final float seconds) {
+    for (float time = 0; time < seconds; time += FRAME) {
+      // The game walks the character while a movement key is held and it is not climbing
+      final boolean walking = input.get().moving() && !climb.isClimbing();
+      body.setWalkDirection(walking ? new Vector3f(0f, 0f, -RUN_SPEED) : Vector3f.ZERO);
+      space.update(FRAME, 1);
+      world.updateLogicalState(FRAME);
+      world.updateGeometricState();
+    }
+  }
+
+  private Vector3f feet() {
+    return character.getWorldTranslation();
+  }
+
+  public void testRunningIntoAHeadHighLedgeGrabsIt() {
+    standBefore(PropType.CLIMB_BLOCK, 3f);
+    input.set(FORWARD);
+    run(1.5f);
+    assertEquals(ClimbPhase.HANGING, climb.getPhase());
+    // The block's front face is at z = 1; hanging puts the body just out from it
+    assertEquals(1.3f, feet().z, TOLERANCE);
+  }
+
+  public void testClimbUpEndsStandingOnTop() {
+    standBefore(PropType.CLIMB_BLOCK, 3f);
+    input.set(FORWARD);
+    run(1.5f);
+    input.set(IDLE);
+    climb.climbUp();
+    assertEquals(ClimbPhase.CLIMBING_UP, climb.getPhase());
+    run(1.2f);
+    assertEquals(ClimbPhase.NONE, climb.getPhase());
+    // Back under physics, the character must stay on top rather than fall through
+    run(1f);
+    assertEquals(2f, feet().y, TOLERANCE);
+    assertEquals(0.5f, feet().z, TOLERANCE);
+  }
+
+  public void testWaistHighLedgeIsClimbedStraightOnto() {
+    standBefore(PropType.CLIMB_BLOCK_LOW, 2.5f);
+    input.set(FORWARD);
+    run(1f);
+    assertEquals(ClimbPhase.CLIMBING_UP, climb.getPhase());
+    input.set(IDLE);
+    run(2f);
+    assertEquals(1.2f, feet().y, TOLERANCE);
+  }
+
+  public void testJumpGrabShimmyAndDrop() {
+    standBefore(PropType.LEDGE_WALL, 1f);
+    input.set(FORWARD);
+    run(0.3f);
+    body.jump();
+    run(1f);
+    assertEquals("grabbed the 3.2 m ledge in the air", ClimbPhase.HANGING, climb.getPhase());
+    assertEquals(1.2f, feet().y, TOLERANCE);
+
+    // Facing -Z, the character's left is -X
+    input.set(new ClimbInput(false, 1f, false));
+    run(1f);
+    assertEquals(ClimbPhase.SHIMMYING, climb.getPhase());
+    assertEquals(-1.2f, feet().x, 0.1f);
+    // The wall is 8 m wide: the character stops near its end instead of letting go
+    run(5f);
+    assertEquals(ClimbPhase.HANGING, climb.getPhase());
+    assertTrue("stopped at the end: " + feet(), feet().x > -4.1f && feet().x < -3.3f);
+
+    input.set(new ClimbInput(false, 0f, true));
+    run(1.5f);
+    assertEquals(ClimbPhase.NONE, climb.getPhase());
+    assertEquals("fell back to the ground", 0f, feet().y, TOLERANCE);
+  }
+
+  public void testOrdinaryWallsAreNotClimbable() {
+    standBefore(PropType.WALL, 2f);
+    input.set(FORWARD);
+    run(1.5f);
+    assertEquals(ClimbPhase.NONE, climb.getPhase());
+    assertEquals(0f, feet().y, TOLERANCE);
+  }
+}

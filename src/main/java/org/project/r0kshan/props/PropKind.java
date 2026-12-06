@@ -9,7 +9,9 @@ public enum PropKind {
   /** Moved by gravity, collisions and the character. Origin at its centre of mass. */
   DYNAMIC(true, true),
   /** Picked up by walking into it; no physics body. Origin at its centre. */
-  COLLECTIBLE(true, false);
+  COLLECTIBLE(true, false),
+  /** Static, and the character can grab its top edges and climb onto it. */
+  CLIMBABLE(false, true);
 
   private final boolean centred;
   private final boolean solid;
@@ -26,6 +28,15 @@ public enum PropKind {
    */
   public boolean isSolid() {
     return solid;
+  }
+
+  /**
+   * Whether the character can grab this prop's ledges.
+   *
+   * @return true for climbable props
+   */
+  public boolean isClimbable() {
+    return this == CLIMBABLE;
   }
 
   /**

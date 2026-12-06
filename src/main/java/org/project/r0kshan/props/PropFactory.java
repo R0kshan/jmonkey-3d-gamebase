@@ -7,6 +7,7 @@ import com.jme3.math.Quaternion;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
 import java.util.Optional;
+import org.project.r0kshan.climb.Climbable;
 
 /**
  * Builds props: loads the model, gives solid props a rigid body, and puts them in place.
@@ -29,6 +30,9 @@ public final class PropFactory {
     final PropType type = placement.type();
     final Spatial model = assets.loadModel(type.getAssetPath());
     model.setName(type.getModelName());
+    if (type.getKind().isClimbable()) {
+      Climbable.mark(model);
+    }
     model.updateGeometricState();
     // Measure and build the shape before moving the model: both read its bounds
     final float halfHeight = ((BoundingBox) model.getWorldBound()).getYExtent();

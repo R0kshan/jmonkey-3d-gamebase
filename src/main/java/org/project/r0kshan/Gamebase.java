@@ -41,6 +41,9 @@ import lombok.extern.log4j.Log4j2;
 import org.lwjgl.system.Configuration;
 import org.project.r0kshan.character.CharacterAnimationControl;
 import org.project.r0kshan.character.Motion;
+import org.project.r0kshan.climb.ClimbControl;
+import org.project.r0kshan.climb.ClimbInput;
+import org.project.r0kshan.climb.ClimbPhase;
 import org.project.r0kshan.props.PropLayout;
 import org.project.r0kshan.props.PropsState;
 
@@ -95,6 +98,7 @@ public class Gamebase extends SimpleApplication {
   private Spatial player;
   private BetterCharacterControl playerControl;
   private CharacterAnimationControl animation;
+  private ClimbControl climb;
   // Seconds since the character last stood on something
   private float airTime;
 
@@ -257,7 +261,7 @@ public class Gamebase extends SimpleApplication {
   public void createCharacter() {
     player = assetManager.loadModel(MODEL);
     // Animations follow what the character is doing, read fresh every frame
-    animation = new CharacterAnimationControl(() -> new Motion(isMoving(),
+    animation = new CharacterAnimationControl(() -> new Motion(climbPhase(), isMoving(),
         held.contains(SPRINT), isPushingProp(), airTime));
     player.addControl(animation);
 
@@ -269,6 +273,20 @@ public class Gamebase extends SimpleApplication {
         CHARACTER_MASS);
     player.addControl(playerControl);
     stateManager.getState(BulletAppState.class, true).getPhysicsSpace().add(playerControl);
+
+    // Grabs ledges the character runs or jumps into; needs the physics control added first
+    climb = new ClimbControl(this::climbInput);
+    player.addControl(climb);
+  }
+
+  private ClimbPhase climbPhase() {
+    return climb == null ? ClimbPhase.NONE : climb.getPhase();
+  }
+
+  /** Left and right shimmy along a ledge, back lets go. */
+  private ClimbInput climbInput() {
+    final float sideways = (held.contains(LEFT) ? 1f : 0f) - (held.contains(RIGHT) ? 1f : 0f);
+    return new ClimbInput(isMoving(), sideways, held.contains(BACKWARD));
   }
 
   /**
@@ -330,8 +348,10 @@ public class Gamebase extends SimpleApplication {
   }
 
   private void startJump() {
-    // No jumping in mid-air
-    if (playerControl != null && animation != null && playerControl.isOnGround()) {
+    // On a ledge, the jump key pulls up onto it; on the ground it jumps, never in mid-air
+    if (climb != null && climb.isClimbing()) {
+      climb.climbUp();
+    } else if (playerControl != null && animation != null && playerControl.isOnGround()) {
       playerControl.jump();
       animation.playJump();
     }
@@ -398,7 +418,10 @@ public class Gamebase extends SimpleApplication {
 
   @Override
   public void simpleUpdate(final float tpf) {
-    if (playerControl != null) {
+    if (climb != null && climb.isClimbing()) {
+      // The climb control moves the character while it is on a ledge
+      airTime = 0f;
+    } else if (playerControl != null) {
       airTime = playerControl.isOnGround() ? 0f : airTime + tpf;
       final Vector3f input = movementInput();
       if (input.lengthSquared() > 0) {

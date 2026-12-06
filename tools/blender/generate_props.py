@@ -32,6 +32,9 @@ GEM = ("Gem", (0.10, 0.80, 0.35), 0.2)
 RUBBER = ("Rubber", (0.80, 0.10, 0.08), 0.7)
 CONCRETE = ("Concrete", (0.45, 0.45, 0.43), 0.95)
 BRICK = ("Brick", (0.55, 0.18, 0.10), 0.9)
+CLIMB_STONE = ("ClimbStone", (0.36, 0.34, 0.31), 0.9)
+# Painted band along climbable top edges, so players can read where to grab
+LEDGE_PAINT = ("LedgePaint", (0.95, 0.70, 0.03), 0.6)
 
 # Rock noise: how strongly and at what frequency the sphere is dented
 ROCK_DENT_STRENGTH = 0.3
@@ -39,6 +42,7 @@ ROCK_DENT_FREQUENCY = 1.4
 LOW_POLY_SUBDIVISIONS = 2  # icosphere with 80 faces
 
 CRATE_FRAME_WIDTH = 0.08
+LEDGE_BAND = 0.08  # height of the painted band at the top of climbable blocks
 CRATE_PANEL_DEPTH = 0.03
 
 
@@ -161,6 +165,22 @@ def box(size, center=(0, 0, 0)):
     return bm
 
 
+def add_box(bm, size, center, material_index):
+    """Adds an axis-aligned box to an existing bmesh, with one material for all its faces."""
+    result = bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=Vector(size), verts=result["verts"])
+    bmesh.ops.translate(bm, vec=Vector(center), verts=result["verts"])
+    for face in {f for v in result["verts"] for f in v.link_faces}:
+        face.material_index = material_index
+
+
+def add_climb_block(bm, width, depth, height, centre_y=0.0, base=0.0):
+    """Adds a stone block whose top edge carries the painted ledge band."""
+    body = height - LEDGE_BAND
+    add_box(bm, (width, depth, body), (0, centre_y, base + body / 2), 0)
+    add_box(bm, (width, depth, LEDGE_BAND), (0, centre_y, base + body + LEDGE_BAND / 2), 1)
+
+
 def dented_sphere(radius, scale, seed, dynamic):
     """Low-poly rock: an icosphere dented by noise, then squashed by scale."""
     bm = bmesh.new()
@@ -269,6 +289,25 @@ def wall():
     return object_from_bmesh("Wall", box((4, 0.3, 2), center=(0, 0, 1)), [CONCRETE])
 
 
+def climb_block(name, width, depth, height):
+    """Static block to climb, origin at the centre of its base."""
+    bm = bmesh.new()
+    add_climb_block(bm, width, depth, height)
+    return object_from_bmesh(name, bm, [CLIMB_STONE, LEDGE_PAINT])
+
+
+def climb_tower():
+    """Three 2 m tiers stepping back, each leaving a ledge with room to stand on.
+
+    The front is -Y in Blender (+Z in jME); each tier sits on the back of the one below.
+    """
+    bm = bmesh.new()
+    add_climb_block(bm, 4.0, 4.0, 2.0)
+    add_climb_block(bm, 4.0, 2.6, 2.0, centre_y=0.7, base=2.0)
+    add_climb_block(bm, 4.0, 1.3, 2.0, centre_y=1.35, base=4.0)
+    return object_from_bmesh("ClimbTower", bm, [CLIMB_STONE, LEDGE_PAINT])
+
+
 def apply_rotation(obj):
     """Bakes the object's rotation into the mesh so the exported node is unrotated."""
     bpy.ops.object.select_all(action="DESELECT")
@@ -285,6 +324,11 @@ PROPS = [
     lambda: stairs("Stairs", 5, 0.2, 0.35),
     lambda: stairs("StairsTall", 4, 0.5, 0.5),
     wall,
+    # Climbable: low enough to climb straight onto, to grab standing, to grab by jumping
+    lambda: climb_block("ClimbBlockLow", 2.0, 1.5, 1.2),
+    lambda: climb_block("ClimbBlock", 2.0, 2.0, 2.0),
+    lambda: climb_block("LedgeWall", 8.0, 1.0, 3.2),
+    climb_tower,
 ]
 
 

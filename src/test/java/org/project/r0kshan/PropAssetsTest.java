@@ -24,7 +24,7 @@ public class PropAssetsTest extends TestCase {
   };
   private static final String[] STATIC_PROPS = {
       "Pillar", "Ramp", "RampSteep", "RockLarge", "RockMedium", "RockSmall", "Stairs",
-      "StairsTall", "Wall",
+      "StairsTall", "Wall", "ClimbBlockLow", "ClimbBlock", "LedgeWall", "ClimbTower",
   };
 
   private AssetManager assetManager;
@@ -77,6 +77,11 @@ public class PropAssetsTest extends TestCase {
     assertVector("RampSteep", new Vector3f(2f, 1.5f, 1.5f), sizeOf(boundsOf("RampSteep")));
     assertVector("Stairs", new Vector3f(2f, 1f, 1.75f), sizeOf(boundsOf("Stairs")));
     assertVector("StairsTall", new Vector3f(2f, 2f, 2f), sizeOf(boundsOf("StairsTall")));
+    assertVector("ClimbBlockLow", new Vector3f(2f, 1.2f, 1.5f),
+        sizeOf(boundsOf("ClimbBlockLow")));
+    assertVector("ClimbBlock", new Vector3f(2f, 2f, 2f), sizeOf(boundsOf("ClimbBlock")));
+    assertVector("LedgeWall", new Vector3f(8f, 3.2f, 1f), sizeOf(boundsOf("LedgeWall")));
+    assertVector("ClimbTower", new Vector3f(4f, 6f, 4f), sizeOf(boundsOf("ClimbTower")));
   }
 
   public void testUprightPropsStandAlongTheUpAxis() {

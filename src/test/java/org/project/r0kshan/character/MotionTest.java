@@ -1,6 +1,7 @@
 package org.project.r0kshan.character;
 
 import junit.framework.TestCase;
+import org.project.r0kshan.climb.ClimbPhase;
 
 /**
  * Checks which animation each kind of motion picks.
@@ -9,7 +10,7 @@ public class MotionTest extends TestCase {
 
   private static Motion motion(final boolean moving, final boolean sprinting,
       final boolean pushing, final float airTime) {
-    return new Motion(moving, sprinting, pushing, airTime);
+    return new Motion(ClimbPhase.NONE, moving, sprinting, pushing, airTime);
   }
 
   public void testStandingStillIdles() {
@@ -32,6 +33,16 @@ public class MotionTest extends TestCase {
     assertEquals(CharacterClip.RUN, motion(true, false, false, 0.1f).clip());
     assertEquals(CharacterClip.FALL, motion(true, false, false, 0.5f).clip());
     assertEquals(CharacterClip.FALL, motion(false, false, false, 0.5f).clip());
+  }
+
+  public void testClimbingClipsWinOverEverythingElse() {
+    assertEquals(CharacterClip.HANG, new Motion(ClimbPhase.HANGING, true, true, true, 1f).clip());
+    assertEquals(CharacterClip.SHIMMY,
+        new Motion(ClimbPhase.SHIMMYING, true, false, false, 0f).clip());
+    assertEquals(CharacterClip.CLIMB_UP,
+        new Motion(ClimbPhase.CLIMBING_UP, false, false, false, 0f).clip());
+    assertTrue(new Motion(ClimbPhase.HANGING, false, false, false, 0f).isClimbing());
+    assertFalse(motion(true, false, false, 0f).isClimbing());
   }
 
   public void testEveryClipHasAName() {

@@ -11,7 +11,10 @@ public enum CharacterClip {
   FALL("Fall"),
   JUMP("Jump"),
   /** Played on the upper body only, over whatever the legs are doing. */
-  PICK_UP("PickUp");
+  PICK_UP("PickUp"),
+  HANG("Hang"),
+  SHIMMY("Shimmy"),
+  CLIMB_UP("ClimbUp");
 
   private final String clipName;
 

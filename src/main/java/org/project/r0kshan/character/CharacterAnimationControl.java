@@ -57,9 +57,10 @@ public class CharacterAnimationControl extends AbstractControl {
   protected void controlUpdate(final float tpf) {
     final AnimComposer anim = composer;
     if (anim != null) {
-      jumpTimeLeft = Math.max(0f, jumpTimeLeft - tpf);
-      final String clip = (jumpTimeLeft > 0 ? CharacterClip.JUMP : motion.get().clip())
-          .getClipName();
+      final Motion now = motion.get();
+      // Grabbing a ledge mid-jump ends the jump
+      jumpTimeLeft = now.isClimbing() ? 0f : Math.max(0f, jumpTimeLeft - tpf);
+      final String clip = (jumpTimeLeft > 0 ? CharacterClip.JUMP : now.clip()).getClipName();
       // Switching to the clip already playing would restart it every frame
       final String current = anim.getLayer(AnimComposer.DEFAULT_LAYER).getCurrentActionName();
       if (!clip.equals(current) && anim.hasAnimClip(clip)) {

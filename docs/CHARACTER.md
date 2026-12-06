@@ -13,7 +13,7 @@ crates, and jumping.
 
 ## The model
 
-- `src/main/resources/assets/Models/Mannequin/Mannequin.glb`, 160 KB, 326 faces.
+- `src/main/resources/assets/Models/Mannequin/Mannequin.glb`, 190 KB, 326 faces.
 - 1.72 m tall, feet on the origin, facing +Z as jME characters do.
 - 17 bones: `Hips`, `Spine`, `Chest`, `Neck`, `Head`, and `UpperArm`, `Forearm`, `Hand`,
   `Thigh`, `Shin`, `Foot` with `.L` and `.R` sides.
@@ -31,6 +31,9 @@ crates, and jumping.
 | `Jump` | 1.0 s | no | Space, as long as the jump's time in the air |
 | `Fall` | 0.8 s | yes | In the air for more than 0.25 s without jumping, such as off a ledge |
 | `PickUp` | 0.8 s | no | Collecting a coin or gem, on the upper body only |
+| `Hang` | 2 s | yes | Hanging from a ledge |
+| `Shimmy` | 0.9 s | yes | Moving sideways along a ledge |
+| `ClimbUp` | 1 s | no | Pulling up onto a ledge, or climbing straight onto a low one |
 
 `PickUp` plays on a separate animation layer that only moves the spine and everything above
 it, so the legs keep running or standing while the arm reaches out.

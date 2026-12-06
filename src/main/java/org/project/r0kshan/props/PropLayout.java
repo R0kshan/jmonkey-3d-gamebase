@@ -37,7 +37,7 @@ public final class PropLayout {
    */
   public static List<PropPlacement> testArea() {
     return Stream.of(stacks(), rollingAndPushing(), slopesAndSteps(), obstacles(),
-            collectibles())
+            climbing(), collectibles())
         .flatMap(List::stream)
         .toList();
   }
@@ -91,6 +91,20 @@ public final class PropLayout {
         place(PropType.ROCK_LARGE, -15f, 12f));
   }
 
+  /**
+   * Blocks to climb, east of the start: one to climb straight onto, one to grab, a long wall
+   * to jump to and shimmy along, and a three-tier tower.
+   */
+  private static List<PropPlacement> climbing() {
+    return List.of(
+        place(PropType.CLIMB_BLOCK_LOW, 19f, 0f),
+        place(PropType.CLIMB_BLOCK, 19f, -4f),
+        // Turned so it runs north-south, facing the start
+        place(PropType.LEDGE_WALL, 26f, -2f).turnedTo(QUARTER_TURN),
+        // Its tiers face +Z, towards the other blocks
+        place(PropType.CLIMB_TOWER, 20f, -11f));
+  }
+
   /** A line of coins to run through, and gems to reach by climbing. */
   private static List<PropPlacement> collectibles() {
     final List<PropPlacement> collectibles = new ArrayList<>();
@@ -101,6 +115,9 @@ public final class PropLayout {
     collectibles.add(place(PropType.GEM, -15f, 12f).raisedTo(2.4f));
     collectibles.add(place(PropType.GEM, -12f, -6.7f).raisedTo(1.3f));
     collectibles.add(place(PropType.GEM, 4f, -8.5f).raisedTo(COIN_HOVER));
+    // On top of the climbing tower and of the ledge wall
+    collectibles.add(place(PropType.GEM, 20f, -12.35f).raisedTo(6.2f));
+    collectibles.add(place(PropType.GEM, 26f, -2f).raisedTo(3.4f));
     return collectibles;
   }
 }
