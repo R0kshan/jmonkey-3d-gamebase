@@ -1,6 +1,7 @@
 package org.project.r0kshan.climb;
 
 import com.jme3.bullet.PhysicsSpace;
+import com.jme3.bullet.collision.PhysicsCollisionObject;
 import com.jme3.bullet.collision.PhysicsRayTestResult;
 import com.jme3.math.Vector3f;
 import java.util.Comparator;
@@ -45,7 +46,8 @@ public final class LedgeFinder {
     final Vector3f ahead = new Vector3f(facing.x, 0, facing.z).normalizeLocal();
     final Vector3f probe = feet.add(ahead.mult(PROBE_DISTANCE));
     final Vector3f above = probe.add(0, LedgeReach.GRAB_MAX + PROBE_MARGIN, 0);
-    return closestHit(space, above, probe, normal -> normal.y > FLAT)
+    return closest(space, above, probe, Climbable::isClimbable, normal -> normal.y > FLAT)
+        .map(hit -> pointAlong(above, probe, hit.getHitFraction()))
         .flatMap(top -> findWall(space, feet, ahead, top.y));
   }
 
@@ -54,15 +56,11 @@ public final class LedgeFinder {
       final Vector3f ahead, final float top) {
     final Vector3f start = new Vector3f(feet.x, top - WALL_PROBE_DEPTH, feet.z);
     final Vector3f end = start.add(ahead.mult(PROBE_DISTANCE + WALL_PROBE_EXTRA));
-    return closestResult(space, start, end, normal -> Math.abs(normal.y) < WALL_SLOPE)
+    return closest(space, start, end, Climbable::isClimbable,
+        normal -> Math.abs(normal.y) < WALL_SLOPE)
         .map(hit -> {
           final Vector3f wall = pointAlong(start, end, hit.getHitFraction());
-          final Vector3f normal = hit.getHitNormalLocal();
-          final Vector3f outward = new Vector3f(normal.x, 0, normal.z).normalizeLocal();
-          // Triangle meshes can report the back face; the normal must face the character
-          if (outward.dot(ahead) > 0) {
-            outward.negateLocal();
-          }
+          final Vector3f outward = outwardNormal(hit.getHitNormalLocal(), ahead);
           return new Ledge(wall.x, wall.z, top, outward.x, outward.z);
         });
   }
@@ -101,18 +99,21 @@ public final class LedgeFinder {
         .isPresent();
   }
 
-  private static Optional<PhysicsRayTestResult> closestResult(final PhysicsSpace space,
-      final Vector3f start, final Vector3f end, final Predicate<Vector3f> surface) {
+  /** The ray's first hit on an accepted body and surface (judged by its normal). */
+  /* default */ static Optional<PhysicsRayTestResult> closest(final PhysicsSpace space,
+      final Vector3f start, final Vector3f end, final Predicate<PhysicsCollisionObject> body,
+      final Predicate<Vector3f> surface) {
     return space.rayTest(start, end).stream()
-        .filter(hit -> Climbable.isClimbable(hit.getCollisionObject()))
+        .filter(hit -> body.test(hit.getCollisionObject()))
         .filter(hit -> surface.test(hit.getHitNormalLocal()))
         .min(Comparator.comparingDouble(PhysicsRayTestResult::getHitFraction));
   }
 
-  private static Optional<Vector3f> closestHit(final PhysicsSpace space, final Vector3f start,
-      final Vector3f end, final Predicate<Vector3f> surface) {
-    return closestResult(space, start, end, surface)
-        .map(hit -> pointAlong(start, end, hit.getHitFraction()));
+  /** A wall's normal made horizontal, pointing back at a character looking ahead. */
+  /* default */ static Vector3f outwardNormal(final Vector3f normal, final Vector3f ahead) {
+    final Vector3f outward = new Vector3f(normal.x, 0, normal.z).normalizeLocal();
+    // Triangle meshes can report the back face
+    return outward.dot(ahead) > 0 ? outward.negateLocal() : outward;
   }
 
   /* default */ static Vector3f pointAlong(final Vector3f start, final Vector3f end,

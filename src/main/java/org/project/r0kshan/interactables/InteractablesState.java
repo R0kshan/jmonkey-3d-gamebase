@@ -27,7 +27,7 @@ public class InteractablesState extends BaseAppState {
   private final List<Placement> layout;
   private final Supplier<Vector3f> collectorLocation;
   private final Runnable onCollected;
-  private final Node propsNode = new Node("Interactables");
+  private final Node node = new Node("Interactables");
   private BitmapText hud;
   private int collected;
   private int collectibleCount;
@@ -52,7 +52,7 @@ public class InteractablesState extends BaseAppState {
   protected void initialize(final Application app) {
     final AssetManager assets = app.getAssetManager();
     for (final Placement placement : layout) {
-      propsNode.attachChild(createProp(assets, placement));
+      node.attachChild(createInteractable(assets, placement));
     }
     hud = new BitmapText(assets.loadFont(HUD_FONT));
     hud.setLocalTranslation(HUD_MARGIN, app.getCamera().getHeight() - HUD_MARGIN, 0);
@@ -60,7 +60,7 @@ public class InteractablesState extends BaseAppState {
     log.info("Placed {} interactables", layout.size());
   }
 
-  private Spatial createProp(final AssetManager assets, final Placement placement) {
+  private Spatial createInteractable(final AssetManager assets, final Placement placement) {
     final Spatial interactable = InteractableFactory.create(assets, placement);
     if (placement.type().getKind() == InteractableKind.COLLECTIBLE) {
       collectibleCount++;
@@ -77,9 +77,9 @@ public class InteractablesState extends BaseAppState {
   @Override
   protected void onEnable() {
     final SimpleApplication app = (SimpleApplication) getApplication();
-    app.getRootNode().attachChild(propsNode);
+    app.getRootNode().attachChild(node);
     app.getGuiNode().attachChild(hud);
-    physicsSpace().addAll(propsNode);
+    physicsSpace().addAll(node);
   }
 
   @Override
@@ -87,9 +87,9 @@ public class InteractablesState extends BaseAppState {
     // On shutdown the physics state may be cleaned up first and its space already gone
     final PhysicsSpace space = physicsSpace();
     if (space != null) {
-      space.removeAll(propsNode);
+      space.removeAll(node);
     }
-    propsNode.removeFromParent();
+    node.removeFromParent();
     hud.removeFromParent();
   }
 

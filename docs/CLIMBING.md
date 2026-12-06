@@ -67,9 +67,9 @@ and the rock wall. Any other interactable can be made climbable with the `CLIMBA
   ledges; the character control steers by velocity, so friction only matters for standing still
   on slopes.
 
-`ClimbControlTest` climbs the real interactables in a physics space: grab and pull up, climb straight
-onto the low block, jump to the ledge wall, shimmy to its end and let go, climb the rock wall
-up and down, sideways to its edge and over its top, jump off it, and check that an ordinary
+`ClimbControlTest` climbs the real interactables in a physics space: grab and pull up, climb
+straight onto the low block, jump to the ledge wall, shimmy to its end and let go, climb the rock
+wall up and down, sideways to its edge and over its top, jump off it, and check that an ordinary
 wall is not climbable.
 
 ## Not done yet

@@ -1,9 +1,7 @@
 package org.project.r0kshan.climb;
 
 import com.jme3.bullet.PhysicsSpace;
-import com.jme3.bullet.collision.PhysicsRayTestResult;
 import com.jme3.math.Vector3f;
-import java.util.Comparator;
 import java.util.Optional;
 
 /**
@@ -43,18 +41,11 @@ public final class WallFinder {
     final Vector3f chest = feet.add(0, GRIP_HEIGHT, 0);
     final Vector3f start = chest.subtract(ahead.mult(BACK_OFF));
     final Vector3f end = chest.add(ahead.mult(REACH));
-    return space.rayTest(start, end).stream()
-        .filter(hit -> Climbable.isClimbingWall(hit.getCollisionObject()))
-        .filter(hit -> Math.abs(hit.getHitNormalLocal().y) < STEEP)
-        .min(Comparator.comparingDouble(PhysicsRayTestResult::getHitFraction))
+    return LedgeFinder.closest(space, start, end, Climbable::isClimbingWall,
+        normal -> Math.abs(normal.y) < STEEP)
         .map(hit -> {
           final Vector3f point = LedgeFinder.pointAlong(start, end, hit.getHitFraction());
-          final Vector3f normal = hit.getHitNormalLocal();
-          final Vector3f outward = new Vector3f(normal.x, 0, normal.z).normalizeLocal();
-          // Triangle meshes can report the back face; the normal must face the character
-          if (outward.dot(ahead) > 0) {
-            outward.negateLocal();
-          }
+          final Vector3f outward = LedgeFinder.outwardNormal(hit.getHitNormalLocal(), ahead);
           final Vector3f spot = point.addLocal(outward.mult(WALL_DISTANCE))
               .subtractLocal(0, GRIP_HEIGHT, 0);
           return new WallSpot(spot.x, spot.y, spot.z, -outward.x, -outward.z);

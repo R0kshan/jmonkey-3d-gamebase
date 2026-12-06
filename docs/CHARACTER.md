@@ -1,8 +1,8 @@
 # The mannequin character
 
 A low-poly articulated mannequin in the same faceted, flat-colour style as the
-[physics test interactables](INTERACTABLES.md). It replaces the previous humanoid as the player character; the
-old model is still in `Models/Humanoid/`.
+[physics test interactables](INTERACTABLES.md). It replaces the previous humanoid as the player
+character; the old model is still in `Models/Humanoid/`.
 
 ![Every animation, six frames each](images/mannequin.png)
 

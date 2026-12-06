@@ -36,9 +36,9 @@ Current state:
 - Action-game controls in the style of Elden Ring or Skyrim: the mouse always turns the camera,
   WASD moves relative to the camera, the character turns to face where it runs, Left Shift
   sprints, Space jumps. Holding left click lets the mouse tilt the camera up and down.
-- A test course of low-poly interactables around the start (stacks, ramps, stairs, rocks, collectible
-  coins and gems with an on-screen counter); see [docs/INTERACTABLES.md](docs/INTERACTABLES.md). F7 draws the
-  collision shapes.
+- A test course of low-poly interactables around the start (stacks, ramps, stairs, rocks,
+  collectible coins and gems with an on-screen counter); see
+  [docs/INTERACTABLES.md](docs/INTERACTABLES.md). F7 draws the collision shapes.
 - A startup settings dialog that remembers the player's choices.
 - In-game profiling: F6 toggles the detailed profiler, F5 the stats overlay.
 
@@ -71,13 +71,14 @@ Current state:
   (`Climbable`), finding ledges and climbing walls with physics rays (`LedgeFinder`, `Ledge`,
   `LedgeReach`, `WallFinder`, `WallSpot`), and the control that hangs, shimmies and climbs
   (`ClimbControl`, `ClimbPhase`, `ClimbPath`).
-- `src/main/java/org/project/r0kshan/interactables/`: the physics test interactables: their types and bodies
-  (`InteractableType`), where they go (`InteractableLayout`), how they are built (`InteractableFactory`), pickups
-  (`CollectibleControl`) and the app state that places them (`InteractablesState`).
-- `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`, `Models/Interactables/*.glb`,
-  and the previous `Models/Humanoid/*.glb`), materials and textures.
-- `tools/blender/`: scripts that generate the mannequin and the interactable models, and their preview
-  images.
+- `src/main/java/org/project/r0kshan/interactables/`: the physics test interactables: their types
+  and bodies (`InteractableType`), where they go (`InteractableLayout`), how they are built
+  (`InteractableFactory`), pickups (`CollectibleControl`) and the app state that places them
+  (`InteractablesState`).
+- `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`,
+  `Models/Interactables/*.glb`, and the previous `Models/Humanoid/*.glb`), materials and textures.
+- `tools/blender/`: scripts that generate the mannequin and the interactable models, and their
+  preview images.
 - `src/test/java/org/project/r0kshan/`: unit tests for logic that does not need a display.
   Physics tests load the Bullet native library themselves
   (`NativeLibraryLoader.loadNativeLibrary("bulletjme", true)`), and load assets through

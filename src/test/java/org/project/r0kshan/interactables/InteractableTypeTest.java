@@ -12,7 +12,7 @@ import junit.framework.TestCase;
 import org.project.r0kshan.TestAssets;
 
 /**
- * Checks that every interactable type points at a real model and gets the right kind of body.
+ * Checks that every interactable type gets the right kind of body from its model.
  */
 public class InteractableTypeTest extends TestCase {
 
@@ -29,13 +29,6 @@ public class InteractableTypeTest extends TestCase {
     final Spatial model = assets.loadModel(type.getAssetPath());
     model.updateGeometricState();
     return type.createBody(model);
-  }
-
-  public void testEveryTypeHasItsModelOnTheClasspath() {
-    for (final InteractableType type : InteractableType.values()) {
-      assertNotNull(type + " model " + type.getAssetPath(),
-          getClass().getResource("/assets/" + type.getAssetPath()));
-    }
   }
 
   public void testDynamicPropsGetAMovingBodyWithoutMeshShape() {

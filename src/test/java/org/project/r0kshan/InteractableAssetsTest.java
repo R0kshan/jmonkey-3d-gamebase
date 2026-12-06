@@ -5,6 +5,7 @@ import com.jme3.bounding.BoundingBox;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
 import junit.framework.TestCase;
+import org.project.r0kshan.interactables.InteractableType;
 
 /**
  * Loads every physics test interactable the way the game does and checks its size and origin.
@@ -18,15 +19,6 @@ public class InteractableAssetsTest extends TestCase {
   private static final String MODELS_PATH = "Models/Interactables/";
   // Exported meshes are rounded to float precision; a millimetre is plenty
   private static final float TOLERANCE = 1e-3f;
-
-  private static final String[] DYNAMIC_PROPS = {
-      "Ball", "Barrel", "Boulder", "Brick", "Coin", "Crate", "Gem", "Plank",
-  };
-  private static final String[] STATIC_PROPS = {
-      "Pillar", "Ramp", "RampSteep", "RockLarge", "RockMedium", "RockSmall", "Stairs",
-      "StairsTall", "Wall", "ClimbBlockLow", "ClimbBlock", "LedgeWall", "ClimbTower",
-      "RockWall",
-  };
 
   private AssetManager assetManager;
 
@@ -51,19 +43,16 @@ public class InteractableAssetsTest extends TestCase {
         expected.distance(actual) < TOLERANCE);
   }
 
-  public void testDynamicPropsAreCentredOnTheirOrigin() {
-    for (final String interactable : DYNAMIC_PROPS) {
-      assertVector(interactable + " centre", Vector3f.ZERO, boundsOf(interactable).getCenter());
-    }
-  }
-
-  public void testStaticPropsSitOnTheGroundAroundTheirOrigin() {
-    for (final String interactable : STATIC_PROPS) {
-      final BoundingBox bounds = boundsOf(interactable);
+  public void testOriginsFollowTheirKindsRule() {
+    for (final InteractableType type : InteractableType.values()) {
+      final BoundingBox bounds = boundsOf(type.getModelName());
       final Vector3f centre = bounds.getCenter();
-      assertEquals(interactable + " base height", 0f, bounds.getMin(null).y, TOLERANCE);
-      assertEquals(interactable + " centre x", 0f, centre.x, TOLERANCE);
-      assertEquals(interactable + " centre z", 0f, centre.z, TOLERANCE);
+      // With the origin at 0, the bottom must sit where the kind puts it: -half height for
+      // centred kinds, 0 for kinds whose origin is at the base
+      final float origin = type.getKind().originHeight(0f, bounds.getYExtent());
+      assertEquals(type + " bottom", -origin, bounds.getMin(null).y, TOLERANCE);
+      assertEquals(type + " centre x", 0f, centre.x, TOLERANCE);
+      assertEquals(type + " centre z", 0f, centre.z, TOLERANCE);
     }
   }
 

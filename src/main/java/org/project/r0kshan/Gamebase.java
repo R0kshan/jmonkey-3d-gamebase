@@ -6,7 +6,6 @@ import com.jme3.app.FlyCamAppState;
 import com.jme3.app.SimpleApplication;
 import com.jme3.app.StatsAppState;
 import com.jme3.asset.plugins.ClasspathLocator;
-import com.jme3.asset.plugins.FileLocator;
 import com.jme3.audio.AudioListenerState;
 import com.jme3.bullet.BulletAppState;
 import com.jme3.bullet.collision.PhysicsRayTestResult;
@@ -31,9 +30,6 @@ import com.jme3.scene.Spatial;
 import com.jme3.scene.shape.Quad;
 import com.jme3.system.AppSettings;
 import com.jme3.texture.Texture;
-import java.net.URISyntaxException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.prefs.BackingStoreException;
@@ -58,7 +54,8 @@ import org.project.r0kshan.interactables.InteractablesState;
 public class Gamebase extends SimpleApplication {
 
   private static final String TITLE = "Gamebase";
-  private static final String ASSETS_PATH = "src/main/resources/assets";
+  // Maven puts src/main/resources on the classpath, so the game's assets sit under assets/
+  private static final String ASSETS_ROOT = "assets";
   // Action-game controls (Elden Ring / Skyrim style): mouse always looks, WASD moves
   // relative to the camera. Key codes are physical positions (W = Z on AZERTY).
   private static final String FORWARD = "Forward";
@@ -165,26 +162,8 @@ public class Gamebase extends SimpleApplication {
 
   @Override
   public void simpleInitApp() {
-
-
-    final Path classesDir;
-    try {
-      classesDir = Paths.get(
-          Gamebase.class.getProtectionDomain().getCodeSource().getLocation().toURI()
-      );
-    } catch (URISyntaxException e) {
-      log.fatal("Failed to resolve asset path: {}", e.getMessage());
-      // Tells jME to shut down the display and exit the main loop cleanly
-      this.stop();
-      return;
-    }
-
-    // target/classes (or the jar) sits two levels below the module root
-    final Path moduleRoot = classesDir.resolve("../..").normalize();
-
-    final String assetsPath = moduleRoot.resolve(ASSETS_PATH).toString();
-    assetManager.registerLocator(assetsPath, FileLocator.class);
-    assetManager.registerLocator(assetsPath, ClasspathLocator.class);
+    // Works from the IDE and from a packaged jar alike
+    assetManager.registerLocator(ASSETS_ROOT, ClasspathLocator.class);
 
     setupLighting();
     setupPhysics();
@@ -201,7 +180,6 @@ public class Gamebase extends SimpleApplication {
     final DetailedProfilerState profiler = new DetailedProfilerState();
     profiler.setEnabled(false);
     stateManager.attach(profiler);
-
   }
 
   /**
@@ -241,7 +219,6 @@ public class Gamebase extends SimpleApplication {
    * Creates a large grass ground plane.
    */
   public void createGrassGround() {
-
     // Create the Geometry for a grass terrain of 100x100 units
     final Quad groundQuad = new Quad(100f, 100f);
     final Geometry groundGeom = new Geometry("GrassGround", groundQuad);
@@ -261,7 +238,6 @@ public class Gamebase extends SimpleApplication {
     groundGeom.rotate(-FastMath.HALF_PI, 0, 0);
     groundGeom.setLocalTranslation(-50, 0, 50); // Center it
 
-
     rootNode.attachChild(groundGeom);
   }
 
@@ -272,7 +248,7 @@ public class Gamebase extends SimpleApplication {
     player = assetManager.loadModel(MODEL);
     // Animations follow what the character is doing, read fresh every frame
     animation = new CharacterAnimationControl(() -> new Motion(climbPhase(), isMoving(),
-        held.contains(SPRINT), isPushingProp(), airTime));
+        held.contains(SPRINT), isPushing(), airTime));
     player.addControl(animation);
 
     rootNode.attachChild(player);
@@ -325,8 +301,8 @@ public class Gamebase extends SimpleApplication {
     // away while the character runs. Off, it stays at the exact distance every frame.
     chaseCam.setSmoothMotion(false);
 
-    // 1. Horizontal Rotation: start right behind the character
-    chaseCam.setDefaultHorizontalRotation(behindAngle(forwardOf(player)));
+    // 1. Horizontal Rotation: start right behind the character, which starts facing +Z
+    chaseCam.setDefaultHorizontalRotation(behindAngle(Vector3f.UNIT_Z));
 
     // 2. Vertical Rotation:
     // This tilts the camera down so you are looking from slightly above.
@@ -369,7 +345,7 @@ public class Gamebase extends SimpleApplication {
   }
 
   /** Whether the character is moving into a movable interactable right in front of it. */
-  private boolean isPushingProp() {
+  private boolean isPushing() {
     boolean pushing = false;
     if (player != null && playerControl != null && isMoving()) {
       final Vector3f rayStart = player.getWorldTranslation().add(0, PUSH_HEIGHT, 0);
@@ -405,11 +381,6 @@ public class Gamebase extends SimpleApplication {
       input.x -= 1;
     }
     return input;
-  }
-
-  /** Character facing on the ground plane (models face +Z). */
-  private static Vector3f forwardOf(final Spatial spatial) {
-    return spatial.getLocalRotation().mult(Vector3f.UNIT_Z).setY(0).normalizeLocal();
   }
 
   /**
