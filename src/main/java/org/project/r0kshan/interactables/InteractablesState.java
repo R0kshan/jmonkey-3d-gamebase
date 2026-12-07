@@ -11,6 +11,7 @@ import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
@@ -95,22 +96,20 @@ public class InteractablesState extends BaseAppState {
     final SimpleApplication app = (SimpleApplication) getApplication();
     app.getRootNode().attachChild(node);
     app.getGuiNode().attachChild(hud);
-    physicsSpace().addAll(node);
+    physicsSpace().orElseThrow().addAll(node);
   }
 
   @Override
   protected void onDisable() {
-    final PhysicsSpace space = physicsSpace();
-    if (space != null) {
-      space.removeAll(node);
-    }
+    physicsSpace().ifPresent(space -> space.removeAll(node));
     node.removeFromParent();
     hud.removeFromParent();
   }
 
-  private PhysicsSpace physicsSpace() {
-    final BulletAppState bullet = getState(BulletAppState.class);
-    return bullet == null ? null : bullet.getPhysicsSpace();
+  /** The physics space, gone once the physics state has been detached. */
+  private Optional<PhysicsSpace> physicsSpace() {
+    return Optional.ofNullable(getState(BulletAppState.class))
+        .map(BulletAppState::getPhysicsSpace);
   }
 
   private void countCollected(final int index) {

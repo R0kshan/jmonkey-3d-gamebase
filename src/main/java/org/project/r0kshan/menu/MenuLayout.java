@@ -19,7 +19,7 @@ public record MenuLayout(float screenWidth, float screenHeight, int rows) {
 
   /** The layout of a page on the screen this camera renders; no rows without a page. */
   public static MenuLayout forPage(final Camera camera, final MenuPage page) {
-    return new MenuLayout(camera.getWidth(), camera.getHeight(),
+    return new MenuLayout((float) camera.getWidth(), (float) camera.getHeight(),
         page == null ? 0 : page.items().size());
   }
 

@@ -10,6 +10,7 @@ import com.jme3.bullet.control.BetterCharacterControl;
 import com.jme3.bullet.objects.PhysicsRigidBody;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
+import java.util.Optional;
 import org.project.r0kshan.audio.Sound;
 import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.character.CharacterAnimationControl;
@@ -64,17 +65,14 @@ public class PlayerState extends BaseAppState {
         input::isAdjustingTilt);
     input.register(app.getInputManager());
     ((SimpleApplication) app).getRootNode().attachChild(character);
-    physicsSpace().add(body);
+    physicsSpace().orElseThrow().add(body);
     body.warp(startFeet);
     body.setViewDirection(startFacing);
   }
 
   @Override
   protected void cleanup(final Application app) {
-    final PhysicsSpace space = physicsSpace();
-    if (space != null) {
-      space.remove(body);
-    }
+    physicsSpace().ifPresent(space -> space.remove(body));
     character.removeFromParent();
     input.unregister(app.getInputManager());
     camera.cleanupWithInput(app.getInputManager());
@@ -141,7 +139,7 @@ public class PlayerState extends BaseAppState {
       final Vector3f rayEnd = rayStart.add(
           body.getViewDirection().mult(CAPSULE_RADIUS + PUSH_REACH));
       final PhysicsRigidBody self = body.getRigidBody();
-      pushing = physicsSpace().rayTest(rayStart, rayEnd).stream()
+      pushing = physicsSpace().orElseThrow().rayTest(rayStart, rayEnd).stream()
           .map(PhysicsRayTestResult::getCollisionObject)
           .anyMatch(hit -> hit instanceof PhysicsRigidBody other && other.isDynamic()
               && !self.equals(other));
@@ -149,8 +147,9 @@ public class PlayerState extends BaseAppState {
     return pushing;
   }
 
-  private PhysicsSpace physicsSpace() {
-    final BulletAppState bullet = getState(BulletAppState.class);
-    return bullet == null ? null : bullet.getPhysicsSpace();
+  /** The physics space, gone once the physics state has been detached. */
+  private Optional<PhysicsSpace> physicsSpace() {
+    return Optional.ofNullable(getState(BulletAppState.class))
+        .map(BulletAppState::getPhysicsSpace);
   }
 }

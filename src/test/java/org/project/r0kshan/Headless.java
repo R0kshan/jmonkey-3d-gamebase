@@ -12,7 +12,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Runs an app without a window or sound card, for tests that need real app states. Work is
@@ -22,10 +21,9 @@ public final class Headless<T extends SimpleApplication> {
   private static final long TIMEOUT_SECONDS = 30;
   private static final int FRAME_RATE = 120;
 
-  private static final long POLL_MILLIS = 1;
-
   private final T app;
-  private final AtomicLong updates = new AtomicLong();
+  private final Object frameLock = new Object();
+  private long updates;
 
   private Headless(final T app) {
     this.app = app;
@@ -64,7 +62,7 @@ public final class Headless<T extends SimpleApplication> {
 
       @Override
       public void update(final float tpf) {
-        headless.updates.incrementAndGet();
+        headless.countFrame();
       }
     }));
     return headless;
@@ -101,19 +99,29 @@ public final class Headless<T extends SimpleApplication> {
     });
   }
 
+  private void countFrame() {
+    synchronized (frameLock) {
+      updates++;
+      frameLock.notifyAll();
+    }
+  }
+
   /** Waits for this many whole frames to go by. */
   public void frames(final int count) {
-    final long target = updates.get() + count + 1;
     final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS);
-    while (updates.get() < target) {
-      if (System.nanoTime() > deadline) {
-        throw new IllegalStateException("The app stopped updating");
-      }
-      try {
-        Thread.sleep(POLL_MILLIS);
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt();
-        throw new IllegalStateException(e);
+    synchronized (frameLock) {
+      final long target = updates + count + 1;
+      while (updates < target) {
+        final long left = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime());
+        if (left <= 0) {
+          throw new IllegalStateException("The app stopped updating");
+        }
+        try {
+          frameLock.wait(left);
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          throw new IllegalStateException(e);
+        }
       }
     }
   }

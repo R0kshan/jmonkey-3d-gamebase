@@ -12,7 +12,7 @@ import com.jme3.scene.shape.Quad;
 
 /** Draws a menu page as flat panels and text for the GUI node. */
 public class MenuView {
-  private static final String FONT = "Interface/Fonts/Default.fnt";
+  private static final String FONT_PATH = "Interface/Fonts/Default.fnt";
   private static final String UNSHADED = "Common/MatDefs/Misc/Unshaded.j3md";
   private static final ColorRGBA SHADE = new ColorRGBA(0.02f, 0.03f, 0.05f, 0.8f);
   private static final ColorRGBA ROW = new ColorRGBA(0.14f, 0.17f, 0.21f, 0.92f);
@@ -30,7 +30,7 @@ public class MenuView {
   /** Creates a view drawing with jME's default font. */
   public MenuView(final AssetManager assets) {
     this.assets = assets;
-    this.font = assets.loadFont(FONT);
+    this.font = assets.loadFont(FONT_PATH);
   }
 
   /** The page behind a dimmed screen, with the hovered row (or -1) highlighted. */
