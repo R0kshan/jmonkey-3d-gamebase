@@ -1,0 +1,121 @@
+package org.project.r0kshan;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import junit.framework.TestCase;
+import org.project.r0kshan.menu.MenuItem;
+import org.project.r0kshan.menu.MenuPage;
+import org.project.r0kshan.menu.MenuScreen;
+import org.project.r0kshan.save.SaveGame;
+import org.project.r0kshan.save.SaveStore;
+import org.project.r0kshan.settings.Setting;
+
+/** The menu buttons that start, pause, save, leave and load a game, pressed in a running app. */
+public class GameFlowPlayTest extends TestCase {
+  private static final int SETTLE_FRAMES = 5;
+  private static final SaveGame SAVED = new SaveGame(4f, 0f, 1f, 0f, -1f, Set.of());
+
+  private Headless<Headless.EmptyApp> game;
+  private Path file;
+  private SaveStore saves;
+  private MenuScreen menu;
+  private GameFlow flow;
+
+  @Override
+  protected void setUp() throws IOException {
+    file = Files.createTempFile("save", ".properties");
+    Files.delete(file);
+    saves = new SaveStore(file);
+    game = Headless.launch();
+    menu = new MenuScreen();
+    flow = new GameFlow(game.app(), Setting.defaults(), saves, menu);
+    game.run(() -> {
+      game.app().getStateManager().attach(menu);
+      flow.start();
+    });
+    game.frames(2);
+  }
+
+  @Override
+  protected void tearDown() throws IOException {
+    game.close();
+    Files.deleteIfExists(file);
+  }
+
+  private void press(final MenuPage page, final String label) {
+    final MenuItem item = page.items().stream().filter(row -> row.label().equals(label))
+        .findFirst().orElseThrow();
+    game.run(() -> item.press(true));
+    game.frames(SETTLE_FRAMES);
+  }
+
+  private void pressEscape() {
+    game.run(() -> flow.onAction("Escape", true, 0f));
+    game.frames(2);
+  }
+
+  private GameSession session() {
+    return game.app().getStateManager().getState(GameSession.class);
+  }
+
+  private boolean isPlaying() {
+    return game.call(() -> session() != null);
+  }
+
+  private void startAndPause() {
+    press(flow.mainPage(), "Start new game");
+    pressEscape();
+  }
+
+  public void testStartNewGameHidesTheMenu() {
+    press(flow.mainPage(), "Start new game");
+    assertTrue(isPlaying() && !game.call(menu::isEnabled));
+  }
+
+  public void testEscapePausesTheGame() {
+    startAndPause();
+    assertFalse(game.call(() -> session().isEnabled() || !menu.isEnabled()));
+  }
+
+  public void testEscapeInThePauseMenuResumes() {
+    startAndPause();
+    pressEscape();
+    assertTrue(game.call(() -> session().isEnabled() && !menu.isEnabled()));
+  }
+
+  public void testSaveGameWritesTheGameAsItStands() {
+    startAndPause();
+    press(flow.pausePage(), "Save game");
+    assertEquals(game.call(() -> session().snapshot()), saves.load().orElseThrow());
+  }
+
+  public void testSaveGameSaysItSaved() {
+    startAndPause();
+    final MenuPage pause = flow.pausePage();
+    press(pause, "Save game");
+    assertEquals("Game saved", pause.items().get(1).label());
+  }
+
+  public void testMainMenuEndsTheGame() {
+    startAndPause();
+    press(flow.pausePage(), "Main menu");
+    assertFalse(isPlaying());
+  }
+
+  public void testLoadGameResumesTheSave() throws IOException {
+    saves.save(SAVED);
+    press(flow.mainPage(), "Load game");
+    assertTrue(SAVED.feet().distance(game.call(() -> session().snapshot()).feet()) < 0.05f);
+  }
+
+  public void testSaveThenLoadComesBackToTheSameGame() {
+    startAndPause();
+    press(flow.pausePage(), "Save game");
+    final SaveGame saved = saves.load().orElseThrow();
+    press(flow.pausePage(), "Main menu");
+    press(flow.mainPage(), "Load game");
+    assertEquals(saved, game.call(() -> session().snapshot()));
+  }
+}

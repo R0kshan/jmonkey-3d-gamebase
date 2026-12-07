@@ -5,6 +5,7 @@ import com.jme3.app.state.AppStateManager;
 import com.jme3.app.state.BaseAppState;
 import com.jme3.audio.AudioData;
 import com.jme3.audio.AudioNode;
+import com.jme3.audio.Listener;
 import com.jme3.system.AppSettings;
 import java.util.EnumMap;
 import java.util.Map;
@@ -20,6 +21,7 @@ public class SoundState extends BaseAppState {
   private final AppSettings settings;
   private final Map<Sound, AudioNode> effects = new EnumMap<>(Sound.class);
   private AudioNode music;
+  private boolean audible;
 
   /** Creates the state, reading the volumes from these settings as they change. */
   public SoundState(final AppSettings settings) {
@@ -37,24 +39,22 @@ public class SoundState extends BaseAppState {
 
   /** Plays an effect once, over any other sound. */
   public void play(final Sound sound) {
-    final AudioNode effect = effects.get(sound);
-    if (effect != null) {
-      effect.playInstance();
+    if (audible) {
+      effects.get(sound).playInstance();
     }
   }
 
   @Override
   protected void initialize(final Application app) {
-    if (app.getAudioRenderer() != null) {
-      music = new AudioNode(app.getAssetManager(), MUSIC, AudioData.DataType.Buffer);
-      music.setPositional(false);
-      music.setLooping(true);
-      for (final Sound sound : Sound.values()) {
-        final AudioNode effect = new AudioNode(app.getAssetManager(), sound.getAssetPath(),
-            AudioData.DataType.Buffer);
-        effect.setPositional(false);
-        effects.put(sound, effect);
-      }
+    audible = app.getAudioRenderer() != null;
+    music = new AudioNode(app.getAssetManager(), MUSIC, AudioData.DataType.Buffer);
+    music.setPositional(false);
+    music.setLooping(true);
+    for (final Sound sound : Sound.values()) {
+      final AudioNode effect = new AudioNode(app.getAssetManager(), sound.getAssetPath(),
+          AudioData.DataType.Buffer);
+      effect.setPositional(false);
+      effects.put(sound, effect);
     }
   }
 
@@ -65,25 +65,34 @@ public class SoundState extends BaseAppState {
 
   @Override
   protected void onEnable() {
-    if (music != null) {
+    if (audible) {
       music.play();
     }
   }
 
   @Override
   protected void onDisable() {
-    if (music != null) {
+    if (audible) {
       music.stop();
     }
   }
 
   @Override
   public void update(final float tpf) {
-    if (music != null) {
-      getApplication().getListener().setVolume(Setting.MASTER_VOLUME.fraction(settings));
-      music.setVolume(Setting.MUSIC_VOLUME.fraction(settings));
-      final float effectsVolume = Setting.EFFECTS_VOLUME.fraction(settings);
-      effects.values().forEach(effect -> effect.setVolume(effectsVolume));
+    final Listener listener = getApplication().getListener();
+    if (listener != null) {
+      listener.setVolume(Setting.MASTER_VOLUME.fraction(settings));
     }
+    music.setVolume(Setting.MUSIC_VOLUME.fraction(settings));
+    final float effectsVolume = Setting.EFFECTS_VOLUME.fraction(settings);
+    effects.values().forEach(effect -> effect.setVolume(effectsVolume));
+  }
+
+  /* default */ AudioNode getMusic() {
+    return music;
+  }
+
+  /* default */ AudioNode getEffect(final Sound sound) {
+    return effects.get(sound);
   }
 }

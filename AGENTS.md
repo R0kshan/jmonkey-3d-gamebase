@@ -100,7 +100,9 @@ Current state:
   `assets/Sounds/` (standard library only).
 - `tools/blender/`: scripts that generate the mannequin and the interactable models, and their
   preview images.
-- `src/test/java/org/project/r0kshan/`: unit tests for logic that does not need a display.
+- `src/test/java/org/project/r0kshan/`: unit tests. `Headless` runs a real app without a window
+  or sound card, so app states (game sessions, saves and loads, shadows, sound volumes, the
+  performance overlay, the menu buttons) are tested in place.
   Physics tests load the Bullet native library themselves
   (`NativeLibraryLoader.loadNativeLibrary("bulletjme", true)`), and load assets through
   `TestAssets`, which roots the classpath locator at `assets/`.
@@ -121,9 +123,10 @@ Current state:
 - Commit messages follow Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`.
 - Lines are at most 100 characters (Checkstyle and PMD both enforce it).
 - Keep logic that can be tested without a display in small package-private methods marked
-  `/* default */` (required by PMD), and cover it in `src/test`. `Gamebase`, `SceneState`,
-  `GameSession`, `PlayerState`, `ThirdPersonCamera`, `MenuScreen`, `MenuView` and `SoundState`
-  are excluded from coverage because they need a display or an audio device.
+  `/* default */` (required by PMD), and cover it in `src/test`. Code that needs an app
+  state is tested through `Headless`. `Gamebase`, `PlayerState`, `ThirdPersonCamera`,
+  `MenuScreen` and `MenuView` are excluded from coverage because they need a real window, mouse
+  or keyboard.
 - Key mappings use physical key positions: `KeyInput.KEY_W` is the Z key on an AZERTY keyboard.
 - Tuning values are named constants at the top of the class that uses them: speeds in
   `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`.
