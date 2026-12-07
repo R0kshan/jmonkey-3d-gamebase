@@ -1,11 +1,12 @@
 package org.project.r0kshan.audio;
 
 import com.jme3.system.AppSettings;
+import java.util.Arrays;
 import junit.framework.TestCase;
 import org.project.r0kshan.Headless;
 import org.project.r0kshan.settings.Setting;
 
-/** The audio settings reach the listener, the music and every effect. */
+/** The audio settings reach the listener, every track and every effect; tracks switch on demand. */
 public class SoundStateTest extends TestCase {
   private final AppSettings settings = Setting.defaults();
   private Headless<Headless.EmptyApp> game;
@@ -36,9 +37,12 @@ public class SoundStateTest extends TestCase {
     assertEquals(0.5f, game.call(() -> app.getListener().getVolume()), 1e-6f);
   }
 
-  public void testMusicVolumeSetsTheMusic() {
+  public void testMusicVolumeSetsEveryTrack() {
     choose(Setting.MUSIC_VOLUME, 3);
-    assertEquals(0.3f, game.call(() -> sounds.getMusic().getVolume()), 1e-6f);
+    for (final Music music : Music.values()) {
+      assertEquals(music.name(), 0.3f, game.call(() -> sounds.getMusic(music).getVolume()),
+          1e-6f);
+    }
   }
 
   public void testEffectsVolumeSetsEveryEffect() {
@@ -54,8 +58,30 @@ public class SoundStateTest extends TestCase {
     assertEquals(0f, game.call(() -> app.getListener().getVolume()), 0f);
   }
 
-  public void testMusicLoops() {
-    assertTrue(game.call(() -> sounds.getMusic().isLooping()));
+  public void testEveryTrackLoops() {
+    assertTrue(game.call(() -> Arrays.stream(Music.values())
+        .allMatch(music -> sounds.getMusic(music).isLooping())));
+  }
+
+  public void testTheChiptuneIsTheMenuTrack() {
+    final float eightBarsAt140Bpm = 8 * 4 * 60f / 140;
+    assertEquals(eightBarsAt140Bpm,
+        game.call(() -> sounds.getMusic(Music.MENU).getAudioData().getDuration()), 1e-3f);
+  }
+
+  public void testTheMenuTrackPlaysFirst() {
+    assertEquals(Music.MENU, game.call(sounds::getTrack));
+  }
+
+  public void testSwitchingTracks() {
+    game.run(() -> sounds.playMusic(Music.GAME));
+    assertEquals(Music.GAME, game.call(sounds::getTrack));
+  }
+
+  public void testSwitchingBackToTheMenuTrack() {
+    game.run(() -> sounds.playMusic(Music.GAME));
+    game.run(() -> sounds.playMusic(Music.MENU));
+    assertEquals(Music.MENU, game.call(sounds::getTrack));
   }
 
   public void testPlayingWithoutASoundCardIsSilent() {

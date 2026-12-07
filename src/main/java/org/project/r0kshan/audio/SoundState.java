@@ -12,15 +12,14 @@ import java.util.Map;
 import org.project.r0kshan.settings.Setting;
 
 /**
- * Plays the background music and the sound effects, at the volumes chosen in the settings. Silent
- * when the game runs without an audio device.
+ * Plays one music track at a time and the sound effects, at the volumes chosen in the settings.
+ * Silent when the game runs without an audio device.
  */
 public class SoundState extends BaseAppState {
-  private static final String MUSIC = Sound.FOLDER + "Music.wav";
-
   private final AppSettings settings;
   private final Map<Sound, AudioNode> effects = new EnumMap<>(Sound.class);
-  private AudioNode music;
+  private final Map<Music, AudioNode> tracks = new EnumMap<>(Music.class);
+  private Music track = Music.MENU;
   private boolean audible;
 
   /** Creates the state, reading the volumes from these settings as they change. */
@@ -44,12 +43,35 @@ public class SoundState extends BaseAppState {
     }
   }
 
+  /** Switches the music of this game, if it has a sound state. */
+  public static void playMusic(final AppStateManager states, final Music music) {
+    final SoundState sounds = states.getState(SoundState.class);
+    if (sounds != null) {
+      sounds.playMusic(music);
+    }
+  }
+
+  /** Switches to this track, from its start; the menu track plays until told otherwise. */
+  public void playMusic(final Music music) {
+    if (music != track) {
+      if (audible && isEnabled()) {
+        tracks.get(track).stop();
+        tracks.get(music).play();
+      }
+      track = music;
+    }
+  }
+
   @Override
   protected void initialize(final Application app) {
     audible = app.getAudioRenderer() != null;
-    music = new AudioNode(app.getAssetManager(), MUSIC, AudioData.DataType.Buffer);
-    music.setPositional(false);
-    music.setLooping(true);
+    for (final Music music : Music.values()) {
+      final AudioNode loop = new AudioNode(app.getAssetManager(), music.getAssetPath(),
+          AudioData.DataType.Buffer);
+      loop.setPositional(false);
+      loop.setLooping(true);
+      tracks.put(music, loop);
+    }
     for (final Sound sound : Sound.values()) {
       final AudioNode effect = new AudioNode(app.getAssetManager(), sound.getAssetPath(),
           AudioData.DataType.Buffer);
@@ -66,14 +88,14 @@ public class SoundState extends BaseAppState {
   @Override
   protected void onEnable() {
     if (audible) {
-      music.play();
+      tracks.get(track).play();
     }
   }
 
   @Override
   protected void onDisable() {
     if (audible) {
-      music.stop();
+      tracks.get(track).stop();
     }
   }
 
@@ -83,13 +105,19 @@ public class SoundState extends BaseAppState {
     if (listener != null) {
       listener.setVolume(Setting.MASTER_VOLUME.fraction(settings));
     }
-    music.setVolume(Setting.MUSIC_VOLUME.fraction(settings));
+    final float musicVolume = Setting.MUSIC_VOLUME.fraction(settings);
+    tracks.values().forEach(loop -> loop.setVolume(musicVolume));
     final float effectsVolume = Setting.EFFECTS_VOLUME.fraction(settings);
     effects.values().forEach(effect -> effect.setVolume(effectsVolume));
   }
 
-  /* default */ AudioNode getMusic() {
-    return music;
+  /** The track playing, or about to play once the sound state is enabled. */
+  public Music getTrack() {
+    return track;
+  }
+
+  /* default */ AudioNode getMusic(final Music music) {
+    return tracks.get(music);
   }
 
   /* default */ AudioNode getEffect(final Sound sound) {

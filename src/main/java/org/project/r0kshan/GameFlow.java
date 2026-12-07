@@ -10,6 +10,8 @@ import com.jme3.system.AppSettings;
 import java.io.IOException;
 import java.util.List;
 import lombok.extern.log4j.Log4j2;
+import org.project.r0kshan.audio.Music;
+import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.menu.MenuButton;
 import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
@@ -86,6 +88,7 @@ public class GameFlow implements ActionListener {
   private void play(final GameSession game) {
     menu.setEnabled(false);
     app.getStateManager().attach(game);
+    SoundState.playMusic(app.getStateManager(), Music.GAME);
   }
 
   private void pause() {
@@ -111,6 +114,7 @@ public class GameFlow implements ActionListener {
   private void mainMenu() {
     final AppStateManager states = app.getStateManager();
     states.detach(session());
+    SoundState.playMusic(states, Music.MENU);
     menu.show(mainPage());
   }
 }

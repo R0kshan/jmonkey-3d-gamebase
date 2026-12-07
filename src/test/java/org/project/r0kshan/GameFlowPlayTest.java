@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 import junit.framework.TestCase;
+import org.project.r0kshan.audio.Music;
+import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
@@ -21,6 +23,7 @@ public class GameFlowPlayTest extends TestCase {
   private Path file;
   private SaveStore saves;
   private MenuScreen menu;
+  private SoundState sounds;
   private GameFlow flow;
 
   @Override
@@ -31,7 +34,9 @@ public class GameFlowPlayTest extends TestCase {
     game = Headless.launch();
     menu = new MenuScreen();
     flow = new GameFlow(game.app(), Setting.defaults(), saves, menu);
+    sounds = new SoundState(Setting.defaults());
     game.run(() -> {
+      game.app().getStateManager().attach(sounds);
       game.app().getStateManager().attach(menu);
       flow.start();
     });
@@ -72,6 +77,32 @@ public class GameFlowPlayTest extends TestCase {
   public void testStartNewGameHidesTheMenu() {
     press(flow.mainPage(), "Start new game");
     assertTrue(isPlaying() && !game.call(menu::isEnabled));
+  }
+
+  public void testMenuPlaysTheChiptune() {
+    assertEquals(Music.MENU, game.call(sounds::getTrack));
+  }
+
+  public void testStartingAGameSwitchesToTheGameMusic() {
+    press(flow.mainPage(), "Start new game");
+    assertEquals(Music.GAME, game.call(sounds::getTrack));
+  }
+
+  public void testPausingKeepsTheGameMusic() {
+    startAndPause();
+    assertEquals(Music.GAME, game.call(sounds::getTrack));
+  }
+
+  public void testMainMenuBringsTheChiptuneBack() {
+    startAndPause();
+    press(flow.pausePage(), "Main menu");
+    assertEquals(Music.MENU, game.call(sounds::getTrack));
+  }
+
+  public void testLoadingAGameSwitchesToTheGameMusic() throws IOException {
+    saves.save(SAVED);
+    press(flow.mainPage(), "Load game");
+    assertEquals(Music.GAME, game.call(sounds::getTrack));
   }
 
   public void testEscapePausesTheGame() {
