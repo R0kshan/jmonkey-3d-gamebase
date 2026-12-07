@@ -64,8 +64,8 @@ public class SoundStateTest extends TestCase {
   }
 
   public void testTheChiptuneIsTheMenuTrack() {
-    final float eightBarsAt140Bpm = 8 * 4 * 60f / 140;
-    assertEquals(eightBarsAt140Bpm,
+    final float eightBarsAt100Bpm = 8 * 4 * 60f / 100;
+    assertEquals(eightBarsAt100Bpm,
         game.call(() -> sounds.getMusic(Music.MENU).getAudioData().getDuration()), 1e-3f);
   }
 

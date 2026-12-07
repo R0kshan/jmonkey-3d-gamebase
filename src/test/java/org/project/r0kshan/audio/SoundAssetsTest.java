@@ -10,7 +10,7 @@ import org.project.r0kshan.TestAssets;
 public class SoundAssetsTest extends TestCase {
   private static final int SAMPLE_RATE = 22050;
   private static final int CHIPTUNE_BARS = 8;
-  private static final int CHIPTUNE_BPM = 140;
+  private static final int CHIPTUNE_BPM = 100;
   private static final int BEATS_PER_BAR = 4;
   private static final float SECONDS_PER_MINUTE = 60f;
   private static final short LOOP_SEAM = 600;

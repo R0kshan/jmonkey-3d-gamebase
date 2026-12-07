@@ -84,22 +84,25 @@ def music():
     return samples
 
 
-CHIP_BPM = 140
-CHIP_EIGHTH = 60 / CHIP_BPM / 2
+CHIP_BPM = 100
+CHIP_SIXTEENTH = 60 / CHIP_BPM / 4
+CHIP_ECHO_SIXTEENTHS = 3
 CHIP_CHORDS = {
-    "C": (-21, (-9, -5, -2)), "Am": (-24, (-12, -9, -5)), "F": (-28, (-16, -12, -9)),
-    "G": (-26, (-14, -10, -7)), "Em": (-29, (-17, -14, -10)),
+    "Em9": (-29, (-5, -2, 2, 9)), "Cmaj7": (-21, (-9, -5, -2, 2)),
+    "Am9": (-24, (-12, -9, -5, 2)), "B7": (-22, (-10, -6, -3, 0)),
+    "D9": (-19, (-7, -3, 0, 7)),
 }
 CHIP_BARS = (
-    ("C", ((7, 1), (10, 1), (15, 2), (14, 1), (10, 1), (7, 2))),
-    ("Am", ((12, 1), (7, 1), (3, 1), (7, 1), (12, 2), (10, 2))),
-    ("F", ((8, 1), (12, 1), (15, 1), (12, 1), (10, 1), (8, 1), (7, 2))),
-    ("G", ((5, 2), (10, 1), (8, 1), (7, 1), (5, 1), (2, 2))),
-    ("C", ((15, 1), (10, 1), (7, 1), (10, 1), (15, 1), (17, 1), (19, 2))),
-    ("Em", ((14, 2), (10, 1), (7, 1), (10, 2), (14, 2))),
-    ("F", ((12, 1), (10, 1), (8, 1), (12, 1), (15, 2), (12, 1), (8, 1))),
-    ("G", ((10, 2), (5, 1), (8, 1), (7, 2), (3, 2))),
+    ("Em9", ((2, 3), (7, 1), (9, 2), (10, 2))),
+    ("Cmaj7", ((10, 4), (7, 2), (5, 2))),
+    ("Am9", ((7, 6), (3, 2))),
+    ("B7", ((6, 4), (9, 2), (14, 2))),
+    ("Em9", ((19, 3), (17, 1), (14, 4))),
+    ("Cmaj7", ((10, 2), (12, 2), (14, 4))),
+    ("D9", ((12, 3), (9, 1), (7, 4))),
+    ("B7", ((9, 2), (6, 2), (2, 4))),
 )
+CHIP_ARPEGGIO = (0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 4, 3, 2, 1)
 
 
 def pulse(phase, duty):
@@ -110,11 +113,15 @@ def triangle(phase):
     return 4 * abs(phase % 1.0 - 0.5) - 1
 
 
-def add_tone(samples, start, seconds, pitch, wave, volume):
+def add_tone(samples, start, seconds, pitch, wave, volume, attack=0.002, vibrato=0.0):
     count = int(seconds * RATE)
+    phase = 0.0
     for i in range(min(count, len(samples) - start)):
-        fade = min(1.0, (count - i) / (0.01 * RATE), i / (0.002 * RATE))
-        samples[start + i] += volume * fade * wave(note(pitch) * i / RATE)
+        time = i / RATE
+        wobble = vibrato * min(1.0, time / 0.3) * math.sin(2 * math.pi * 5.5 * time)
+        phase += note(pitch + wobble) / RATE
+        fade = min(1.0, (count - i) / (0.02 * RATE), i / (attack * RATE))
+        samples[start + i] += volume * fade * wave(phase)
 
 
 def add_drum(samples, start, seconds, volume, low):
@@ -123,39 +130,58 @@ def add_drum(samples, start, seconds, volume, low):
     for i in range(min(count, len(samples) - start)):
         if i % (8 if low else 1) == 0:
             held = random.uniform(-1, 1)
-        thump = math.sin(2 * math.pi * 90 * math.exp(-i / (0.03 * RATE)) * i / RATE) if low else 0
+        thump = math.sin(2 * math.pi * 70 * math.exp(-i / (0.04 * RATE)) * i / RATE) if low else 0
         attack = min(1.0, i / (0.002 * RATE))
-        samples[start + i] += attack * volume * math.exp(-i / (0.25 * count)) * (held * 0.5 + thump)
+        samples[start + i] += attack * volume * math.exp(-i / (0.3 * count)) * (held * 0.4 + thump)
+
+
+def add_echo(samples, delay, feedback):
+    echoed = list(samples)
+    for i in range(delay, len(echoed)):
+        echoed[i] += feedback * echoed[i - delay]
+    return echoed
 
 
 def chiptune():
-    """An original 8-bar loop: square lead, thin square arpeggio, triangle bass, noise drums."""
-    random.seed(8)
-    step = int(CHIP_EIGHTH * RATE)
-    samples = [0.0] * (step * 8 * len(CHIP_BARS))
+    """An original space theme: an echoing lead and arpeggio over a slow pad, a pulsing triangle
+    bass and soft half-time drums, eight bars in E minor."""
+    random.seed(9)
+    def at(sixteenths):
+        return round(sixteenths * CHIP_SIXTEENTH * RATE)
+
+    length = at(16 * len(CHIP_BARS))
+    floating = [0.0] * length
+    dry = [0.0] * length
     for bar, (chord, melody) in enumerate(CHIP_BARS):
-        bar_start = bar * 8 * step
+        bar_start = bar * 16
         root, tones = CHIP_CHORDS[chord]
         slot = 0
         for pitch, eighths in melody:
-            add_tone(samples, bar_start + slot * step, eighths * CHIP_EIGHTH * 0.9, pitch,
-                     lambda phase: pulse(phase, 0.25), 0.22)
+            add_tone(floating, at(bar_start + slot * 2), eighths * 2 * CHIP_SIXTEENTH * 0.95,
+                     pitch, lambda phase: pulse(phase, 0.5), 0.16, attack=0.01, vibrato=0.25)
             slot += eighths
-        for sixteenth in range(16):
-            add_tone(samples, bar_start + sixteenth * step // 2, CHIP_EIGHTH / 2 * 0.8,
-                     tones[sixteenth % 3] + 12, lambda phase: pulse(phase, 0.125), 0.07)
+        for sixteenth, index in enumerate(CHIP_ARPEGGIO):
+            pitch = tones[index % 4] + (12 if index == 4 else 0) + 12
+            add_tone(floating, at(bar_start + sixteenth), CHIP_SIXTEENTH * 0.7, pitch,
+                     lambda phase: pulse(phase, 0.125), 0.05)
+        for tone in tones[:2]:
+            add_tone(dry, at(bar_start), 16 * CHIP_SIXTEENTH, tone, lambda phase: pulse(phase, 0.25),
+                     0.035, attack=0.6)
         for eighth in range(8):
-            start = bar_start + eighth * step
-            add_tone(samples, start, CHIP_EIGHTH * 0.85, root + (12 if eighth % 2 else 0),
-                     triangle, 0.3)
-            if eighth in (0, 4):
-                add_drum(samples, start, 0.12, 0.45, low=True)
-            elif eighth in (2, 6):
-                add_drum(samples, start, 0.1, 0.25, low=False)
-            else:
-                add_drum(samples, start, 0.03, 0.08, low=False)
+            add_tone(dry, at(bar_start + eighth * 2), 2 * CHIP_SIXTEENTH * 0.6,
+                     root + (7 if eighth == 6 else 0), triangle, 0.32)
+        add_drum(dry, at(bar_start), 0.25, 0.5, low=True)
+        add_drum(dry, at(bar_start + 10), 0.2, 0.35, low=True)
+        add_drum(dry, at(bar_start + 8), 0.35, 0.18, low=False)
+        for eighth in range(1, 8, 2):
+            add_drum(dry, at(bar_start + eighth * 2), 0.025, 0.05, low=False)
+    floating = add_echo(floating, at(CHIP_ECHO_SIXTEENTHS), 0.45)
+    samples = [a + b for a, b in zip(floating, dry)]
+    seam = int(0.01 * RATE)
+    for i in range(seam):
+        samples[i] *= i / seam
+        samples[-1 - i] *= i / seam
     return samples
-
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)

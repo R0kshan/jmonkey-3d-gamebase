@@ -2,7 +2,7 @@ package org.project.r0kshan.audio;
 
 /** The background music tracks, looped by {@link SoundState}. */
 public enum Music {
-  /** The 8-bit loop of the main menu. */
+  /** The 8-bit space theme of the main menu. */
   MENU("Chiptune.wav"),
   /** The calm loop played during a game. */
   GAME("Music.wav");
