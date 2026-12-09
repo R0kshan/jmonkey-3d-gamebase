@@ -37,7 +37,14 @@ Current state:
   sprints, Space jumps. Holding left click lets the mouse tilt the camera up and down.
 - A test course of low-poly interactables around the start (stacks, ramps, stairs, rocks,
   collectible coins and gems with an on-screen counter). F7 draws the collision shapes.
-- A startup settings dialog that remembers the player's choices.
+- A main menu (new game, load game, settings, quit) and a pause menu on Escape (resume, save,
+  settings, main menu, quit). Load game is greyed out until a save exists. One save is kept in
+  jME's storage folder (`~/.jme3/Gamebase/savegame.properties` on Linux): the player's position
+  and facing, and the collectibles picked up.
+- Graphics settings (resolution, display mode, v-sync, frame rate limit, anti-aliasing, shadows,
+  performance overlay), applied with Apply, and audio settings (master, music and effects
+  volume), heard at once. They are kept in the Java preferences between runs. Music plays
+  throughout; clicks, jumps and pickups have sound effects.
 - In-game profiling: F6 toggles the detailed profiler, F5 the stats overlay.
 
 ## Technical stack
@@ -59,7 +66,18 @@ Current state:
 
 - `src/main/java/org/project/r0kshan/Gamebase.java`: the application. It starts the game and
   attaches the app states; add new features as their own `AppState` rather than here.
-- `src/main/java/org/project/r0kshan/SceneState.java`: the grass ground and the lights.
+- `src/main/java/org/project/r0kshan/SceneState.java`: the grass ground, the lights and the
+  sun's shadows.
+- `src/main/java/org/project/r0kshan/GameFlow.java` and `GameSession.java`: moving between the
+  menus and the game, and one game being played (pausing freezes it in place).
+- `src/main/java/org/project/r0kshan/menu/`: the mouse-driven menu: pages of buttons and
+  choices (`MenuPage`, `MenuButton`, `MenuChoice`), where they go on screen (`MenuLayout`), how
+  they look (`MenuView`) and the app state that shows them (`MenuScreen`).
+- `src/main/java/org/project/r0kshan/settings/`: every graphics and audio option (`Setting`),
+  the settings pages (`SettingsPages`) and keeping them between runs (`SettingsStore`).
+- `src/main/java/org/project/r0kshan/save/`: the saved game (`SaveGame`) and its file
+  (`SaveStore`).
+- `src/main/java/org/project/r0kshan/audio/`: music and sound effects (`SoundState`, `Sound`).
 - `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
   physics debug view.
 - `src/main/java/org/project/r0kshan/player/`: the player's character (`PlayerState`): its
@@ -78,9 +96,13 @@ Current state:
   (`InteractablesState`).
 - `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`,
   `Models/Interactables/*.glb`, and the previous `Models/Humanoid/*.glb`), materials and textures.
+- `tools/audio/generate_sounds.py`: synthesizes the music loop and sound effects in
+  `assets/Sounds/` (standard library only).
 - `tools/blender/`: scripts that generate the mannequin and the interactable models, and their
   preview images.
-- `src/test/java/org/project/r0kshan/`: unit tests for logic that does not need a display.
+- `src/test/java/org/project/r0kshan/`: unit tests. `Headless` runs a real app without a window
+  or sound card, so app states (game sessions, saves and loads, shadows, sound volumes, the
+  performance overlay, the menu buttons) are tested in place.
   Physics tests load the Bullet native library themselves
   (`NativeLibraryLoader.loadNativeLibrary("bulletjme", true)`), and load assets through
   `TestAssets`, which roots the classpath locator at `assets/`.
@@ -101,8 +123,10 @@ Current state:
 - Commit messages follow Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`.
 - Lines are at most 100 characters (Checkstyle and PMD both enforce it).
 - Keep logic that can be tested without a display in small package-private methods marked
-  `/* default */` (required by PMD), and cover it in `src/test`. `Gamebase`, `SceneState`,
-  `PlayerState` and `ThirdPersonCamera` are excluded from coverage because they need a display.
+  `/* default */` (required by PMD), and cover it in `src/test`. Code that needs an app
+  state is tested through `Headless`. `Gamebase`, `PlayerState`, `ThirdPersonCamera`,
+  `MenuScreen` and `MenuView` are excluded from coverage because they need a real window, mouse
+  or keyboard.
 - Key mappings use physical key positions: `KeyInput.KEY_W` is the Z key on an AZERTY keyboard.
 - Tuning values are named constants at the top of the class that uses them: speeds in
   `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`.

@@ -22,6 +22,14 @@
     <rule ref="category/java/bestpractices.xml">
         <!-- Old rule no longer required on recent java and log4j2 versions with the use of placeholders -->
         <exclude name="GuardLogStatement"/>
+        <exclude name="LooseCoupling"/>
+    </rule>
+
+    <rule ref="category/java/bestpractices.xml/LooseCoupling">
+        <properties>
+            <!-- jME's AppSettings extends HashMap, but jME's API only takes that exact type -->
+            <property name="allowedTypes" value="java.util.Properties,com.jme3.system.AppSettings"/>
+        </properties>
     </rule>
 
     <rule ref="category/java/design.xml">

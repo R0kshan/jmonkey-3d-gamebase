@@ -1,0 +1,200 @@
+package org.project.r0kshan;
+
+import com.jme3.bullet.BulletAppState;
+import com.jme3.font.BitmapText;
+import com.jme3.math.Vector3f;
+import com.jme3.scene.Spatial;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import junit.framework.TestCase;
+import org.project.r0kshan.interactables.CollectibleControl;
+import org.project.r0kshan.interactables.InteractableKind;
+import org.project.r0kshan.interactables.InteractableLayout;
+import org.project.r0kshan.interactables.Placement;
+import org.project.r0kshan.player.PlayerState;
+import org.project.r0kshan.save.SaveGame;
+import org.project.r0kshan.save.SaveStore;
+import org.project.r0kshan.settings.Setting;
+
+/** Plays real games without a window: what a save records, and what loading one restores. */
+public class GameSessionTest extends TestCase {
+  private static final int SETTLE_FRAMES = 5;
+  private static final float CLOSE = 0.05f;
+  private static final SaveGame SAVED = new SaveGame(3f, 0f, -2f, -1f, 0f, Set.of());
+
+  private Headless<Headless.EmptyApp> game;
+  private Headless.EmptyApp app;
+  private GameSession session;
+
+  @Override
+  protected void setUp() {
+    game = Headless.launch();
+    app = game.app();
+  }
+
+  @Override
+  protected void tearDown() {
+    game.close();
+  }
+
+  private void play(final GameSession started) {
+    session = started;
+    game.run(() -> app.getStateManager().attach(started));
+    game.frames(SETTLE_FRAMES);
+  }
+
+  private SaveGame snapshot() {
+    return game.call(session::snapshot);
+  }
+
+  private static List<Integer> collectibleIndices() {
+    final List<Placement> layout = InteractableLayout.testArea();
+    return IntStream.range(0, layout.size())
+        .filter(index -> layout.get(index).type().getKind() == InteractableKind.COLLECTIBLE)
+        .boxed().toList();
+  }
+
+  private SaveGame savedWithCollected(final Set<Integer> collected) {
+    return new SaveGame(SAVED.feetX(), SAVED.feetY(), SAVED.feetZ(), SAVED.facingX(),
+        SAVED.facingZ(), collected);
+  }
+
+  private List<CollectibleControl> collectiblesInWorld() {
+    return game.call(() -> {
+      final List<CollectibleControl> found = new ArrayList<>();
+      app.getRootNode().depthFirstTraversal(spatial -> {
+        final CollectibleControl control = spatial.getControl(CollectibleControl.class);
+        if (control != null) {
+          found.add(control);
+        }
+      });
+      return found;
+    });
+  }
+
+  private String hud() {
+    return game.call(() -> app.getGuiNode().getChildren().stream()
+        .filter(BitmapText.class::isInstance).map(text -> ((BitmapText) text).getText())
+        .filter(text -> text.startsWith("Collected")).findFirst().orElse(""));
+  }
+
+  private static void assertClose(final Vector3f expected, final Vector3f actual) {
+    assertTrue("expected " + expected + " but was " + actual,
+        expected.distance(actual) < CLOSE);
+  }
+
+  public void testNewGameStartsAtTheOrigin() {
+    play(GameSession.newGame(Setting.defaults()));
+    assertClose(Vector3f.ZERO, snapshot().feet());
+  }
+
+  public void testNewGameFacesForward() {
+    play(GameSession.newGame(Setting.defaults()));
+    assertClose(Vector3f.UNIT_Z, snapshot().facing());
+  }
+
+  public void testNewGameHasNothingCollected() {
+    play(GameSession.newGame(Setting.defaults()));
+    assertEquals(Set.of(), snapshot().collected());
+  }
+
+  public void testLoadingPutsThePlayerWhereTheySaved() {
+    play(GameSession.fromSave(Setting.defaults(), SAVED));
+    assertClose(SAVED.feet(), snapshot().feet());
+  }
+
+  public void testLoadingTurnsThePlayerTheWayTheyFaced() {
+    play(GameSession.fromSave(Setting.defaults(), SAVED));
+    assertClose(SAVED.facing(), snapshot().facing());
+  }
+
+  public void testLoadingKeepsTheCollectedItems() {
+    final Set<Integer> collected = Set.copyOf(collectibleIndices().subList(0, 2));
+    play(GameSession.fromSave(Setting.defaults(), savedWithCollected(collected)));
+    assertEquals(collected, snapshot().collected());
+  }
+
+  public void testCollectedItemsAreNotPlacedAgain() {
+    final List<Integer> collectibles = collectibleIndices();
+    play(GameSession.fromSave(Setting.defaults(),
+        savedWithCollected(Set.copyOf(collectibles.subList(0, 2)))));
+    assertEquals(collectibles.size() - 2, collectiblesInWorld().size());
+  }
+
+  public void testCounterResumesFromTheSave() {
+    final List<Integer> collectibles = collectibleIndices();
+    play(GameSession.fromSave(Setting.defaults(),
+        savedWithCollected(Set.copyOf(collectibles.subList(0, 3)))));
+    assertEquals("Collected: 3 / " + collectibles.size(), hud());
+  }
+
+  public void testSaveWithUnknownItemsKeepsOnlyRealCollectibles() {
+    final int notCollectible = IntStream.range(0, InteractableLayout.testArea().size())
+        .filter(index -> !collectibleIndices().contains(index)).findFirst().orElseThrow();
+    play(GameSession.fromSave(Setting.defaults(),
+        savedWithCollected(Set.of(notCollectible, 9999))));
+    assertEquals(Set.of(), snapshot().collected());
+  }
+
+  public void testSavedFileLoadsBackTheSameGame() throws IOException {
+    final Path file = Files.createTempFile("save", ".properties");
+    try {
+      final Set<Integer> collected = collectibleIndices().stream().limit(4)
+          .collect(Collectors.toSet());
+      play(GameSession.fromSave(Setting.defaults(), savedWithCollected(collected)));
+      final SaveStore store = new SaveStore(file);
+      store.save(snapshot());
+      final SaveGame loaded = store.load().orElseThrow();
+      game.run(() -> app.getStateManager().detach(session));
+      play(GameSession.fromSave(Setting.defaults(), loaded));
+      assertEquals(loaded, snapshot());
+    } finally {
+      Files.deleteIfExists(file);
+    }
+  }
+
+  public void testPausingStopsPhysicsAndThePlayer() {
+    play(GameSession.newGame(Setting.defaults()));
+    game.run(() -> session.setEnabled(false));
+    assertFalse(game.call(() -> app.getStateManager().getState(BulletAppState.class).isEnabled()
+        || app.getStateManager().getState(PlayerState.class).isEnabled()));
+  }
+
+  public void testPausingFreezesTheCollectibles() {
+    play(GameSession.newGame(Setting.defaults()));
+    game.run(() -> session.setEnabled(false));
+    final Spatial coin = collectiblesInWorld().get(0).getSpatial();
+    final float before = game.call(() -> coin.getLocalTranslation().y);
+    game.frames(SETTLE_FRAMES);
+    assertEquals(before, game.call(() -> coin.getLocalTranslation().y), 0f);
+  }
+
+  public void testResumingRestartsPhysicsAndThePlayer() {
+    play(GameSession.newGame(Setting.defaults()));
+    game.run(() -> session.setEnabled(false));
+    game.run(() -> session.setEnabled(true));
+    assertTrue(game.call(() -> app.getStateManager().getState(BulletAppState.class).isEnabled()
+        && app.getStateManager().getState(PlayerState.class).isEnabled()));
+  }
+
+  public void testResumingRestartsTheCollectibles() {
+    play(GameSession.newGame(Setting.defaults()));
+    game.run(() -> session.setEnabled(false));
+    game.run(() -> session.setEnabled(true));
+    final List<CollectibleControl> collectibles = collectiblesInWorld();
+    assertTrue(game.call(() -> collectibles.stream().allMatch(CollectibleControl::isEnabled)));
+  }
+
+  public void testEndingTheGameEmptiesTheWorld() {
+    play(GameSession.newGame(Setting.defaults()));
+    game.run(() -> app.getStateManager().detach(session));
+    game.frames(SETTLE_FRAMES);
+    assertEquals(0, (int) game.call(() -> app.getRootNode().getQuantity()));
+  }
+}

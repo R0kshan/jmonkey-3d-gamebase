@@ -13,7 +13,10 @@ import java.util.Map;
 import java.util.Set;
 import org.project.r0kshan.climb.ClimbInput;
 
-/** The player's keys and mouse buttons, by physical position: W is Z on an AZERTY keyboard. */
+/**
+ * The player's keys and mouse buttons, by physical position: W is Z on an AZERTY keyboard. The keys
+ * do nothing while inactive.
+ */
 public class PlayerInput implements ActionListener {
   /** Mapping names, also usable to drive the input from code. */
   public static final String FORWARD = "Forward";
@@ -35,6 +38,7 @@ public class PlayerInput implements ActionListener {
 
   private final Set<String> held = new HashSet<>();
   private final Runnable onJump;
+  private boolean active = true;
 
   /** Creates the input; the jump action runs once per press of the jump key. */
   public PlayerInput(final Runnable onJump) {
@@ -54,14 +58,20 @@ public class PlayerInput implements ActionListener {
     held.clear();
   }
 
+  /** Starts or stops reacting to the keys; stopping lets go of every held key. */
+  public void setActive(final boolean active) {
+    this.active = active;
+    held.clear();
+  }
+
   @Override
   public void onAction(final String name, final boolean isPressed, final float tpf) {
-    if (isPressed) {
+    if (active && isPressed) {
       held.add(name);
     } else {
       held.remove(name);
     }
-    if (JUMP.equals(name) && isPressed) {
+    if (active && isPressed && JUMP.equals(name)) {
       onJump.run();
     }
   }

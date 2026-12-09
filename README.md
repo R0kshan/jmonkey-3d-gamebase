@@ -7,8 +7,8 @@ I started this project to learn and experiment with game development using [JMon
 
 ## Run
 
-Run `org.project.r0kshan.Gamebase`. A settings dialog (resolution, fullscreen, vsync, anti-aliasing) opens first and remembers your choices.
-On macOS, do not pass `-XstartOnFirstThread`: the game no longer needs it, and with it the settings dialog is skipped.
+Run `org.project.r0kshan.Gamebase`. The game opens on a main menu: start a new game, load the saved one, change the graphics and audio settings, or quit. In game, Escape pauses and lets you save.
+On macOS, do not pass `-XstartOnFirstThread`: the game does not need it.
 
 ## Objective
 

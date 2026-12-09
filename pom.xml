@@ -20,7 +20,7 @@
         <jmonkey-version>3.8.1-stable</jmonkey-version>
         <sonar.organization>r0kshan</sonar.organization>
         <!-- jME bootstrap/render glue: needs a display, cannot run in CI tests -->
-        <sonar.coverage.exclusions>**/Gamebase.java,**/SceneState.java,**/PlayerState.java,**/ThirdPersonCamera.java</sonar.coverage.exclusions>
+        <sonar.coverage.exclusions>**/Gamebase.java,**/PlayerState.java,**/ThirdPersonCamera.java,**/MenuScreen.java,**/MenuView.java</sonar.coverage.exclusions>
     </properties>
 
     <dependencyManagement>

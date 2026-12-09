@@ -67,4 +67,18 @@ public class PlayerInputTest extends TestCase {
     press(PlayerInput.LEFT);
     assertEquals(1f, input.climbInput().sideways(), 0f);
   }
+
+  public void testInactiveInputIgnoresKeys() {
+    input.setActive(false);
+    press(PlayerInput.FORWARD);
+    press(PlayerInput.JUMP);
+    assertFalse(input.isMoving() || jumps.get() > 0);
+  }
+
+  public void testDeactivatingLetsGoOfHeldKeys() {
+    press(PlayerInput.FORWARD);
+    input.setActive(false);
+    input.setActive(true);
+    assertFalse(input.isMoving());
+  }
 }

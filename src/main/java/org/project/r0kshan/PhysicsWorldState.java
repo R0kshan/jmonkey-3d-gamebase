@@ -13,6 +13,7 @@ import com.jme3.input.controls.ActionListener;
 import com.jme3.input.controls.KeyTrigger;
 import com.jme3.math.Plane;
 import com.jme3.math.Vector3f;
+import java.util.Optional;
 
 /**
  * The parts of the physics world that belong to no object: a solid, endless floor at height 0 under
@@ -47,7 +48,7 @@ public class PhysicsWorldState extends BaseAppState {
 
   @Override
   protected void onEnable() {
-    physicsSpace().addCollisionObject(floor);
+    physicsSpace().orElseThrow().addCollisionObject(floor);
     final InputManager input = getApplication().getInputManager();
     input.addMapping(TOGGLE_DEBUG, new KeyTrigger(KeyInput.KEY_F7));
     input.addListener(debugToggle, TOGGLE_DEBUG);
@@ -55,16 +56,15 @@ public class PhysicsWorldState extends BaseAppState {
 
   @Override
   protected void onDisable() {
-    final PhysicsSpace space = physicsSpace();
-    if (space != null) {
-      space.removeCollisionObject(floor);
-    }
+    physicsSpace().ifPresent(space -> space.removeCollisionObject(floor));
     final InputManager input = getApplication().getInputManager();
     input.removeListener(debugToggle);
     input.deleteMapping(TOGGLE_DEBUG);
   }
 
-  private PhysicsSpace physicsSpace() {
-    return getState(BulletAppState.class, true).getPhysicsSpace();
+  /** The physics space, gone once the physics state has been detached. */
+  private Optional<PhysicsSpace> physicsSpace() {
+    return Optional.ofNullable(getState(BulletAppState.class))
+        .map(BulletAppState::getPhysicsSpace);
   }
 }
