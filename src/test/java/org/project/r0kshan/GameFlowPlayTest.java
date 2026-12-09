@@ -1,8 +1,6 @@
 package org.project.r0kshan;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Set;
 import junit.framework.TestCase;
 import org.project.r0kshan.audio.Music;
@@ -11,7 +9,8 @@ import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
 import org.project.r0kshan.save.SaveGame;
-import org.project.r0kshan.save.SaveStore;
+import org.project.r0kshan.save.SaveSlots;
+import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;
 
 /** The menu buttons that start, pause, save, leave and load a game, pressed in a running app. */
@@ -20,17 +19,16 @@ public class GameFlowPlayTest extends TestCase {
   private static final SaveGame SAVED = new SaveGame(4f, 0f, 1f, 0f, -1f, Set.of());
 
   private Headless<Headless.EmptyApp> game;
-  private Path file;
-  private SaveStore saves;
+  private TempSaves temp;
+  private SaveSlots<SaveGame> saves;
   private MenuScreen menu;
   private SoundState sounds;
   private GameFlow flow;
 
   @Override
   protected void setUp() throws IOException {
-    file = Files.createTempFile("save", ".properties");
-    Files.delete(file);
-    saves = new SaveStore(file);
+    temp = new TempSaves();
+    saves = temp.slots();
     game = Headless.launch();
     menu = new MenuScreen();
     flow = new GameFlow(game.app(), Setting.defaults(), saves, menu);
@@ -46,7 +44,7 @@ public class GameFlowPlayTest extends TestCase {
   @Override
   protected void tearDown() throws IOException {
     game.close();
-    Files.deleteIfExists(file);
+    temp.delete();
   }
 
   private void press(final MenuPage page, final String label) {
@@ -67,6 +65,11 @@ public class GameFlowPlayTest extends TestCase {
 
   private boolean isPlaying() {
     return game.call(() -> session() != null);
+  }
+
+  private void load(final int slot) {
+    press(flow.mainPage(), "Load game");
+    press(game.call(menu::getPage), "Save " + slot);
   }
 
   private void startAndPause() {
@@ -100,8 +103,8 @@ public class GameFlowPlayTest extends TestCase {
   }
 
   public void testLoadingAGameSwitchesToTheGameMusic() throws IOException {
-    saves.save(SAVED);
-    press(flow.mainPage(), "Load game");
+    saves.saveNew(SAVED);
+    load(1);
     assertEquals(Music.GAME, game.call(sounds::getTrack));
   }
 
@@ -119,7 +122,7 @@ public class GameFlowPlayTest extends TestCase {
   public void testSaveGameWritesTheGameAsItStands() {
     startAndPause();
     press(flow.pausePage(), "Save game");
-    assertEquals(game.call(() -> session().snapshot()), saves.load().orElseThrow());
+    assertEquals(game.call(() -> session().snapshot()), saves.load(1).orElseThrow().game());
   }
 
   public void testSaveGameSaysItSaved() {
@@ -136,17 +139,17 @@ public class GameFlowPlayTest extends TestCase {
   }
 
   public void testLoadGameResumesTheSave() throws IOException {
-    saves.save(SAVED);
-    press(flow.mainPage(), "Load game");
+    saves.saveNew(SAVED);
+    load(1);
     assertTrue(SAVED.feet().distance(game.call(() -> session().snapshot()).feet()) < 0.05f);
   }
 
   public void testSaveThenLoadComesBackToTheSameGame() {
     startAndPause();
     press(flow.pausePage(), "Save game");
-    final SaveGame saved = saves.load().orElseThrow();
+    final SaveGame saved = saves.load(1).orElseThrow().game();
     press(flow.pausePage(), "Main menu");
-    press(flow.mainPage(), "Load game");
+    load(1);
     assertEquals(saved, game.call(() -> session().snapshot()));
   }
 }
