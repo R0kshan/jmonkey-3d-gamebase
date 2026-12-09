@@ -15,6 +15,7 @@
             <Class name="org.project.r0kshan.SceneState"/>
             <Class name="org.project.r0kshan.audio.SoundState"/>
             <Class name="org.project.r0kshan.menu.MenuView"/>
+            <Class name="org.project.r0kshan.save.SaveSlotMenu"/>
             <Class name="org.project.r0kshan.save.SaveSlots"/>
             <Class name="org.project.r0kshan.settings.SettingsPages"/>
         </Or>

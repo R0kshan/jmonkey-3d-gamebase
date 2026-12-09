@@ -70,6 +70,7 @@ public class GameFlowPlayTest extends TestCase {
   private void load(final int slot) {
     press(flow.mainPage(), "Load game");
     press(game.call(menu::getPage), "Save " + slot);
+    press(game.call(menu::getPage), "Load");
   }
 
   private void startAndPause() {

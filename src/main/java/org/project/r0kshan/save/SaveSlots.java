@@ -102,6 +102,11 @@ public class SaveSlots<T> {
     return slot;
   }
 
+  /** Deletes this slot; returns whether there was one to delete. */
+  public boolean delete(final int number) throws IOException {
+    return Files.deleteIfExists(fileOf(number));
+  }
+
   private Path fileOf(final int number) {
     return folder.resolve("slot-" + number + ".properties");
   }

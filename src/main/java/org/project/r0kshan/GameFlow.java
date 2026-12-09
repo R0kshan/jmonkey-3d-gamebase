@@ -22,7 +22,7 @@ import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
 import org.project.r0kshan.save.SaveGame;
 import org.project.r0kshan.save.SaveSlot;
-import org.project.r0kshan.save.SaveSlotPage;
+import org.project.r0kshan.save.SaveSlotMenu;
 import org.project.r0kshan.save.SaveSlots;
 import org.project.r0kshan.settings.SettingsPages;
 import org.project.r0kshan.settings.SettingsStore;
@@ -33,7 +33,7 @@ import org.project.r0kshan.settings.SettingsStore;
  * the first time it is saved.
  */
 @Log4j2
-public class GameFlow implements ActionListener {
+public final class GameFlow implements ActionListener {
   private static final String ESCAPE = "Escape";
 
   private final SimpleApplication app;
@@ -41,7 +41,7 @@ public class GameFlow implements ActionListener {
   private final SaveSlots<SaveGame> saves;
   private final MenuScreen menu;
   private final SettingsPages settingsPages;
-  private final Function<SaveGame, String> progress;
+  private final SaveSlotMenu<SaveGame> loadMenu;
   private OptionalInt slot = OptionalInt.empty();
   private boolean savedSincePause;
 
@@ -56,8 +56,12 @@ public class GameFlow implements ActionListener {
     final Set<Integer> collectibles =
         InteractableLayout.collectibleIndices(InteractableLayout.testArea());
     // Counts only real collectibles, as loading the game does
-    this.progress = game -> game.collected().stream().filter(collectibles::contains).count()
-        + " / " + collectibles.size() + " collected";
+    final Function<SaveGame, String> progress = game -> game.collected().stream()
+        .filter(collectibles::contains).count() + " / " + collectibles.size() + " collected";
+    this.loadMenu = new SaveSlotMenu<>(menu, saves, progress, ZoneId.systemDefault(),
+        saved -> play(GameSession.fromSave(settings, saved.game()),
+            OptionalInt.of(saved.number())),
+        this::mainPage);
   }
 
   /** Takes over the Escape key and shows the main menu. */
@@ -87,11 +91,7 @@ public class GameFlow implements ActionListener {
         MenuButton.always("Start new game",
             () -> play(GameSession.newGame(settings), OptionalInt.empty())),
         MenuButton.when("Load game", () -> !saves.isEmpty(),
-            () -> menu.open(SaveSlotPage.listing("Load game", saves.list(), progress,
-                ZoneId.systemDefault(),
-                saved -> play(GameSession.fromSave(settings, saved.game()),
-                    OptionalInt.of(saved.number())),
-                menu::back))),
+            () -> menu.open(loadMenu.listPage())),
         MenuButton.always("Settings", () -> menu.open(settingsPages.settingsPage())),
         MenuButton.always("Quit game", app::stop)), () -> {});
   }

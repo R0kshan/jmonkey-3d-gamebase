@@ -84,6 +84,17 @@ public class MultipleSavesTest extends TestCase {
 
   private void load(final int slot) {
     press(loadPage(), "Save " + slot);
+    press(game.call(menu::getPage), "Load");
+  }
+
+  private void delete(final int slot) {
+    press(loadPage(), "Save " + slot);
+    press(game.call(menu::getPage), "Delete");
+    press(game.call(menu::getPage), "Delete");
+  }
+
+  private List<String> shownLabels() {
+    return game.call(menu::getPage).items().stream().map(MenuItem::label).toList();
   }
 
   private SaveGame playing() {
@@ -220,6 +231,46 @@ public class MultipleSavesTest extends TestCase {
     game.run(() -> save.press(true));
     game.run(() -> save.press(true));
     assertEquals(GAMES.size() + 1, saves.list().size());
+  }
+
+  public void testDeletedSaveLeavesTheList() {
+    delete(2);
+    assertEquals(List.of("Save 3", "Save 1", "Back"), shownLabels());
+  }
+
+  public void testDeletedSaveIsGoneFromDisk() {
+    delete(2);
+    assertTrue(saves.load(2).isEmpty());
+  }
+
+  public void testDeletingLeavesTheOtherSavesLoadable() {
+    delete(2);
+    for (final int slot : new int[] {1, 3}) {
+      load(slot);
+      assertEquals("save " + slot, GAMES.get(slot - 1).collected(), playing().collected());
+      pauseSaveAndLeave();
+    }
+  }
+
+  public void testCancelKeepsTheSave() {
+    press(loadPage(), "Save 2");
+    press(game.call(menu::getPage), "Delete");
+    press(game.call(menu::getPage), "Cancel");
+    assertTrue(saves.load(2).isPresent());
+  }
+
+  public void testDeletingEverySaveGreysOutLoadGame() {
+    for (int slot = 1; slot <= GAMES.size(); slot++) {
+      delete(slot);
+    }
+    assertFalse(game.call(() -> menu.getPage().items().get(1).isEnabled()));
+  }
+
+  public void testANewGameCanBeSavedAfterDeleting() {
+    delete(3);
+    press(flow.mainPage(), "Start new game");
+    pauseSaveAndLeave();
+    assertEquals(GAMES.size(), saves.list().size());
   }
 
   public void testEveryGameKeepsItsOwnSlot() {

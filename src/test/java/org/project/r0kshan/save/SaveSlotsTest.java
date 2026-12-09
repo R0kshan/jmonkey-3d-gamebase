@@ -132,6 +132,25 @@ public class SaveSlotsTest extends TestCase {
     assertEquals(List.of("1:a"), games());
   }
 
+  public void testDeletingRemovesOnlyThatSlot() throws IOException {
+    slots.saveNew("a");
+    slots.saveNew("b");
+    slots.saveNew("c");
+    slots.delete(2);
+    assertEquals(List.of("3:c", "1:a"), games());
+  }
+
+  public void testDeletingSaysWhetherThereWasASlot() throws IOException {
+    slots.saveNew("a");
+    assertEquals("true false", slots.delete(1) + " " + slots.delete(1));
+  }
+
+  public void testDeletingTheOnlySlotLeavesNoSaves() throws IOException {
+    slots.saveNew("a");
+    slots.delete(1);
+    assertTrue(slots.isEmpty());
+  }
+
   public void testNoDraftIsLeftBehind() throws IOException {
     slots.saveNew("a");
     slots.save(1, "b");
