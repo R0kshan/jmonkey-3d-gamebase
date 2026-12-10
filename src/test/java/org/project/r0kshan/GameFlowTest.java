@@ -2,33 +2,31 @@ package org.project.r0kshan;
 
 import com.jme3.math.Vector3f;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Set;
 import junit.framework.TestCase;
 import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuScreen;
 import org.project.r0kshan.save.SaveGame;
-import org.project.r0kshan.save.SaveStore;
+import org.project.r0kshan.save.SaveSlots;
+import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;
 
 public class GameFlowTest extends TestCase {
-  private Path file;
-  private SaveStore saves;
+  private TempSaves temp;
+  private SaveSlots<SaveGame> saves;
   private GameFlow flow;
 
   @Override
   protected void setUp() throws IOException {
-    file = Files.createTempFile("save", ".properties");
-    Files.delete(file);
-    saves = new SaveStore(file);
+    temp = new TempSaves();
+    saves = temp.slots();
     flow = new GameFlow(new Gamebase(Setting.defaults()), Setting.defaults(), saves,
         new MenuScreen());
   }
 
   @Override
   protected void tearDown() throws IOException {
-    Files.deleteIfExists(file);
+    temp.delete();
   }
 
   private MenuItem loadGame() {
@@ -45,7 +43,7 @@ public class GameFlowTest extends TestCase {
   }
 
   public void testLoadIsAvailableOnceSaved() throws IOException {
-    saves.save(SaveGame.from(Vector3f.ZERO, Vector3f.UNIT_Z, Set.of()));
+    saves.saveNew(SaveGame.from(Vector3f.ZERO, Vector3f.UNIT_Z, Set.of()));
     assertTrue(loadGame().isEnabled());
   }
 

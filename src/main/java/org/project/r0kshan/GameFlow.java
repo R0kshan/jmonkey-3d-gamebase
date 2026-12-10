@@ -8,40 +8,60 @@ import com.jme3.input.controls.ActionListener;
 import com.jme3.input.controls.KeyTrigger;
 import com.jme3.system.AppSettings;
 import java.io.IOException;
+import java.time.ZoneId;
 import java.util.List;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.Function;
 import lombok.extern.log4j.Log4j2;
 import org.project.r0kshan.audio.Music;
 import org.project.r0kshan.audio.SoundState;
+import org.project.r0kshan.interactables.InteractableLayout;
 import org.project.r0kshan.menu.MenuButton;
 import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
-import org.project.r0kshan.save.SaveStore;
+import org.project.r0kshan.save.SaveGame;
+import org.project.r0kshan.save.SaveSlot;
+import org.project.r0kshan.save.SaveSlotMenu;
+import org.project.r0kshan.save.SaveSlots;
 import org.project.r0kshan.settings.SettingsPages;
 import org.project.r0kshan.settings.SettingsStore;
 
 /**
  * Moves between the main menu, the game and the pause menu: Escape pauses the game, and goes back
- * a page in the menus.
+ * a page in the menus. A game saves into its own slot: the one it was loaded from, or a new one
+ * the first time it is saved.
  */
 @Log4j2
-public class GameFlow implements ActionListener {
+public final class GameFlow implements ActionListener {
   private static final String ESCAPE = "Escape";
 
   private final SimpleApplication app;
   private final AppSettings settings;
-  private final SaveStore saves;
+  private final SaveSlots<SaveGame> saves;
   private final MenuScreen menu;
   private final SettingsPages settingsPages;
+  private final SaveSlotMenu<SaveGame> loadMenu;
+  private OptionalInt slot = OptionalInt.empty();
   private boolean savedSincePause;
 
   /** Creates the flow; {@link #start()} shows the main menu. */
-  public GameFlow(final SimpleApplication app, final AppSettings settings, final SaveStore saves,
-      final MenuScreen menu) {
+  public GameFlow(final SimpleApplication app, final AppSettings settings,
+      final SaveSlots<SaveGame> saves, final MenuScreen menu) {
     this.app = app;
     this.settings = settings;
     this.saves = saves;
     this.menu = menu;
     this.settingsPages = new SettingsPages(app, settings, menu, SettingsStore::save);
+    final Set<Integer> collectibles =
+        InteractableLayout.collectibleIndices(InteractableLayout.testArea());
+    // Counts only real collectibles, as loading the game does
+    final Function<SaveGame, String> progress = game -> game.collected().stream()
+        .filter(collectibles::contains).count() + " / " + collectibles.size() + " collected";
+    this.loadMenu = new SaveSlotMenu<>(menu, saves, progress, ZoneId.systemDefault(),
+        saved -> play(GameSession.fromSave(settings, saved.game()),
+            OptionalInt.of(saved.number())),
+        this::mainPage);
   }
 
   /** Takes over the Escape key and shows the main menu. */
@@ -68,9 +88,10 @@ public class GameFlow implements ActionListener {
 
   /* default */ MenuPage mainPage() {
     return new MenuPage("GAMEBASE", List.of(
-        MenuButton.always("Start new game", () -> play(GameSession.newGame(settings))),
-        MenuButton.when("Load game", () -> saves.load().isPresent(),
-            () -> saves.load().ifPresent(save -> play(GameSession.fromSave(settings, save)))),
+        MenuButton.always("Start new game",
+            () -> play(GameSession.newGame(settings), OptionalInt.empty())),
+        MenuButton.when("Load game", () -> !saves.isEmpty(),
+            () -> menu.open(loadMenu.listPage())),
         MenuButton.always("Settings", () -> menu.open(settingsPages.settingsPage())),
         MenuButton.always("Quit game", app::stop)), () -> {});
   }
@@ -78,14 +99,15 @@ public class GameFlow implements ActionListener {
   /* default */ MenuPage pausePage() {
     return new MenuPage("Paused", List.of(
         MenuButton.always("Resume", this::resume),
-        new MenuButton(() -> savedSincePause ? "Game saved" : "Save game", () -> true,
-            this::save),
+        new MenuButton(() -> savedSincePause ? "Game saved" : "Save game", () -> "",
+            () -> true, this::save),
         MenuButton.always("Settings", () -> menu.open(settingsPages.settingsPage())),
         MenuButton.always("Main menu", this::mainMenu),
         MenuButton.always("Quit game", app::stop)), this::resume);
   }
 
-  private void play(final GameSession game) {
+  private void play(final GameSession game, final OptionalInt fromSlot) {
+    slot = fromSlot;
     menu.setEnabled(false);
     app.getStateManager().attach(game);
     SoundState.playMusic(app.getStateManager(), Music.GAME);
@@ -104,7 +126,10 @@ public class GameFlow implements ActionListener {
 
   private void save() {
     try {
-      saves.save(session().snapshot());
+      final SaveGame game = session().snapshot();
+      final SaveSlot<SaveGame> saved = slot.isPresent()
+          ? saves.save(slot.getAsInt(), game) : saves.saveNew(game);
+      slot = OptionalInt.of(saved.number());
       savedSincePause = true;
     } catch (IOException e) {
       log.error("Could not save the game: {}", e.getMessage());

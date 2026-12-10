@@ -7,7 +7,7 @@ I started this project to learn and experiment with game development using [JMon
 
 ## Run
 
-Run `org.project.r0kshan.Gamebase`. The game opens on a main menu: start a new game, load the saved one, change the graphics and audio settings, or quit. In game, Escape pauses and lets you save.
+Run `org.project.r0kshan.Gamebase`. The game opens on a main menu: start a new game, load or delete one of your saved games, change the graphics and audio settings, or quit. In game, Escape pauses and lets you save; each game keeps its own save slot.
 On macOS, do not pass `-XstartOnFirstThread`: the game does not need it.
 
 ## Objective

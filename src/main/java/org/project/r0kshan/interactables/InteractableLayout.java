@@ -4,6 +4,9 @@ import static org.project.r0kshan.interactables.Placement.place;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** Where the physics test interactables go. */
@@ -19,6 +22,13 @@ public final class InteractableLayout {
 
   private InteractableLayout() {
     // Intentionally empty
+  }
+
+  /** The indices, in this layout, of the collectibles: what saved games count. */
+  public static Set<Integer> collectibleIndices(final List<Placement> layout) {
+    return IntStream.range(0, layout.size())
+        .filter(index -> layout.get(index).type().getKind() == InteractableKind.COLLECTIBLE)
+        .boxed().collect(Collectors.toUnmodifiableSet());
   }
 
   /**

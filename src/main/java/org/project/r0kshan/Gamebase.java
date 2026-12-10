@@ -10,7 +10,8 @@ import com.jme3.system.AppSettings;
 import org.lwjgl.system.Configuration;
 import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.menu.MenuScreen;
-import org.project.r0kshan.save.SaveStore;
+import org.project.r0kshan.save.SaveGameFormat;
+import org.project.r0kshan.save.SaveSlots;
 import org.project.r0kshan.settings.Setting;
 import org.project.r0kshan.settings.SettingsStore;
 
@@ -46,7 +47,8 @@ public class Gamebase extends SimpleApplication {
     assetManager.registerLocator(ASSETS_ROOT, ClasspathLocator.class);
     final MenuScreen menu = new MenuScreen();
     stateManager.attachAll(new SoundState(liveSettings), menu, disabledProfiler());
-    new GameFlow(this, liveSettings, SaveStore.inUserStorage(), menu).start();
+    new GameFlow(this, liveSettings, SaveSlots.inUserStorage(new SaveGameFormat()), menu)
+        .start();
   }
 
   @Override

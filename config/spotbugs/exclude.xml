@@ -6,7 +6,8 @@
         <Method name="simpleInitApp"/>
         <Bug pattern="PATH_TRAVERSAL_IN"/>
     </Match>
-    <!-- These share the app's live settings, the app, the menu and the asset manager on purpose -->
+    <!-- These share the app's live settings, the app, the menu, the asset manager and the save
+         format on purpose -->
     <Match>
         <Or>
             <Class name="org.project.r0kshan.Gamebase"/>
@@ -14,6 +15,8 @@
             <Class name="org.project.r0kshan.SceneState"/>
             <Class name="org.project.r0kshan.audio.SoundState"/>
             <Class name="org.project.r0kshan.menu.MenuView"/>
+            <Class name="org.project.r0kshan.save.SaveSlotMenu"/>
+            <Class name="org.project.r0kshan.save.SaveSlots"/>
             <Class name="org.project.r0kshan.settings.SettingsPages"/>
         </Or>
         <Bug pattern="EI_EXPOSE_REP2"/>

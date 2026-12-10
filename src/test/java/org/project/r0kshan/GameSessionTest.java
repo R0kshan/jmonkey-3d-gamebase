@@ -5,8 +5,6 @@ import com.jme3.font.BitmapText;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -19,7 +17,7 @@ import org.project.r0kshan.interactables.InteractableLayout;
 import org.project.r0kshan.interactables.Placement;
 import org.project.r0kshan.player.PlayerState;
 import org.project.r0kshan.save.SaveGame;
-import org.project.r0kshan.save.SaveStore;
+import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;
 
 /** Plays real games without a window: what a save records, and what loading one restores. */
@@ -143,19 +141,18 @@ public class GameSessionTest extends TestCase {
   }
 
   public void testSavedFileLoadsBackTheSameGame() throws IOException {
-    final Path file = Files.createTempFile("save", ".properties");
+    final TempSaves temp = new TempSaves();
     try {
       final Set<Integer> collected = collectibleIndices().stream().limit(4)
           .collect(Collectors.toSet());
       play(GameSession.fromSave(Setting.defaults(), savedWithCollected(collected)));
-      final SaveStore store = new SaveStore(file);
-      store.save(snapshot());
-      final SaveGame loaded = store.load().orElseThrow();
+      final int slot = temp.slots().saveNew(snapshot()).number();
+      final SaveGame loaded = temp.slots().load(slot).orElseThrow().game();
       game.run(() -> app.getStateManager().detach(session));
       play(GameSession.fromSave(Setting.defaults(), loaded));
       assertEquals(loaded, snapshot());
     } finally {
-      Files.deleteIfExists(file);
+      temp.delete();
     }
   }
 

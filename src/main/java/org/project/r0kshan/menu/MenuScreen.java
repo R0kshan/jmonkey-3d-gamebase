@@ -79,6 +79,11 @@ public class MenuScreen extends BaseAppState implements ActionListener {
     }
   }
 
+  /** The page on top, or null before any page is shown. */
+  public MenuPage getPage() {
+    return pages.peek();
+  }
+
   /** Returns to the page underneath, or runs the Escape action of the first page. */
   public void back() {
     if (pages.size() > ONE_PAGE) {

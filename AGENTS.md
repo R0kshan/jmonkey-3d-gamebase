@@ -38,9 +38,12 @@ Current state:
 - A test course of low-poly interactables around the start (stacks, ramps, stairs, rocks,
   collectible coins and gems with an on-screen counter). F7 draws the collision shapes.
 - A main menu (new game, load game, settings, quit) and a pause menu on Escape (resume, save,
-  settings, main menu, quit). Load game is greyed out until a save exists. One save is kept in
-  jME's storage folder (`~/.jme3/Gamebase/savegame.properties` on Linux): the player's position
-  and facing, and the collectibles picked up.
+  settings, main menu, quit). Any number of games can be saved, one numbered slot each, in jME's
+  storage folder (`~/.jme3/Gamebase/saves/slot-<n>.properties` on Linux): the player's position
+  and facing, the collectibles picked up, and when it was saved. Load game, greyed out until a
+  save exists, lists the most recent saves with their progress and time; picking one offers Load
+  or Delete, and deleting asks first. A game saves back into the slot it was loaded from; a new
+  game gets a new slot the first time it is saved.
 - Graphics settings (resolution, display mode, v-sync, frame rate limit, anti-aliasing, shadows,
   performance overlay), applied with Apply, and audio settings (master, music and effects
   volume), heard at once. They are kept in the Java preferences between runs. Music plays
@@ -75,8 +78,10 @@ Current state:
   they look (`MenuView`) and the app state that shows them (`MenuScreen`).
 - `src/main/java/org/project/r0kshan/settings/`: every graphics and audio option (`Setting`),
   the settings pages (`SettingsPages`) and keeping them between runs (`SettingsStore`).
-- `src/main/java/org/project/r0kshan/save/`: the saved game (`SaveGame`) and its file
-  (`SaveStore`).
+- `src/main/java/org/project/r0kshan/save/`: numbered save slots for any kind of saved game
+  (`SaveSlots<T>` with a `SaveFormat<T>`, `SaveSlot<T>`) and their menu pages to list, load and
+  delete them (`SaveSlotMenu<T>`); this game's save (`SaveGame`) and its format
+  (`SaveGameFormat`).
 - `src/main/java/org/project/r0kshan/audio/`: music and sound effects (`SoundState`, `Sound`).
 - `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
   physics debug view.
