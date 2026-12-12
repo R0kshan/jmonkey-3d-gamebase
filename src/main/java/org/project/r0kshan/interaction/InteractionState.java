@@ -26,7 +26,7 @@ public class InteractionState extends BaseAppState {
   private static final float PROMPT_SCALE = 1.4f;
   private static final float PROMPT_HEIGHT = 0.22f;
   /** The name of the prompt in the GUI node. */
-  public static final String PROMPT = "InteractionPrompt";
+  public static final String PROMPT_NAME = "InteractionPrompt";
 
   private final Supplier<Vector3f> feet;
   private final Supplier<Vector3f> facing;
@@ -61,7 +61,7 @@ public class InteractionState extends BaseAppState {
   @Override
   protected void initialize(final Application app) {
     prompt = new BitmapText(app.getAssetManager().loadFont(FONT));
-    prompt.setName(PROMPT);
+    prompt.setName(PROMPT_NAME);
     prompt.setSize(prompt.getFont().getCharSet().getRenderedSize() * PROMPT_SCALE);
   }
 

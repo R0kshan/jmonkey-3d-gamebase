@@ -43,8 +43,9 @@ public class InteractionStateTest extends TestCase {
   }
 
   private String prompt() {
-    return game.call(() -> ((BitmapText) game.app().getGuiNode()
-        .getChild(InteractionState.PROMPT)).getText());
+    final BitmapText text = game.call(() -> (BitmapText) game.app().getGuiNode()
+        .getChild(InteractionState.PROMPT_NAME));
+    return game.call(text::getText);
   }
 
   public void testNothingNearMeansNoTarget() {

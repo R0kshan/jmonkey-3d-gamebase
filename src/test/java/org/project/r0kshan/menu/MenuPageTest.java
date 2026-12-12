@@ -45,8 +45,8 @@ public class MenuPageTest extends TestCase {
     final MenuPage page = new MenuPage("Saving", List.of(new MenuButton(
         () -> state[0] == 0 ? "Save game" : "Game saved", () -> "", () -> true, () -> { })),
         () -> { });
-    final List<String> before = page.snapshot();
+    assertEquals(List.of("Save game\t\ttrue"), page.snapshot());
     state[0] = 1;
-    assertFalse(before.equals(page.snapshot()));
+    assertEquals(List.of("Game saved\t\ttrue"), page.snapshot());
   }
 }

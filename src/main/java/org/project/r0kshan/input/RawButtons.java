@@ -22,16 +22,16 @@ public class RawButtons extends RawInputListenerAdapter {
   @Override
   public void onKeyEvent(final KeyInputEvent event) {
     if (!event.isRepeating()) {
-      record(new Binding.Key(event.getKeyCode()), event.isPressed());
+      track(new Binding.Key(event.getKeyCode()), event.isPressed());
     }
   }
 
   @Override
   public void onMouseButtonEvent(final MouseButtonEvent event) {
-    record(new Binding.Mouse(event.getButtonIndex()), event.isPressed());
+    track(new Binding.Mouse(event.getButtonIndex()), event.isPressed());
   }
 
-  private void record(final Binding binding, final boolean pressed) {
+  private void track(final Binding binding, final boolean pressed) {
     if (pressed) {
       down.add(binding);
       presses.add(binding);

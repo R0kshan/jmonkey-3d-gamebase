@@ -28,7 +28,7 @@ public class BindingsPage<A extends Enum<A> & ControlAction> {
   private final Class<A> actions;
   private final IntFunction<String> keyNames;
   private final Runnable changed;
-  private Optional<A> waiting = Optional.empty();
+  private Optional<A> capturing = Optional.empty();
 
   /**
    * Creates the page for these controls; keys are named by the keyboard's layout, and the
@@ -49,7 +49,7 @@ public class BindingsPage<A extends Enum<A> & ControlAction> {
     final Stream<MenuItem> rows = Arrays.stream(actions.getEnumConstants())
         .filter(ControlAction::isRebindable)
         .map(action -> new MenuButton(action::getLabel,
-            () -> waiting.filter(action::equals).map(any -> WAITING)
+            () -> capturing.filter(action::equals).map(any -> WAITING)
                 .orElseGet(() -> bindings.describe(action, keyNames)),
             () -> true, () -> waitFor(action)));
     final Stream<MenuItem> buttons = Stream.of(
@@ -62,11 +62,11 @@ public class BindingsPage<A extends Enum<A> & ControlAction> {
   }
 
   private void waitFor(final A action) {
-    waiting = Optional.of(action);
+    capturing = Optional.of(action);
     controls.capture(binding -> {
       controls.getBindings().rebind(action, binding);
-      waiting = Optional.empty();
+      capturing = Optional.empty();
       changed.run();
-    }, () -> waiting = Optional.empty());
+    }, () -> capturing = Optional.empty());
   }
 }
