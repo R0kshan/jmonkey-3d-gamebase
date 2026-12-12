@@ -18,6 +18,10 @@ final class DisplayValues {
   /* default */ static final int[] SAMPLES = {0, 2, 4, 8};
   /* default */ static final List<String> SAMPLE_NAMES = List.of("Off", "2x", "4x", "8x");
   /* default */ static final List<String> OFF_ON = List.of("Off", "On");
+  /* default */ static final float[] SENSITIVITIES = {0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 3f};
+  /* default */ static final List<String> SENSITIVITY_NAMES = IntStream
+      .range(0, SENSITIVITIES.length)
+      .mapToObj(index -> Math.round(SENSITIVITIES[index] * 100) + "%").toList();
   /* default */ static final List<String> PERCENTS =
       IntStream.rangeClosed(0, 10).mapToObj(step -> step * 10 + "%").toList();
 

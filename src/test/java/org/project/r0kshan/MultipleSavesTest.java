@@ -56,7 +56,7 @@ public class MultipleSavesTest extends TestCase {
     }
     game = Headless.launch();
     menu = new MenuScreen();
-    flow = new GameFlow(game.app(), Setting.defaults(), saves, menu);
+    flow = new GameFlow(game.app(), Setting.defaults(), saves, menu, game.app().controls());
     game.run(() -> {
       game.app().getStateManager().attach(menu);
       flow.start();
@@ -102,7 +102,7 @@ public class MultipleSavesTest extends TestCase {
   }
 
   private void pauseSaveAndLeave() {
-    game.run(() -> flow.onAction("Escape", true, 0f));
+    game.run(flow::escape);
     game.frames(2);
     press(flow.pausePage(), "Save game");
     press(flow.pausePage(), "Main menu");
@@ -225,7 +225,7 @@ public class MultipleSavesTest extends TestCase {
 
   public void testSavingANewGameTwiceKeepsOneSlot() {
     press(flow.mainPage(), "Start new game");
-    game.run(() -> flow.onAction("Escape", true, 0f));
+    game.run(flow::escape);
     game.frames(2);
     final MenuItem save = flow.pausePage().items().get(1);
     game.run(() -> save.press(true));

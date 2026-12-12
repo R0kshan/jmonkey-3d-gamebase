@@ -10,12 +10,16 @@ import com.jme3.bullet.control.BetterCharacterControl;
 import com.jme3.bullet.objects.PhysicsRigidBody;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
+import com.jme3.system.AppSettings;
 import java.util.Optional;
+import org.project.r0kshan.GameAction;
+import org.project.r0kshan.GameControls;
 import org.project.r0kshan.audio.Sound;
 import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.character.CharacterAnimationControl;
 import org.project.r0kshan.character.Motion;
 import org.project.r0kshan.climb.ClimbControl;
+import org.project.r0kshan.input.Subscription;
 
 /**
  * The player's character: runs relative to the camera, jumps, pushes, climbs and animates.
@@ -32,9 +36,11 @@ public class PlayerState extends BaseAppState {
   private static final float PUSH_REACH = 0.35f;
   private static final float PUSH_HEIGHT = 0.9f;
 
-  private final PlayerInput input = new PlayerInput(this::jump);
+  private final AppSettings settings;
   private final Vector3f startFeet;
   private final Vector3f startFacing;
+  private PlayerInput input;
+  private Subscription jumping;
   private Spatial character;
   private BetterCharacterControl body;
   private CharacterAnimationControl animation;
@@ -43,15 +49,22 @@ public class PlayerState extends BaseAppState {
   private float groundFriction;
   private float secondsInAir;
 
-  /** Creates the character standing here, facing that way. */
-  public PlayerState(final Vector3f feet, final Vector3f facing) {
+  /**
+   * Creates the character standing here, facing that way, with the look settings from these
+   * settings. Needs the game's controls attached before it.
+   */
+  public PlayerState(final AppSettings settings, final Vector3f feet, final Vector3f facing) {
     super();
+    this.settings = settings;
     this.startFeet = feet.clone();
     this.startFacing = facing.clone();
   }
 
   @Override
   protected void initialize(final Application app) {
+    final GameControls controls = getState(GameControls.class, true);
+    input = new PlayerInput(controls, settings);
+    jumping = controls.onPress(GameAction.JUMP, this::jump);
     character = app.getAssetManager().loadModel(MODEL);
     animation = new CharacterAnimationControl(() -> new Motion(climb.getPhase(),
         input.isMoving(), input.isSprinting(), isPushing(), secondsInAir));
@@ -61,9 +74,7 @@ public class PlayerState extends BaseAppState {
     character.addControl(animation);
     character.addControl(body);
     character.addControl(climb);
-    camera = ThirdPersonCamera.follow(app.getCamera(), character, app.getInputManager(),
-        input::isAdjustingTilt);
-    input.register(app.getInputManager());
+    camera = ThirdPersonCamera.follow(app.getCamera(), character, app.getInputManager(), input);
     ((SimpleApplication) app).getRootNode().attachChild(character);
     physicsSpace().orElseThrow().add(body);
     body.warp(startFeet);
@@ -74,7 +85,7 @@ public class PlayerState extends BaseAppState {
   protected void cleanup(final Application app) {
     physicsSpace().ifPresent(space -> space.remove(body));
     character.removeFromParent();
-    input.unregister(app.getInputManager());
+    jumping.cancel();
     camera.cleanupWithInput(app.getInputManager());
     character.removeControl(camera);
   }
@@ -123,9 +134,9 @@ public class PlayerState extends BaseAppState {
   }
 
   private void jump() {
-    if (climb.isClimbing()) {
+    if (input.isActive() && climb.isClimbing()) {
       climb.jump();
-    } else if (body.isOnGround()) {
+    } else if (input.isActive() && body.isOnGround()) {
       body.jump();
       animation.playJump();
       SoundState.play(getStateManager(), Sound.JUMP);

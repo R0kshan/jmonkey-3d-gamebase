@@ -1,84 +1,105 @@
 package org.project.r0kshan.player;
 
 import com.jme3.math.Vector3f;
-import java.util.concurrent.atomic.AtomicInteger;
+import com.jme3.system.AppSettings;
 import junit.framework.TestCase;
+import org.project.r0kshan.GameAction;
+import org.project.r0kshan.GameControls;
 import org.project.r0kshan.climb.ClimbInput;
+import org.project.r0kshan.input.ControlBindings;
+import org.project.r0kshan.input.FakeGamepads;
+import org.project.r0kshan.input.PadAxis;
+import org.project.r0kshan.input.PadButton;
+import org.project.r0kshan.settings.Setting;
 
+/** The player's input read from a gamepad: what the actions turn into for movement and look. */
 public class PlayerInputTest extends TestCase {
-  private final AtomicInteger jumps = new AtomicInteger();
-  private final PlayerInput input = new PlayerInput(jumps::incrementAndGet);
+  private final FakeGamepads pad = new FakeGamepads();
+  private final GameControls controls =
+      new GameControls(new ControlBindings<>(GameAction.class), pad);
+  private final AppSettings settings = Setting.defaults();
+  private final PlayerInput input = new PlayerInput(controls, settings);
 
-  private void press(final String mapping) {
-    input.onAction(mapping, true, 0f);
+  private void frame() {
+    controls.update(0f);
   }
 
-  private void release(final String mapping) {
-    input.onAction(mapping, false, 0f);
-  }
-
-  public void testNothingHeldStandsStill() {
+  public void testNothingPressedStandsStill() {
+    frame();
     assertFalse(input.isMoving());
   }
 
-  public void testForwardAndLeftCombine() {
-    press(PlayerInput.FORWARD);
-    press(PlayerInput.LEFT);
+  public void testStickForwardAndLeftCombine() {
+    pad.push(PadAxis.LEFT_Y, -1f);
+    pad.push(PadAxis.LEFT_X, -1f);
+    frame();
     assertEquals(new Vector3f(1, 0, 1), input.movement());
   }
 
-  public void testOppositeKeysCancelOut() {
-    press(PlayerInput.LEFT);
-    press(PlayerInput.RIGHT);
+  public void testSmallStickMovesStayInsideTheDeadZone() {
+    pad.push(PadAxis.LEFT_Y, -0.1f);
+    frame();
     assertFalse(input.isMoving());
   }
 
-  public void testReleasingAKeyStopsIt() {
-    press(PlayerInput.BACKWARD);
-    release(PlayerInput.BACKWARD);
-    assertFalse(input.isMoving());
+  public void testHalfwayStickIsHalfSpeedForward() {
+    pad.push(PadAxis.LEFT_Y, -0.575f);
+    frame();
+    assertEquals(0.5f, input.movement().z, 1e-3f);
   }
 
-  public void testJumpRunsOncePerPress() {
-    press(PlayerInput.JUMP);
-    release(PlayerInput.JUMP);
-    press(PlayerInput.JUMP);
-    assertEquals(2, jumps.get());
+  public void testSprintFollowsItsButton() {
+    pad.press(PadButton.LEFT_STICK);
+    frame();
+    assertTrue(input.isSprinting());
   }
 
-  public void testHoldingJumpDoesNotRepeat() {
-    press(PlayerInput.JUMP);
-    release(PlayerInput.FORWARD);
-    assertEquals(1, jumps.get());
-  }
-
-  public void testSprintAndTiltFollowTheirKeys() {
-    press(PlayerInput.SPRINT);
-    press(PlayerInput.ADJUST_TILT);
-    assertTrue(input.isSprinting() && input.isAdjustingTilt());
+  public void testInactiveInputIgnoresEverything() {
+    pad.push(PadAxis.LEFT_Y, -1f);
+    pad.press(PadButton.LEFT_STICK);
+    frame();
+    input.setActive(false);
+    assertFalse(input.isMoving() || input.isSprinting());
   }
 
   public void testBackClimbsDownAndLetsGoOfLedges() {
-    press(PlayerInput.BACKWARD);
+    pad.push(PadAxis.LEFT_Y, 1f);
+    frame();
     assertEquals(new ClimbInput(true, -1f, 0f, true), input.climbInput());
   }
 
   public void testSidewaysClimbsToTheCharactersLeft() {
-    press(PlayerInput.LEFT);
+    pad.push(PadAxis.LEFT_X, -1f);
+    frame();
     assertEquals(1f, input.climbInput().sideways(), 0f);
   }
 
-  public void testInactiveInputIgnoresKeys() {
-    input.setActive(false);
-    press(PlayerInput.FORWARD);
-    press(PlayerInput.JUMP);
-    assertFalse(input.isMoving() || jumps.get() > 0);
+  public void testLookStickTurnsRight() {
+    pad.push(PadAxis.RIGHT_X, 1f);
+    frame();
+    assertEquals(1f, input.stickTurn(), 1e-6f);
   }
 
-  public void testDeactivatingLetsGoOfHeldKeys() {
-    press(PlayerInput.FORWARD);
-    input.setActive(false);
-    input.setActive(true);
-    assertFalse(input.isMoving());
+  public void testLookStickTiltsUp() {
+    pad.push(PadAxis.RIGHT_Y, -1f);
+    frame();
+    assertEquals(1f, input.stickTilt(), 1e-6f);
+  }
+
+  public void testGamepadLookSpeedScalesTheStick() {
+    Setting.STICK_SENSITIVITY.select(settings, 6);
+    pad.push(PadAxis.RIGHT_X, 1f);
+    frame();
+    assertEquals(2f, input.stickTurn(), 1e-6f);
+  }
+
+  public void testMouseSensitivityComesFromTheSettings() {
+    Setting.MOUSE_SENSITIVITY.select(settings, 0);
+    assertEquals(0.25f, input.mouseScale(), 1e-6f);
+  }
+
+  public void testInvertYComesFromTheSettings() {
+    Setting.INVERT_Y.select(settings, 1);
+    assertTrue(input.isInvertedY());
   }
 }

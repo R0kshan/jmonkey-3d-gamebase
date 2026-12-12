@@ -2,6 +2,8 @@ package org.project.r0kshan;
 
 import com.jme3.bullet.BulletAppState;
 import com.jme3.font.BitmapText;
+import com.jme3.input.KeyInput;
+import com.jme3.input.event.KeyInputEvent;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
 import java.io.IOException;
@@ -14,7 +16,9 @@ import junit.framework.TestCase;
 import org.project.r0kshan.interactables.CollectibleControl;
 import org.project.r0kshan.interactables.InteractableKind;
 import org.project.r0kshan.interactables.InteractableLayout;
+import org.project.r0kshan.interactables.InteractableType;
 import org.project.r0kshan.interactables.Placement;
+import org.project.r0kshan.interaction.InteractionControl;
 import org.project.r0kshan.player.PlayerState;
 import org.project.r0kshan.save.SaveGame;
 import org.project.r0kshan.save.TempSaves;
@@ -186,6 +190,84 @@ public class GameSessionTest extends TestCase {
     game.run(() -> session.setEnabled(true));
     final List<CollectibleControl> collectibles = collectiblesInWorld();
     assertTrue(game.call(() -> collectibles.stream().allMatch(CollectibleControl::isEnabled)));
+  }
+
+  private static Placement ballAt(final float x, final float z) {
+    return InteractableLayout.testArea().stream()
+        .filter(placement -> placement.type() == InteractableType.BALL
+            && placement.positionX() == x && placement.positionZ() == z)
+        .findFirst().orElseThrow();
+  }
+
+  private Spatial spatialAt(final Placement placement) {
+    return game.call(() -> {
+      final List<Spatial> found = new ArrayList<>();
+      app.getRootNode().depthFirstTraversal(spatial -> {
+        if (spatial.getControl(InteractionControl.class) != null
+            && spatial.getWorldTranslation().distance(new Vector3f(placement.positionX(),
+                spatial.getWorldTranslation().y, placement.positionZ())) < 0.05f) {
+          found.add(spatial);
+        }
+      });
+      return found.get(0);
+    });
+  }
+
+  private void standInFrontOfTheBall() {
+    final Placement ball = ballAt(8.2f, 3f);
+    play(GameSession.fromSave(Setting.defaults(),
+        new SaveGame(ball.positionX(), 0f, ball.positionZ() - 1.6f, 0f, 1f, Set.of())));
+  }
+
+  public void testFacingABallPromptsToPushIt() {
+    standInFrontOfTheBall();
+    assertEquals("E  /  X   Push", game.call(() -> app.getGuiNode().getChildren().stream()
+        .filter(BitmapText.class::isInstance).map(text -> ((BitmapText) text).getText())
+        .filter(text -> text.endsWith("Push")).findFirst().orElse("")));
+  }
+
+  public void testInteractPushesTheBallAway() {
+    standInFrontOfTheBall();
+    final Spatial ball = spatialAt(ballAt(8.2f, 3f));
+    final float before = game.call(() -> ball.getWorldTranslation().z);
+    game.run(() -> app.controls().getRawInput().onKeyEvent(
+        new KeyInputEvent(KeyInput.KEY_E, 'e', true, false)));
+    game.run(() -> app.controls().getRawInput().onKeyEvent(
+        new KeyInputEvent(KeyInput.KEY_E, 'e', false, false)));
+    game.frames(30);
+    assertTrue(game.call(() -> ball.getWorldTranslation().z) > before + 0.3f);
+  }
+
+  public void testPausedGameIgnoresInteract() {
+    standInFrontOfTheBall();
+    final Spatial ball = spatialAt(ballAt(8.2f, 3f));
+    final float before = game.call(() -> ball.getWorldTranslation().z);
+    game.run(() -> session.setEnabled(false));
+    game.run(() -> app.controls().getRawInput().onKeyEvent(
+        new KeyInputEvent(KeyInput.KEY_E, 'e', true, false)));
+    game.frames(30);
+    assertEquals(before, game.call(() -> ball.getWorldTranslation().z), 1e-4f);
+  }
+
+  public void testJumpButtonLiftsThePlayer() {
+    play(GameSession.newGame(Setting.defaults()));
+    game.frames(20);
+    final float ground = snapshot().feetY();
+    game.run(() -> app.controls().getRawInput().onKeyEvent(
+        new KeyInputEvent(KeyInput.KEY_SPACE, ' ', true, false)));
+    game.frames(10);
+    assertTrue(snapshot().feetY() > ground + 0.2f);
+  }
+
+  public void testPausedGameIgnoresJump() {
+    play(GameSession.newGame(Setting.defaults()));
+    game.frames(20);
+    final float ground = snapshot().feetY();
+    game.run(() -> session.setEnabled(false));
+    game.run(() -> app.controls().getRawInput().onKeyEvent(
+        new KeyInputEvent(KeyInput.KEY_SPACE, ' ', true, false)));
+    game.frames(10);
+    assertEquals(ground, snapshot().feetY(), 1e-3f);
   }
 
   public void testEndingTheGameEmptiesTheWorld() {

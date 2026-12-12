@@ -7,8 +7,12 @@ import com.jme3.app.StatsAppState;
 import com.jme3.asset.plugins.ClasspathLocator;
 import com.jme3.audio.AudioListenerState;
 import com.jme3.system.AppSettings;
+import com.jme3.system.JmeContext;
 import org.lwjgl.system.Configuration;
 import org.project.r0kshan.audio.SoundState;
+import org.project.r0kshan.input.ControlBindings;
+import org.project.r0kshan.input.Gamepads;
+import org.project.r0kshan.input.GlfwGamepads;
 import org.project.r0kshan.menu.MenuScreen;
 import org.project.r0kshan.save.SaveGameFormat;
 import org.project.r0kshan.save.SaveSlots;
@@ -45,10 +49,15 @@ public class Gamebase extends SimpleApplication {
   @Override
   public void simpleInitApp() {
     assetManager.registerLocator(ASSETS_ROOT, ClasspathLocator.class);
+    final ControlBindings<GameAction> bindings = new ControlBindings<>(GameAction.class);
+    bindings.load(liveSettings);
+    final boolean windowed = getContext().getType() == JmeContext.Type.Display;
+    final GameControls controls =
+        new GameControls(bindings, windowed ? new GlfwGamepads() : Gamepads.NONE);
     final MenuScreen menu = new MenuScreen();
-    stateManager.attachAll(new SoundState(liveSettings), menu, disabledProfiler());
-    new GameFlow(this, liveSettings, SaveSlots.inUserStorage(new SaveGameFormat()), menu)
-        .start();
+    stateManager.attachAll(controls, new SoundState(liveSettings), menu, disabledProfiler());
+    new GameFlow(this, liveSettings, SaveSlots.inUserStorage(new SaveGameFormat()), menu,
+        controls).start();
   }
 
   @Override

@@ -4,6 +4,8 @@ import com.jme3.math.Vector3f;
 import java.io.IOException;
 import java.util.Set;
 import junit.framework.TestCase;
+import org.project.r0kshan.input.ControlBindings;
+import org.project.r0kshan.input.Gamepads;
 import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuScreen;
 import org.project.r0kshan.save.SaveGame;
@@ -21,7 +23,8 @@ public class GameFlowTest extends TestCase {
     temp = new TempSaves();
     saves = temp.slots();
     flow = new GameFlow(new Gamebase(Setting.defaults()), Setting.defaults(), saves,
-        new MenuScreen());
+        new MenuScreen(),
+        new GameControls(new ControlBindings<>(GameAction.class), Gamepads.NONE));
   }
 
   @Override

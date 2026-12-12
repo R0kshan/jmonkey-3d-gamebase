@@ -5,6 +5,8 @@ import com.jme3.system.AppSettings;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import org.project.r0kshan.GameAction;
+import org.project.r0kshan.input.Controls;
 import org.project.r0kshan.menu.MenuButton;
 import org.project.r0kshan.menu.MenuChoice;
 import org.project.r0kshan.menu.MenuItem;
@@ -21,27 +23,49 @@ public class SettingsPages {
       Setting.SHADOWS, Setting.OVERLAY);
   private static final List<Setting> AUDIO = List.of(Setting.MASTER_VOLUME,
       Setting.MUSIC_VOLUME, Setting.EFFECTS_VOLUME);
+  private static final String BACK = "Back";
+  private static final List<Setting> LOOK = List.of(Setting.MOUSE_SENSITIVITY,
+      Setting.STICK_SENSITIVITY, Setting.INVERT_Y);
 
   private final Application app;
   private final AppSettings settings;
   private final MenuScreen menu;
   private final Consumer<AppSettings> store;
+  private final BindingsPage<GameAction> bindingsPage;
 
-  /** Creates the pages, changing these live settings of the app and keeping them in the store. */
+  /**
+   * Creates the pages, changing these live settings of the app and these controls, and keeping
+   * them in the store.
+   */
   public SettingsPages(final Application app, final AppSettings settings, final MenuScreen menu,
-      final Consumer<AppSettings> store) {
+      final Consumer<AppSettings> store, final Controls<GameAction> controls) {
     this.app = app;
     this.settings = settings;
     this.menu = menu;
     this.store = store;
+    this.bindingsPage = new BindingsPage<>(menu, controls, GameAction.class,
+        code -> app.getInputManager().getKeyName(code), () -> {
+          controls.getBindings().save(settings);
+          store.accept(settings);
+        });
   }
 
-  /** The page choosing between graphics and audio. */
+  /** The page choosing between graphics, audio and controls. */
   public MenuPage settingsPage() {
     return new MenuPage("Settings", List.of(
         MenuButton.always("Graphics", () -> menu.open(graphicsPage())),
         MenuButton.always("Audio", () -> menu.open(audioPage())),
-        MenuButton.always("Back", menu::back)), menu::back);
+        MenuButton.always("Controls", () -> menu.open(controlsPage())),
+        MenuButton.always(BACK, menu::back)), menu::back);
+  }
+
+  /* default */ MenuPage controlsPage() {
+    final Stream<MenuItem> choices = LOOK.stream()
+        .map(setting -> choice(setting, settings, () -> store.accept(settings)));
+    final Stream<MenuItem> buttons = Stream.of(
+        MenuButton.always("Key bindings", () -> menu.open(bindingsPage.page())),
+        MenuButton.always(BACK, menu::back));
+    return new MenuPage("Controls", Stream.concat(choices, buttons).toList(), menu::back);
   }
 
   /* default */ MenuPage graphicsPage() {
@@ -51,7 +75,7 @@ public class SettingsPages {
         .map(setting -> choice(setting, draft, () -> {}));
     final Stream<MenuItem> buttons = Stream.of(
         MenuButton.always("Apply", () -> apply(draft)),
-        MenuButton.always("Back", menu::back));
+        MenuButton.always(BACK, menu::back));
     return new MenuPage("Graphics", Stream.concat(choices, buttons).toList(), menu::back);
   }
 
@@ -59,7 +83,7 @@ public class SettingsPages {
     final Stream<MenuItem> choices = AUDIO.stream()
         .map(setting -> choice(setting, settings, () -> store.accept(settings)));
     return new MenuPage("Audio",
-        Stream.concat(choices, Stream.of(MenuButton.always("Back", menu::back))).toList(),
+        Stream.concat(choices, Stream.of(MenuButton.always(BACK, menu::back))).toList(),
         menu::back);
   }
 
