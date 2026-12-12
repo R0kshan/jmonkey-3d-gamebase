@@ -27,7 +27,10 @@ public enum Setting {
   OVERLAY("Performance overlay", List.of("Off", "FPS", "Full stats"), 1),
   MASTER_VOLUME("Master volume", DisplayValues.PERCENTS, 8),
   MUSIC_VOLUME("Music volume", DisplayValues.PERCENTS, 6),
-  EFFECTS_VOLUME("Effects volume", DisplayValues.PERCENTS, 10);
+  EFFECTS_VOLUME("Effects volume", DisplayValues.PERCENTS, 10),
+  MOUSE_SENSITIVITY("Mouse sensitivity", DisplayValues.SENSITIVITY_NAMES, 3),
+  STICK_SENSITIVITY("Gamepad look speed", DisplayValues.SENSITIVITY_NAMES, 3),
+  INVERT_Y("Invert vertical look", DisplayValues.OFF_ON, 0);
 
   private static final float PERCENT_STEPS = 10f;
 
@@ -89,6 +92,16 @@ public enum Setting {
   /** Picks the value at this index of {@link #getChoices()}. */
   public void select(final AppSettings settings, final int index) {
     writer.accept(settings, Math.clamp(index, 0, choices.size() - 1));
+  }
+
+  /** The factor of a sensitivity setting: 1 is the default feel. */
+  public float factor(final AppSettings settings) {
+    return DisplayValues.SENSITIVITIES[selected(settings)];
+  }
+
+  /** Whether an Off / On setting is on. */
+  public boolean isOn(final AppSettings settings) {
+    return selected(settings) == 1;
   }
 
   /** The value of a percentage setting, from 0 to 1. */

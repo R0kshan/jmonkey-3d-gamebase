@@ -1,5 +1,7 @@
 package org.project.r0kshan;
 
+import com.jme3.input.KeyInput;
+import com.jme3.input.event.KeyInputEvent;
 import java.io.IOException;
 import java.util.Set;
 import junit.framework.TestCase;
@@ -31,7 +33,7 @@ public class GameFlowPlayTest extends TestCase {
     saves = temp.slots();
     game = Headless.launch();
     menu = new MenuScreen();
-    flow = new GameFlow(game.app(), Setting.defaults(), saves, menu);
+    flow = new GameFlow(game.app(), Setting.defaults(), saves, menu, game.app().controls());
     sounds = new SoundState(Setting.defaults());
     game.run(() -> {
       game.app().getStateManager().attach(sounds);
@@ -55,7 +57,7 @@ public class GameFlowPlayTest extends TestCase {
   }
 
   private void pressEscape() {
-    game.run(() -> flow.onAction("Escape", true, 0f));
+    game.run(flow::escape);
     game.frames(2);
   }
 
@@ -81,6 +83,40 @@ public class GameFlowPlayTest extends TestCase {
   public void testStartNewGameHidesTheMenu() {
     press(flow.mainPage(), "Start new game");
     assertTrue(isPlaying() && !game.call(menu::isEnabled));
+  }
+
+  private void tap(final int keyCode) {
+    game.run(() -> {
+      game.app().controls().getRawInput()
+          .onKeyEvent(new KeyInputEvent(keyCode, ' ', true, false));
+      game.app().controls().getRawInput()
+          .onKeyEvent(new KeyInputEvent(keyCode, ' ', false, false));
+    });
+    game.frames(SETTLE_FRAMES);
+  }
+
+  public void testArrowAndEnterStartANewGame() {
+    tap(KeyInput.KEY_DOWN);
+    tap(KeyInput.KEY_RETURN);
+    assertTrue(isPlaying() && !game.call(menu::isEnabled));
+  }
+
+  public void testEscapeKeyPausesTheGame() {
+    press(flow.mainPage(), "Start new game");
+    tap(KeyInput.KEY_ESCAPE);
+    assertFalse(game.call(() -> session().isEnabled()));
+  }
+
+  public void testEscapeKeyInThePauseMenuResumes() {
+    press(flow.mainPage(), "Start new game");
+    tap(KeyInput.KEY_ESCAPE);
+    tap(KeyInput.KEY_ESCAPE);
+    assertTrue(game.call(() -> session().isEnabled()));
+  }
+
+  public void testEscapeKeyDoesNotQuit() {
+    tap(KeyInput.KEY_ESCAPE);
+    assertTrue(game.call(menu::isEnabled));
   }
 
   public void testMenuPlaysTheChiptune() {

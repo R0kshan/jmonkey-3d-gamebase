@@ -14,7 +14,8 @@ On macOS, do not pass `-XstartOnFirstThread`: the game does not need it.
 
 My goal for the initial development of this 3D game base is to implement the following features: 
 - Physics
-- Controls and animation for a humanoid character able to interact with the environment
+- Controls and animation for a humanoid character able to interact with the environment, with
+  keyboard and mouse or a gamepad, rebindable in Settings > Controls
 - A basic settings menu
 
 > More features may be added later on, such as a randomized landscape.

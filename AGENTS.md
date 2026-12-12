@@ -34,7 +34,14 @@ Current state:
   character, so it collides with the world, pushes interactables and jumps for real.
 - Action-game controls in the style of Elden Ring or Skyrim: the mouse always turns the camera,
   WASD moves relative to the camera, the character turns to face where it runs, Left Shift
-  sprints, Space jumps. Holding left click lets the mouse tilt the camera up and down.
+  sprints, Space jumps, E interacts. Holding left click lets the mouse tilt the camera up and
+  down. Gamepads work too (left stick, right stick to look, A jump, X interact, L3 sprint, Start
+  pause), and the menus work with the arrow keys, Enter, the D-pad, A and B.
+- Everything the player does is a named action (`GameAction`) with keyboard, mouse and gamepad
+  bindings; Settings > Controls changes the look sensitivity, inverts vertical look, and rebinds
+  the actions (press a key or button; conflicting actions swap; reset to defaults).
+- An Interact action: whatever carries an `InteractionControl` shows a prompt with its verb when
+  the player faces it within reach. Dynamic physics objects can be pushed with it.
 - A test course of low-poly interactables around the start (stacks, ramps, stairs, rocks,
   collectible coins and gems with an on-screen counter). F7 draws the collision shapes.
 - A main menu (new game, load game, settings, quit) and a pause menu on Escape (resume, save,
@@ -73,6 +80,13 @@ Current state:
   sun's shadows.
 - `src/main/java/org/project/r0kshan/GameFlow.java` and `GameSession.java`: moving between the
   menus and the game, and one game being played (pausing freezes it in place).
+- `src/main/java/org/project/r0kshan/input/`: input for any game: bindings (`Binding`: key, mouse
+  button, gamepad button or stick direction), the standard gamepad layout read through GLFW
+  (`PadButton`, `PadAxis`, `GlfwGamepads`), per-action bindings with rebinding and storage
+  (`ControlBindings<A>`), and the app state turning input into actions each frame
+  (`Controls<A>`). This game's actions are `GameAction`, its controls `GameControls`.
+- `src/main/java/org/project/r0kshan/interaction/`: the Interact action for any spatial
+  (`InteractionControl`, `InteractionState`).
 - `src/main/java/org/project/r0kshan/menu/`: the mouse-driven menu: pages of buttons and
   choices (`MenuPage`, `MenuButton`, `MenuChoice`), where they go on screen (`MenuLayout`), how
   they look (`MenuView`) and the app state that shows them (`MenuScreen`).
@@ -86,7 +100,7 @@ Current state:
 - `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
   physics debug view.
 - `src/main/java/org/project/r0kshan/player/`: the player's character (`PlayerState`): its
-  keys (`PlayerInput`), running relative to the camera (`Steering`) and the camera that follows
+  actions read for movement and look (`PlayerInput`), running relative to the camera (`Steering`) and the camera that follows
   it (`ThirdPersonCamera`).
 - `src/main/java/org/project/r0kshan/character/`: the character's animations: the clips
   (`CharacterClip`), which one fits the current motion (`Motion`), and the control that plays
@@ -132,7 +146,11 @@ Current state:
   state is tested through `Headless`. `Gamebase`, `PlayerState`, `ThirdPersonCamera`,
   `MenuScreen` and `MenuView` are excluded from coverage because they need a real window, mouse
   or keyboard.
-- Key mappings use physical key positions: `KeyInput.KEY_W` is the Z key on an AZERTY keyboard.
+- Key bindings use physical key positions: `KeyInput.KEY_W` is the Z key on an AZERTY keyboard;
+  the menus show each key's name in the player's own layout.
+- Read input through actions, never raw keys: add a `GameAction` with its default bindings and
+  subscribe with `GameControls.onPress`, or read `isHeld` / `value` each frame. Listeners run in
+  the frame's update, so they may attach, detach or change anything.
 - Tuning values are named constants at the top of the class that uses them: speeds in
   `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`.
   Change them there rather than adding inline numbers.

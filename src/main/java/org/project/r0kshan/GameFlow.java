@@ -2,14 +2,11 @@ package org.project.r0kshan;
 
 import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.AppStateManager;
-import com.jme3.input.InputManager;
-import com.jme3.input.KeyInput;
-import com.jme3.input.controls.ActionListener;
-import com.jme3.input.controls.KeyTrigger;
 import com.jme3.system.AppSettings;
 import java.io.IOException;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
@@ -18,6 +15,7 @@ import org.project.r0kshan.audio.Music;
 import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.interactables.InteractableLayout;
 import org.project.r0kshan.menu.MenuButton;
+import org.project.r0kshan.menu.MenuCommand;
 import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
 import org.project.r0kshan.save.SaveGame;
@@ -33,10 +31,15 @@ import org.project.r0kshan.settings.SettingsStore;
  * the first time it is saved.
  */
 @Log4j2
-public final class GameFlow implements ActionListener {
-  private static final String ESCAPE = "Escape";
+public final class GameFlow {
+  private static final Map<GameAction, MenuCommand> MENU_COMMANDS = Map.of(
+      GameAction.MENU_UP, MenuCommand.ABOVE, GameAction.MENU_DOWN, MenuCommand.BELOW,
+      GameAction.MENU_LEFT, MenuCommand.PREVIOUS, GameAction.MENU_RIGHT, MenuCommand.NEXT,
+      GameAction.MENU_CONFIRM, MenuCommand.CONFIRM, GameAction.MENU_CLICK, MenuCommand.CLICK,
+      GameAction.MENU_CLICK_BACK, MenuCommand.CLICK_BACK);
 
   private final SimpleApplication app;
+  private final GameControls controls;
   private final AppSettings settings;
   private final SaveSlots<SaveGame> saves;
   private final MenuScreen menu;
@@ -47,12 +50,14 @@ public final class GameFlow implements ActionListener {
 
   /** Creates the flow; {@link #start()} shows the main menu. */
   public GameFlow(final SimpleApplication app, final AppSettings settings,
-      final SaveSlots<SaveGame> saves, final MenuScreen menu) {
+      final SaveSlots<SaveGame> saves, final MenuScreen menu, final GameControls controls) {
     this.app = app;
+    this.controls = controls;
     this.settings = settings;
     this.saves = saves;
     this.menu = menu;
-    this.settingsPages = new SettingsPages(app, settings, menu, SettingsStore::save);
+    this.settingsPages =
+        new SettingsPages(app, settings, menu, SettingsStore::save, controls);
     final Set<Integer> collectibles =
         InteractableLayout.collectibleIndices(InteractableLayout.testArea());
     // Counts only real collectibles, as loading the game does
@@ -64,20 +69,25 @@ public final class GameFlow implements ActionListener {
         this::mainPage);
   }
 
-  /** Takes over the Escape key and shows the main menu. */
+  /** Wires the menus to the controls, so Escape pauses instead of quitting; shows the main menu. */
   public void start() {
-    final InputManager input = app.getInputManager();
-    input.deleteMapping(SimpleApplication.INPUT_MAPPING_EXIT);
-    input.addMapping(ESCAPE, new KeyTrigger(KeyInput.KEY_ESCAPE));
-    input.addListener(this, ESCAPE);
+    app.getInputManager().deleteMapping(SimpleApplication.INPUT_MAPPING_EXIT);
+    controls.onPress(GameAction.PAUSE, this::escape);
+    controls.onPress(GameAction.MENU_BACK, () -> {
+      if (menu.isEnabled()) {
+        menu.back();
+      }
+    });
+    MENU_COMMANDS.forEach((action, command) -> controls.onPress(action,
+        () -> menu.navigate(command)));
     menu.show(mainPage());
   }
 
-  @Override
-  public void onAction(final String name, final boolean isPressed, final float tpf) {
-    if (isPressed && menu.isEnabled()) {
+  /** What Escape does: back a page in the menus, or pause the game. */
+  public void escape() {
+    if (menu.isEnabled()) {
       menu.back();
-    } else if (isPressed && session() != null) {
+    } else if (session() != null) {
       pause();
     }
   }
