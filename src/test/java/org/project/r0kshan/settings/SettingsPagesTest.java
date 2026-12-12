@@ -142,9 +142,27 @@ public class SettingsPagesTest extends TestCase {
         pages.settingsPage().items().stream().map(MenuItem::label).toList()));
   }
 
-  public void testControlsPageOffersLookSettingsAndKeyBindings() {
-    assertEquals("Mouse sensitivity, Gamepad look speed, Invert vertical look, Key bindings, Back",
+  public void testControlsPageOffersLookSettingsAndBindingsPerGroup() {
+    assertEquals("Mouse sensitivity, Gamepad look speed, Stick dead zone, Invert vertical look, "
+        + "Gameplay bindings, Menu bindings, Back",
         String.join(", ", pages.controlsPage().items().stream().map(MenuItem::label).toList()));
+  }
+
+  public void testDeadZoneStartsAtFifteenPercentAndStepsUp() {
+    final float before = Setting.STICK_DEAD_ZONE.deadZone(settings);
+    row(pages.controlsPage(), "Stick dead zone").press(true);
+    assertEquals("0.15 0.2 1", before + " " + Setting.STICK_DEAD_ZONE.deadZone(settings) + " "
+        + saves.get());
+  }
+
+  public void testLookAndMenuActionsCanBeRebound() {
+    row(pages.controlsPage(), "Gameplay bindings").press(true);
+    final boolean look = menu.getPage().items().stream()
+        .anyMatch(item -> item.label().equals("Look up"));
+    row(pages.controlsPage(), "Menu bindings").press(true);
+    assertEquals("true Up, Down, Previous value, Next value, Confirm, Go back, Reset to defaults,"
+        + " Back", look + " " + String.join(", ",
+        menu.getPage().items().stream().map(MenuItem::label).toList()));
   }
 
   public void testLookSettingsChangeAndAreKeptAtOnce() {
@@ -158,7 +176,7 @@ public class SettingsPagesTest extends TestCase {
   }
 
   public void testRebindingFromTheMenuIsSavedInTheSettings() {
-    row(pages.controlsPage(), "Key bindings").press(true);
+    row(pages.controlsPage(), "Gameplay bindings").press(true);
     row(menu.getPage(), "Jump").press(true);
     controls.getRawInput().onKeyEvent(new KeyInputEvent(KeyInput.KEY_J, 'j', true, false));
     controls.update(0f);

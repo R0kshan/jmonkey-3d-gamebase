@@ -54,6 +54,7 @@ public class Gamebase extends SimpleApplication {
     final boolean windowed = getContext().getType() == JmeContext.Type.Display;
     final GameControls controls =
         new GameControls(bindings, windowed ? new GlfwGamepads() : Gamepads.NONE);
+    controls.setDeadZone(() -> Setting.STICK_DEAD_ZONE.deadZone(liveSettings));
     final MenuScreen menu = new MenuScreen();
     stateManager.attachAll(controls, new SoundState(liveSettings), menu, disabledProfiler());
     new GameFlow(this, liveSettings, SaveSlots.inUserStorage(new SaveGameFormat()), menu,

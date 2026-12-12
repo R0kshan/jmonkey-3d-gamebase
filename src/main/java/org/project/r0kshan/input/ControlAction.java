@@ -12,4 +12,10 @@ public interface ControlAction {
 
   /** Whether the player may change its bindings. */
   boolean isRebindable();
+
+  /**
+   * The actions used together, such as playing or the menus. Actions of different groups are
+   * never used at once, so they may share a binding.
+   */
+  String getGroup();
 }

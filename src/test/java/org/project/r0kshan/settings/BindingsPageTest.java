@@ -23,7 +23,7 @@ public class BindingsPageTest extends TestCase {
   private final AtomicInteger changes = new AtomicInteger();
   private final BindingsPage<TestAction> bindings = new BindingsPage<>(new MenuScreen(),
       controls, TestAction.class, code -> null, changes::incrementAndGet);
-  private final MenuPage page = bindings.page();
+  private final MenuPage page = bindings.page("Play");
 
   private MenuItem row(final String label) {
     return page.items().stream().filter(item -> item.label().equals(label)).findFirst()
@@ -39,6 +39,23 @@ public class BindingsPageTest extends TestCase {
   public void testListsOnlyRebindableActionsThenResetAndBack() {
     assertEquals(List.of("Jump", "Fire", "Walk", "Reset to defaults", "Back"),
         page.items().stream().map(MenuItem::label).toList());
+  }
+
+  public void testThereIsAPagePerGroup() {
+    assertEquals(List.of("Play", "Menu"), bindings.groups());
+  }
+
+  public void testAGroupsPageListsOnlyItsActions() {
+    final MenuPage menuPage = bindings.page("Menu");
+    assertEquals("Menu bindings: Choose, Reset to defaults, Back", menuPage.title() + ": "
+        + String.join(", ", menuPage.items().stream().map(MenuItem::label).toList()));
+  }
+
+  public void testResetLeavesTheOtherGroups() {
+    controls.getBindings().rebind(TestAction.CHOOSE, new Binding.Key(KeyInput.KEY_J));
+    row("Reset to defaults").press(true);
+    assertEquals(List.of(new Binding.Key(KeyInput.KEY_J), new Binding.Button(PadButton.SOUTH)),
+        controls.getBindings().getBindings(TestAction.CHOOSE));
   }
 
   public void testEachRowShowsItsBindings() {
