@@ -6,6 +6,7 @@ import com.jme3.app.state.BaseAppState;
 import com.jme3.asset.AssetManager;
 import com.jme3.bullet.BulletAppState;
 import com.jme3.bullet.PhysicsSpace;
+import com.jme3.bullet.control.RigidBodyControl;
 import com.jme3.font.BitmapText;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
@@ -16,6 +17,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 import lombok.extern.log4j.Log4j2;
+import org.project.r0kshan.interaction.InteractionControl;
 
 /**
  * Places the interactables in the world and counts the collectibles picked up, shown in a corner of
@@ -25,6 +27,8 @@ import lombok.extern.log4j.Log4j2;
 public class InteractablesState extends BaseAppState {
   private static final String HUD_FONT = "Interface/Fonts/Default.fnt";
   private static final float HUD_MARGIN = 10f;
+  private static final float PUSH_SPEED = 4f;
+  private static final float PUSH_LIFT = 0.3f;
 
   private final List<Placement> layout;
   private final Supplier<Vector3f> collectorLocation;
@@ -72,6 +76,11 @@ public class InteractablesState extends BaseAppState {
     if (placement.type().getKind() == InteractableKind.COLLECTIBLE) {
       interactable.addControl(new CollectibleControl(collectorLocation,
           () -> countCollected(index)));
+    } else if (placement.type().getKind() == InteractableKind.DYNAMIC) {
+      final RigidBodyControl body = interactable.getControl(RigidBodyControl.class);
+      interactable.addControl(new InteractionControl("Push", interaction -> body.applyImpulse(
+          interaction.facing().addLocal(0, PUSH_LIFT, 0).multLocal(PUSH_SPEED * body.getMass()),
+          Vector3f.ZERO)));
     }
     return interactable;
   }

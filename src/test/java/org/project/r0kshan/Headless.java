@@ -12,6 +12,8 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import org.project.r0kshan.input.ControlBindings;
+import org.project.r0kshan.input.Gamepads;
 
 /**
  * Runs an app without a window or sound card, for tests that need real app states. Work is
@@ -131,13 +133,22 @@ public final class Headless<T extends SimpleApplication> {
     app.stop(true);
   }
 
-  /** An app with nothing in it but the game's assets and a sound listener. */
+  /** An app with nothing in it but the game's assets, its controls and a sound listener. */
   public static class EmptyApp extends SimpleApplication {
+    private final GameControls controls =
+        new GameControls(new ControlBindings<>(GameAction.class), Gamepads.NONE);
+
     @Override
     public void simpleInitApp() {
       assetManager.registerLocator("assets", ClasspathLocator.class);
       // Headless apps have no listener; this one lets tests see the master volume
       listener = new Listener();
+      stateManager.attach(controls);
+    }
+
+    /** The game's controls, with no gamepads. */
+    public GameControls controls() {
+      return controls;
     }
   }
 }

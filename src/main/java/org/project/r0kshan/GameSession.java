@@ -15,14 +15,17 @@ import java.util.List;
 import java.util.Set;
 import org.project.r0kshan.audio.Sound;
 import org.project.r0kshan.audio.SoundState;
+import org.project.r0kshan.input.Subscription;
 import org.project.r0kshan.interactables.InteractableLayout;
 import org.project.r0kshan.interactables.InteractablesState;
+import org.project.r0kshan.interaction.InteractionState;
 import org.project.r0kshan.player.PlayerState;
 import org.project.r0kshan.save.SaveGame;
 
 /**
- * One game being played: the world, the player and the interactables. Disabling it pauses the game
- * where it stands; detaching it ends the game.
+ * One game being played: the world, the player, the interactables and what the player can
+ * interact with. Needs the game's controls. Disabling it pauses the game where it stands;
+ * detaching it ends the game.
  */
 public final class GameSession extends BaseAppState {
   private final AppSettings settings;
@@ -34,6 +37,8 @@ public final class GameSession extends BaseAppState {
   private BulletAppState physics;
   private PlayerState player;
   private InteractablesState interactables;
+  private InteractionState interactions;
+  private Subscription interacting;
 
   private GameSession(final AppSettings settings, final SaveGame start) {
     super();
@@ -61,11 +66,16 @@ public final class GameSession extends BaseAppState {
   @Override
   protected void initialize(final Application app) {
     physics = new BulletAppState();
-    player = new PlayerState(startFeet, startFacing);
+    player = new PlayerState(settings, startFeet, startFacing);
     interactables = new InteractablesState(InteractableLayout.testArea(), player::getFeet,
         this::pickedUp, startCollected);
+    final GameControls controls = getState(GameControls.class, true);
+    interactions = new InteractionState(player::getFeet, player::getFacing,
+        () -> controls.getBindings().describe(GameAction.INTERACT,
+            app.getInputManager()::getKeyName));
+    interacting = controls.onPress(GameAction.INTERACT, interactions::interact);
     parts = List.of(physics, new PhysicsWorldState(), new SceneState(settings), player,
-        interactables);
+        interactables, interactions);
     parts.forEach(getStateManager()::attach);
   }
 
@@ -76,6 +86,7 @@ public final class GameSession extends BaseAppState {
 
   @Override
   protected void cleanup(final Application app) {
+    interacting.cancel();
     for (int index = parts.size() - 1; index >= 0; index--) {
       getStateManager().detach(parts.get(index));
     }
@@ -87,10 +98,12 @@ public final class GameSession extends BaseAppState {
     frozen.clear();
     physics.setEnabled(true);
     player.setEnabled(true);
+    interactions.setEnabled(true);
   }
 
   @Override
   protected void onDisable() {
+    interactions.setEnabled(false);
     player.setEnabled(false);
     physics.setEnabled(false);
     ((SimpleApplication) getApplication()).getRootNode().depthFirstTraversal(spatial -> {

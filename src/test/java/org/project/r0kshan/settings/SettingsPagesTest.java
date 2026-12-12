@@ -1,9 +1,15 @@
 package org.project.r0kshan.settings;
 
 import com.jme3.app.SimpleApplication;
+import com.jme3.input.KeyInput;
+import com.jme3.input.event.KeyInputEvent;
 import com.jme3.system.AppSettings;
 import java.util.concurrent.atomic.AtomicInteger;
 import junit.framework.TestCase;
+import org.project.r0kshan.GameAction;
+import org.project.r0kshan.GameControls;
+import org.project.r0kshan.input.ControlBindings;
+import org.project.r0kshan.input.Gamepads;
 import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
@@ -13,8 +19,11 @@ public class SettingsPagesTest extends TestCase {
   private final AppSettings settings = Setting.defaults();
   private final AtomicInteger saves = new AtomicInteger();
   private final RecordingApp app = new RecordingApp();
-  private final SettingsPages pages = new SettingsPages(app, settings, new MenuScreen(),
-      changed -> saves.incrementAndGet());
+  private final GameControls controls =
+      new GameControls(new ControlBindings<>(GameAction.class), Gamepads.NONE);
+  private final MenuScreen menu = new MenuScreen();
+  private final SettingsPages pages = new SettingsPages(app, settings, menu,
+      changed -> saves.incrementAndGet(), controls);
 
   /** Records what the settings menu asks of the app instead of opening a window. */
   private static final class RecordingApp extends SimpleApplication {
@@ -126,6 +135,35 @@ public class SettingsPagesTest extends TestCase {
   public void testEveryVolumeIsOnTheAudioPage() {
     assertEquals("Master volume, Music volume, Effects volume, Back", String.join(", ",
         pages.audioPage().items().stream().map(MenuItem::label).toList()));
+  }
+
+  public void testSettingsOfferGraphicsAudioAndControls() {
+    assertEquals("Graphics, Audio, Controls, Back", String.join(", ",
+        pages.settingsPage().items().stream().map(MenuItem::label).toList()));
+  }
+
+  public void testControlsPageOffersLookSettingsAndKeyBindings() {
+    assertEquals("Mouse sensitivity, Gamepad look speed, Invert vertical look, Key bindings, Back",
+        String.join(", ", pages.controlsPage().items().stream().map(MenuItem::label).toList()));
+  }
+
+  public void testLookSettingsChangeAndAreKeptAtOnce() {
+    row(pages.controlsPage(), "Invert vertical look").press(true);
+    assertEquals("true 1", Setting.INVERT_Y.isOn(settings) + " " + saves.get());
+  }
+
+  public void testMouseSensitivityStepsUp() {
+    row(pages.controlsPage(), "Mouse sensitivity").press(true);
+    assertEquals(1.25f, Setting.MOUSE_SENSITIVITY.factor(settings), 1e-6f);
+  }
+
+  public void testRebindingFromTheMenuIsSavedInTheSettings() {
+    row(pages.controlsPage(), "Key bindings").press(true);
+    row(menu.getPage(), "Jump").press(true);
+    controls.getRawInput().onKeyEvent(new KeyInputEvent(KeyInput.KEY_J, 'j', true, false));
+    controls.update(0f);
+    assertEquals("key:" + KeyInput.KEY_J + ",pad:SOUTH 1",
+        settings.getString("Control.JUMP") + " " + saves.get());
   }
 
   public void testGraphicsListsEveryGraphicsOptionThenApplyAndBack() {

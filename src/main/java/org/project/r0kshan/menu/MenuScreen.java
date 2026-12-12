@@ -3,30 +3,30 @@ package org.project.r0kshan.menu;
 import com.jme3.app.Application;
 import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.BaseAppState;
-import com.jme3.input.InputManager;
-import com.jme3.input.MouseInput;
-import com.jme3.input.controls.ActionListener;
-import com.jme3.input.controls.MouseButtonTrigger;
+import com.jme3.math.Vector2f;
 import com.jme3.scene.Node;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
+import java.util.Optional;
 import org.project.r0kshan.audio.Sound;
 import org.project.r0kshan.audio.SoundState;
 
 /**
- * Shows menu pages over the game and lets the mouse use them. Pages open on top of each other;
- * {@link #back()} returns to the one underneath.
+ * Shows menu pages over the game. The mouse highlights the row under it; {@link #navigate} moves
+ * the highlight and presses rows, whatever the key, button or click. Pages open on top of each
+ * other; {@link #back()} returns to the one underneath.
  */
-public class MenuScreen extends BaseAppState implements ActionListener {
-  private static final String FORWARD_CLICK = "MenuClick";
-  private static final String BACK_CLICK = "MenuBackClick";
+public class MenuScreen extends BaseAppState {
   private static final int ONE_PAGE = 1;
 
   private final Deque<MenuPage> pages = new ArrayDeque<>();
+  private final Vector2f lastCursor = new Vector2f(Float.NaN, Float.NaN);
   private MenuView view;
   private Node shown = new Node();
-  private int hovered = -1;
+  private int focus = -1;
   private MenuLayout drawnLayout;
+  private List<String> drawnRows = List.of();
 
   /** Creates the menu; it draws nothing until a page is shown. */
   public MenuScreen() {
@@ -37,18 +37,11 @@ public class MenuScreen extends BaseAppState implements ActionListener {
   @Override
   protected void initialize(final Application app) {
     view = new MenuView(app.getAssetManager());
-    final InputManager input = app.getInputManager();
-    input.addMapping(FORWARD_CLICK, new MouseButtonTrigger(MouseInput.BUTTON_LEFT));
-    input.addMapping(BACK_CLICK, new MouseButtonTrigger(MouseInput.BUTTON_RIGHT));
-    input.addListener(this, FORWARD_CLICK, BACK_CLICK);
   }
 
   @Override
   protected void cleanup(final Application app) {
-    final InputManager input = app.getInputManager();
-    input.removeListener(this);
-    input.deleteMapping(FORWARD_CLICK);
-    input.deleteMapping(BACK_CLICK);
+    // Nothing to release: the drawn page goes with onDisable
   }
 
   @Override
@@ -71,7 +64,7 @@ public class MenuScreen extends BaseAppState implements ActionListener {
   /** Shows this page over the current one. */
   public void open(final MenuPage page) {
     pages.push(page);
-    hovered = -1;
+    focus = -1;
     if (isEnabled()) {
       redraw();
     } else {
@@ -84,38 +77,50 @@ public class MenuScreen extends BaseAppState implements ActionListener {
     return pages.peek();
   }
 
+  /** The highlighted row of the page on top, or -1 for none. */
+  public int getFocus() {
+    return focus;
+  }
+
   /** Returns to the page underneath, or runs the Escape action of the first page. */
   public void back() {
     if (pages.size() > ONE_PAGE) {
       pages.pop();
+      focus = -1;
       redraw();
     } else if (!pages.isEmpty()) {
       pages.peek().onEscape().run();
     }
   }
 
-  @Override
-  public void update(final float tpf) {
-    final MenuLayout layout = MenuLayout.forPage(getApplication().getCamera(), pages.peek());
-    final int row = layout.rowAt(getApplication().getInputManager().getCursorPosition());
-    if (row != hovered || !layout.equals(drawnLayout)) {
-      hovered = row;
+  /** Does what the player asked of the page on top; nothing while the menu is hidden. */
+  public void navigate(final MenuCommand command) {
+    final MenuPage page = pages.peek();
+    if (isEnabled() && page != null) {
+      focus = command.refocus(page, focus, MenuLayout.forPage(getApplication().getCamera(), page)
+          .rowAt(getApplication().getInputManager().getCursorPosition()));
+      final Optional<MenuItem> pressed = Optional.of(focus).filter(row -> row >= 0)
+          .map(page.items()::get).filter(command::presses);
+      pressed.filter(MenuItem::isEnabled)
+          .ifPresent(item -> SoundState.play(getStateManager(), Sound.CLICK));
+      pressed.ifPresent(item -> item.press(command.isForward()));
       redraw();
     }
   }
 
   @Override
-  public void onAction(final String name, final boolean isPressed, final float tpf) {
-    final int row = isEnabled() && isPressed
-        ? MenuLayout.forPage(getApplication().getCamera(), pages.peek())
-            .rowAt(getApplication().getInputManager().getCursorPosition())
-        : -1;
-    if (row >= 0) {
-      final MenuItem item = pages.getFirst().items().get(row);
-      if (item.isEnabled()) {
-        SoundState.play(getStateManager(), Sound.CLICK);
+  public void update(final float tpf) {
+    final MenuLayout layout = MenuLayout.forPage(getApplication().getCamera(), pages.peek());
+    final Vector2f cursor = getApplication().getInputManager().getCursorPosition();
+    final boolean changed = !layout.equals(drawnLayout)
+        || pages.peek() != null && !pages.peek().snapshot().equals(drawnRows);
+    if (cursor.equals(lastCursor)) {
+      if (changed) {
+        redraw();
       }
-      item.press(FORWARD_CLICK.equals(name));
+    } else {
+      lastCursor.set(cursor);
+      focus = layout.rowAt(cursor);
       redraw();
     }
   }
@@ -124,9 +129,9 @@ public class MenuScreen extends BaseAppState implements ActionListener {
     shown.removeFromParent();
     if (isInitialized() && isEnabled() && !pages.isEmpty()) {
       drawnLayout = MenuLayout.forPage(getApplication().getCamera(), pages.peek());
-      shown = view.draw(pages.getFirst(), drawnLayout, hovered);
+      drawnRows = pages.getFirst().snapshot();
+      shown = view.draw(pages.getFirst(), drawnLayout, focus);
       ((SimpleApplication) getApplication()).getGuiNode().attachChild(shown);
     }
   }
-
 }
