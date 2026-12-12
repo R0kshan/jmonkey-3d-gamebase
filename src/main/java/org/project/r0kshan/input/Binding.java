@@ -2,7 +2,6 @@ package org.project.r0kshan.input;
 
 import com.jme3.input.KeyNames;
 import com.jme3.input.MouseInput;
-import java.util.Locale;
 import java.util.function.IntFunction;
 
 /**
@@ -53,7 +52,13 @@ public sealed interface Binding {
     public String label(final IntFunction<String> keyNames) {
       final String name = keyNames.apply(keyCode);
       final boolean known = name != null && !name.isBlank() && !"Unknown".equals(name);
-      return known ? name.toUpperCase(Locale.ROOT) : KeyNames.getName(keyCode);
+      return known ? capitalised(name) : KeyNames.getName(keyCode);
+    }
+
+    /** The name in capitals, character by character: layouts name letter keys in lower case. */
+    private static String capitalised(final String name) {
+      return name.codePoints().map(Character::toUpperCase).collect(StringBuilder::new,
+          StringBuilder::appendCodePoint, StringBuilder::append).toString();
     }
   }
 
