@@ -1,4 +1,4 @@
-package org.project.r0kshan.audio;
+package org.project.r0kshan.example;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.audio.AudioBuffer;

@@ -12,8 +12,6 @@ import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
 import com.jme3.system.AppSettings;
 import java.util.Optional;
-import org.project.r0kshan.audio.Sound;
-import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.character.CharacterAnimationControl;
 import org.project.r0kshan.character.Motion;
 import org.project.r0kshan.climb.ClimbControl;
@@ -48,6 +46,7 @@ public class PlayerState extends BaseAppState {
   private ThirdPersonCamera camera;
   private float groundFriction;
   private float secondsInAir;
+  private Runnable jumped = () -> {};
 
   /**
    * Creates the character standing here, facing that way, with the look settings from these
@@ -113,6 +112,11 @@ public class PlayerState extends BaseAppState {
     return body == null ? startFacing.clone() : body.getViewDirection();
   }
 
+  /** Runs this each time the character jumps off the ground, to play a sound for instance. */
+  public void setOnJump(final Runnable listener) {
+    this.jumped = listener;
+  }
+
   /** Plays the pick-up animation, for when the character collects something. */
   public void playPickUp() {
     if (animation != null) {
@@ -139,7 +143,7 @@ public class PlayerState extends BaseAppState {
     } else if (input.isActive() && body.isOnGround()) {
       body.jump();
       animation.playJump();
-      SoundState.play(getStateManager(), Sound.JUMP);
+      jumped.run();
     }
   }
 

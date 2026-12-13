@@ -1,7 +1,9 @@
-package org.project.r0kshan.audio;
+package org.project.r0kshan.example;
 
-/** The background music tracks, looped by {@link SoundState}. */
-public enum Music {
+import org.project.r0kshan.audio.AudioAsset;
+
+/** The example's background music. */
+public enum Music implements AudioAsset {
   /** The 8-bit space theme of the main menu. */
   MENU("Chiptune.wav"),
   /** The calm loop played during a game. */
@@ -13,7 +15,7 @@ public enum Music {
     this.file = file;
   }
 
-  /** The asset path of the track. */
+  @Override
   public String getAssetPath() {
     return Sound.FOLDER + file;
   }

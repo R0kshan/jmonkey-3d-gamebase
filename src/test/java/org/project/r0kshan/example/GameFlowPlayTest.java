@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.util.Set;
 import junit.framework.TestCase;
 import org.project.r0kshan.Headless;
-import org.project.r0kshan.audio.Music;
 import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuPage;
@@ -34,7 +33,7 @@ public class GameFlowPlayTest extends TestCase {
     game = Headless.launch();
     menu = new MenuScreen();
     flow = new GameFlow(game.app(), Setting.defaults(), saves, menu, game.app().controls());
-    sounds = new SoundState(Setting.defaults());
+    sounds = new SoundState(Setting.defaults(), Music.MENU);
     game.run(() -> {
       game.app().getStateManager().attach(sounds);
       game.app().getStateManager().attach(menu);

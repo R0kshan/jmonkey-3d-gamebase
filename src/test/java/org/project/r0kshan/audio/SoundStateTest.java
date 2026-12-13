@@ -1,7 +1,7 @@
 package org.project.r0kshan.audio;
 
 import com.jme3.system.AppSettings;
-import java.util.Arrays;
+import java.util.List;
 import junit.framework.TestCase;
 import org.project.r0kshan.Headless;
 import org.project.r0kshan.settings.Setting;
@@ -17,7 +17,7 @@ public class SoundStateTest extends TestCase {
   protected void setUp() {
     game = Headless.launch();
     app = game.app();
-    sounds = new SoundState(settings);
+    sounds = new SoundState(settings, TestAudio.FIRST_TRACK);
     game.run(() -> app.getStateManager().attach(sounds));
     game.frames(2);
   }
@@ -39,7 +39,7 @@ public class SoundStateTest extends TestCase {
 
   public void testMusicVolumeSetsEveryTrack() {
     choose(Setting.MUSIC_VOLUME, 3);
-    for (final Music music : Music.values()) {
+    for (final TestAudio music : List.of(TestAudio.FIRST_TRACK, TestAudio.SECOND_TRACK)) {
       assertEquals(music.name(), 0.3f, game.call(() -> sounds.getMusic(music).getVolume()),
           1e-6f);
     }
@@ -47,7 +47,7 @@ public class SoundStateTest extends TestCase {
 
   public void testEffectsVolumeSetsEveryEffect() {
     choose(Setting.EFFECTS_VOLUME, 7);
-    for (final Sound sound : Sound.values()) {
+    for (final TestAudio sound : List.of(TestAudio.FIRST_EFFECT, TestAudio.SECOND_EFFECT)) {
       assertEquals(sound.name(), 0.7f, game.call(() -> sounds.getEffect(sound).getVolume()),
           1e-6f);
     }
@@ -58,34 +58,36 @@ public class SoundStateTest extends TestCase {
     assertEquals(0f, game.call(() -> app.getListener().getVolume()), 0f);
   }
 
-  public void testEveryTrackLoops() {
-    assertTrue(game.call(() -> Arrays.stream(Music.values())
-        .allMatch(music -> sounds.getMusic(music).isLooping())));
+  public void testTracksLoop() {
+    assertTrue(game.call(() -> sounds.getMusic(TestAudio.SECOND_TRACK).isLooping()));
   }
 
-  public void testTheChiptuneIsTheMenuTrack() {
-    final float eightBarsAt100Bpm = 8 * 4 * 60f / 100;
-    assertEquals(eightBarsAt100Bpm,
-        game.call(() -> sounds.getMusic(Music.MENU).getAudioData().getDuration()), 1e-3f);
+  public void testEffectsPlayOnce() {
+    assertFalse(game.call(() -> sounds.getEffect(TestAudio.FIRST_EFFECT).isLooping()));
   }
 
-  public void testTheMenuTrackPlaysFirst() {
-    assertEquals(Music.MENU, game.call(sounds::getTrack));
+  public void testAFileLoadsOnce() {
+    assertSame(game.call(() -> sounds.getEffect(TestAudio.FIRST_EFFECT)),
+        game.call(() -> sounds.getEffect(TestAudio.FIRST_EFFECT)));
+  }
+
+  public void testTheFirstTrackPlaysFirst() {
+    assertEquals(TestAudio.FIRST_TRACK, game.call(sounds::getTrack));
   }
 
   public void testSwitchingTracks() {
-    game.run(() -> sounds.playMusic(Music.GAME));
-    assertEquals(Music.GAME, game.call(sounds::getTrack));
+    game.run(() -> sounds.playMusic(TestAudio.SECOND_TRACK));
+    assertEquals(TestAudio.SECOND_TRACK, game.call(sounds::getTrack));
   }
 
   public void testSwitchingBackToTheMenuTrack() {
-    game.run(() -> sounds.playMusic(Music.GAME));
-    game.run(() -> sounds.playMusic(Music.MENU));
-    assertEquals(Music.MENU, game.call(sounds::getTrack));
+    game.run(() -> sounds.playMusic(TestAudio.SECOND_TRACK));
+    game.run(() -> sounds.playMusic(TestAudio.FIRST_TRACK));
+    assertEquals(TestAudio.FIRST_TRACK, game.call(sounds::getTrack));
   }
 
   public void testPlayingWithoutASoundCardIsSilent() {
-    game.run(() -> sounds.play(Sound.PICKUP));
+    game.run(() -> sounds.play(TestAudio.SECOND_EFFECT));
     assertTrue(game.call(sounds::isEnabled));
   }
 }

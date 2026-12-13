@@ -13,7 +13,6 @@ import com.jme3.system.AppSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import org.project.r0kshan.audio.Sound;
 import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.input.Subscription;
 import org.project.r0kshan.interactables.InteractableLayout;
@@ -68,6 +67,7 @@ public final class GameSession extends BaseAppState {
   protected void initialize(final Application app) {
     physics = new BulletAppState();
     player = new PlayerState(settings, startFeet, startFacing);
+    player.setOnJump(() -> SoundState.play(getStateManager(), Sound.JUMP));
     interactables = new InteractablesState(InteractableLayout.testArea(), player::getFeet,
         this::pickedUp, startCollected);
     final GameControls controls = getState(GameControls.class, true);

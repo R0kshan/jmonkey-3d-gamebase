@@ -54,8 +54,9 @@ public class Gamebase extends SimpleApplication {
     final GameControls controls =
         new GameControls(bindings, windowed ? new GlfwGamepads() : Gamepads.NONE);
     controls.setDeadZone(() -> Setting.STICK_DEAD_ZONE.deadZone(liveSettings));
-    final MenuScreen menu = new MenuScreen();
-    stateManager.attachAll(controls, new SoundState(liveSettings), menu, disabledProfiler());
+    final MenuScreen menu = new MenuScreen(Sound.CLICK);
+    final SoundState sounds = new SoundState(liveSettings, Music.MENU);
+    stateManager.attachAll(controls, sounds, menu, disabledProfiler());
     new GameFlow(this, liveSettings, SaveSlots.inUserStorage(new SaveGameFormat()), menu,
         controls).start();
   }

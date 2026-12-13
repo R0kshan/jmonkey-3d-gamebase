@@ -1,7 +1,9 @@
-package org.project.r0kshan.audio;
+package org.project.r0kshan.example;
 
-/** The sound effects, played by {@link SoundState}. */
-public enum Sound {
+import org.project.r0kshan.audio.AudioAsset;
+
+/** The example's sound effects. */
+public enum Sound implements AudioAsset {
   CLICK("Click.wav"),
   JUMP("Jump.wav"),
   PICKUP("Pickup.wav");
@@ -15,7 +17,7 @@ public enum Sound {
     this.file = file;
   }
 
-  /** The asset path of the sound. */
+  @Override
   public String getAssetPath() {
     return FOLDER + file;
   }

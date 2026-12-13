@@ -9,7 +9,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
-import org.project.r0kshan.audio.Sound;
+import org.project.r0kshan.audio.AudioAsset;
 import org.project.r0kshan.audio.SoundState;
 
 /**
@@ -27,11 +27,21 @@ public class MenuScreen extends BaseAppState {
   private int focus = -1;
   private MenuLayout drawnLayout;
   private List<String> drawnRows = List.of();
+  private final Optional<AudioAsset> click;
 
-  /** Creates the menu; it draws nothing until a page is shown. */
+  /** Creates a silent menu; it draws nothing until a page is shown. */
   public MenuScreen() {
+    this(Optional.empty());
+  }
+
+  /** Creates a menu that plays this sound when a row is pressed. */
+  public MenuScreen(final AudioAsset click) {
+    this(Optional.of(click));
+  }
+
+  private MenuScreen(final Optional<AudioAsset> click) {
     super();
-    // Everything is built in initialize, once the asset manager is ready
+    this.click = click;
   }
 
   @Override
@@ -101,8 +111,8 @@ public class MenuScreen extends BaseAppState {
           .rowAt(getApplication().getInputManager().getCursorPosition()));
       final Optional<MenuItem> pressed = Optional.of(focus).filter(row -> row >= 0)
           .map(page.items()::get).filter(command::presses);
-      pressed.filter(MenuItem::isEnabled)
-          .ifPresent(item -> SoundState.play(getStateManager(), Sound.CLICK));
+      pressed.filter(MenuItem::isEnabled).flatMap(item -> click)
+          .ifPresent(sound -> SoundState.play(getStateManager(), sound));
       pressed.ifPresent(item -> item.press(command.isForward()));
       redraw();
     }
