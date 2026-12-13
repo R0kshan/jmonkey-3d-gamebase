@@ -53,12 +53,10 @@ public class GlfwGamepads implements Gamepads {
     return states;
   }
 
-  /** What the log says when a controller is plugged in, read or not. */
-  /* default */ static String connection(final String name, final String guid,
-      final boolean readable) {
-    final String which = name + " (GUID " + guid + ")";
-    return readable ? "Controller connected: " + which
-        : "Controller connected but ignored, its button layout is unknown to GLFW: " + which;
+  /** What the log says when a controller is plugged in, read or not, with its name and GUID. */
+  /* default */ static String connection(final boolean readable) {
+    return readable ? "Controller connected: {} (GUID {})"
+        : "Controller connected but ignored, its button layout is unknown to GLFW: {} (GUID {})";
   }
 
   private void report(final Set<Integer> present) {
@@ -77,7 +75,7 @@ public class GlfwGamepads implements Gamepads {
         log.info("No layout for the firmware of {}, using the closest one: {}", name, layout);
       });
     }
-    log.info(connection(name, guid, GLFW.glfwJoystickIsGamepad(pad)));
+    log.info(connection(GLFW.glfwJoystickIsGamepad(pad)), name, guid);
   }
 
   private static void addLayouts(final String layouts) {
