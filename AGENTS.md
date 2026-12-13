@@ -15,14 +15,15 @@ all checked before each commit.
 
 ## What this repository is
 
-A 3D game base built with jMonkeyEngine, used to learn and experiment with game development.
+A 3D game base built with jMonkeyEngine, used to learn and experiment with game development:
+a template of generic, configurable features, and an example game built on them.
 The current goals (see [README.md](README.md)) are:
 
 - a humanoid character with controls and animations that can interact with the environment
 - physics
 - a basic settings menu
 
-Current state:
+Current state of the base, as the example game shows it:
 
 - A grass ground plane, a sun, ambient light, and a fill light for the PBR (glTF) materials,
   which ignore ambient light.
@@ -77,63 +78,76 @@ Current state:
 
 ## Repository layout
 
-- `src/main/java/org/project/r0kshan/Gamebase.java`: the application. It starts the game and
-  attaches the app states; add new features as their own `AppState` rather than here.
-- `src/main/java/org/project/r0kshan/SceneState.java`: the grass ground, the lights and the
-  sun's shadows.
-- `src/main/java/org/project/r0kshan/GameFlow.java` and `GameSession.java`: moving between the
-  menus and the game, and one game being played (pausing freezes it in place).
-- `src/main/java/org/project/r0kshan/input/`: input for any game: bindings (`Binding`: key, mouse
-  button, gamepad button or stick direction), the standard gamepad layout read through GLFW
-  (`PadButton`, `PadAxis`, `GlfwGamepads`), the community controller layouts GLFW gets on top
-  of its own, matched to new firmware by model (`ControllerMappings`, from
-  `resources/input/gamecontrollerdb.txt`), per-action bindings with rebinding and storage
-  (`ControlBindings<A>`), and the app state turning input into actions each frame
-  (`Controls<A>`). This game's actions are `GameAction`, its controls `GameControls`.
-- `src/main/java/org/project/r0kshan/interaction/`: the Interact action for any spatial
-  (`InteractionControl`, `InteractionState`).
-- `src/main/java/org/project/r0kshan/menu/`: the mouse-driven menu: pages of buttons and
-  choices (`MenuPage`, `MenuButton`, `MenuChoice`), where they go on screen (`MenuLayout`), how
-  they look (`MenuView`) and the app state that shows them (`MenuScreen`).
-- `src/main/java/org/project/r0kshan/settings/`: every graphics and audio option (`Setting`),
-  the settings pages (`SettingsPages`) and keeping them between runs (`SettingsStore`).
-- `src/main/java/org/project/r0kshan/save/`: numbered save slots for any kind of saved game
-  (`SaveSlots<T>` with a `SaveFormat<T>`, `SaveSlot<T>`) and their menu pages to list, load and
-  delete them (`SaveSlotMenu<T>`); this game's save (`SaveGame`) and its format
-  (`SaveGameFormat`).
-- `src/main/java/org/project/r0kshan/audio/`: music and sound effects (`SoundState`, `Sound`).
-- `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
-  physics debug view.
-- `src/main/java/org/project/r0kshan/player/`: the player's character (`PlayerState`): its
-  actions read for movement and look (`PlayerInput`), running relative to the camera (`Steering`) and the camera that follows
+The repository is a template: copy it to start a game. Every package is a generic part of the
+base, except `example`, the only place with game content. A new game replaces `example`.
+
+Base, under `src/main/java/org/project/r0kshan/`:
+
+- `input/`: input for any game: bindings (`Binding`: key, mouse button, gamepad button or stick
+  direction), the standard gamepad layout read through GLFW (`PadButton`, `PadAxis`,
+  `GlfwGamepads`), the community controller layouts GLFW gets on top of its own, matched to new
+  firmware by model, with the standard HID gamepad layout for unknown Linux models of that shape
+  (`ControllerMappings`, `JoystickShape`, from `resources/input/gamecontrollerdb.txt`),
+  per-action bindings with rebinding and storage (`ControlBindings<A>`), and the app state
+  turning input into a game's actions each frame (`Controls<A>`, actions are a `ControlAction`
+  enum).
+- `menu/`: the menu for mouse, keyboard and gamepad: pages of buttons and choices (`MenuPage`,
+  `MenuButton`, `MenuChoice`), where they go on screen (`MenuLayout`), how they look
+  (`MenuView`) and the app state that shows them (`MenuScreen`, with an optional click sound).
+- `settings/`: every graphics, audio and look option (`Setting`), the settings pages for any
+  game's actions (`SettingsPages<A>`, `BindingsPage<A>`) and keeping them between runs, under the
+  game's name (`SettingsStore`).
+- `save/`: numbered save slots for any kind of saved game (`SaveSlots<T>` with a
+  `SaveFormat<T>`, `SaveSlot<T>`), kept under the game's name, and their menu pages to list, load
+  and delete them (`SaveSlotMenu<T>`).
+- `audio/`: music and sound effects of any game (`SoundState` plays any `AudioAsset`).
+- `scene/`: a textured ground, the lights and the sun's shadows (`SceneState`).
+- `physics/`: the floor body and the F7 physics debug view (`PhysicsWorldState`).
+- `player/`: the player's character (`PlayerState`), given its model, its body (`CharacterBody`:
+  speeds, capsule, climbing) and its input (`PlayerInput<A>`, reading the game's action for
+  each `PlayerControl`); running relative to the camera (`Steering`) and the camera that follows
   it (`ThirdPersonCamera`).
-- `src/main/java/org/project/r0kshan/character/`: the character's animations: the clips
+- `character/`: the character's model and clip names (`CharacterModel`), its animations
   (`CharacterClip`), which one fits the current motion (`Motion`), and the control that plays
   them (`CharacterAnimationControl`).
-- `src/main/java/org/project/r0kshan/climb/`: climbing: which objects are climbable
-  (`Climbable`), finding ledges and climbing walls with physics rays (`LedgeFinder`, `Ledge`,
-  `LedgeReach`, `WallFinder`, `WallSpot`), and the control that hangs, shimmies and climbs
-  (`ClimbControl`, `ClimbPhase`, `ClimbPath`), one `ClimbState` per phase (`NotClimbing`,
+- `climb/`: climbing: which objects are climbable (`Climbable`), how the character climbs
+  (`ClimbSettings`), finding ledges and climbing walls with physics rays (`LedgeFinder`,
+  `Ledge`, `LedgeReach`, `WallFinder`, `WallSpot`), and the control that hangs, shimmies and
+  climbs (`ClimbControl`, `ClimbPhase`, `ClimbPath`), one `ClimbState` per phase (`NotClimbing`,
   `Hanging`, `ClimbingUp`, `OnWall`) moving the `Climber`.
-- `src/main/java/org/project/r0kshan/statemachine/`: a state machine for any game (`State`,
-  `StateMachine`): each state runs a frame and returns the state to switch to, with enter and
-  exit hooks. Give a character or enemy with phases one state class per phase.
-- `src/main/java/org/project/r0kshan/interactables/`: the physics test interactables: their types
-  and bodies (`InteractableType`), where they go (`InteractableLayout`), how they are built
-  (`InteractableFactory`), pickups (`CollectibleControl`) and the app state that places them
-  (`InteractablesState`).
-- `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`,
-  `Models/Interactables/*.glb`, and the previous `Models/Humanoid/*.glb`), materials and textures.
+- `statemachine/`: a state machine (`State`, `StateMachine`): each state runs a frame and returns
+  the state to switch to, with enter and exit hooks. Give a character or enemy with phases one
+  state class per phase.
+- `interaction/`: the Interact action for any spatial (`InteractionControl`,
+  `InteractionState`).
+- `interactables/`: objects placed in the world: the game's kinds of object
+  (`InteractableType`, usually an enum), where they go (`Placement`), how they are built
+  (`InteractableFactory`), pickups (`CollectibleControl`) and the app state that places them,
+  pushes the dynamic ones and counts pickups (`InteractablesState`).
+
+Example game, `src/main/java/org/project/r0kshan/example/`:
+
+- `Gamebase`: the application, its name, and the app states it attaches.
+- `GameAction` and `GameControls`: its actions and their default bindings, and which plays each
+  `PlayerControl`.
+- `GameFlow` and `GameSession`: its menus, and one game being played (pausing freezes it).
+- `SaveGame` and `SaveGameFormat`: what it saves.
+- `Sound` and `Music`: its sounds; `CourseModel` and `CourseLayout`: its test course.
+
+Elsewhere:
+
+- `src/main/resources/assets/`: the example's models (`Models/Mannequin/Mannequin.glb`,
+  `Models/Interactables/*.glb`, and the previous `Models/Humanoid/*.glb`), materials, textures
+  and sounds.
 - `tools/audio/generate_sounds.py`: synthesizes the music loop and sound effects in
   `assets/Sounds/` (standard library only).
 - `tools/blender/`: scripts that generate the mannequin and the interactable models, and their
   preview images.
-- `src/test/java/org/project/r0kshan/`: unit tests. `Headless` runs a real app without a window
-  or sound card, so app states (game sessions, saves and loads, shadows, sound volumes, the
-  performance overlay, the menu buttons) are tested in place.
-  Physics tests load the Bullet native library themselves
-  (`NativeLibraryLoader.loadNativeLibrary("bulletjme", true)`), and load assets through
-  `TestAssets`, which roots the classpath locator at `assets/`.
+- `src/test/java/org/project/r0kshan/`: unit tests, in the package of the code they test.
+  `Headless` runs a real app without a window or sound card, so app states are tested in place;
+  `example/ExampleApp` adds the example's controls. Physics tests load the Bullet native library
+  themselves (`NativeLibraryLoader.loadNativeLibrary("bulletjme", true)`), and load assets
+  through `TestAssets`, which roots the classpath locator at `assets/`.
 - `config/`: Checkstyle, PMD and SpotBugs rulesets and exclusions.
 
 ## Build, check and run
@@ -142,12 +156,17 @@ Current state:
   The PMD and SpotBugs profiles only activate when `CI=true` is set, so a plain `mvn verify`
   can pass locally while CI fails. Always run the `CI=true` form before committing; see
   [WORKING_METHODOLOGY.md](.agents/reference/WORKING_METHODOLOGY.md).
-- Run the game: start `org.project.r0kshan.Gamebase` from the IDE. On macOS do not pass
+- Run the example: start `org.project.r0kshan.example.Gamebase` from the IDE. On macOS do not pass
   `-XstartOnFirstThread`; the game switches to the async GLFW build itself.
 
 ## Conventions
 
 - Work on a branch and open a pull request against `main`.
+- Keep the base generic: no package outside `example` refers to it, nor names a model, sound,
+  material or action of a game. What varies between games comes in through generic types (a
+  game's actions or saves), interfaces a game implements (`InteractableType`, `AudioAsset`) or
+  small records with defaults (`CharacterBody`, `ClimbSettings`, `CharacterModel`). Base tests
+  use their own small test types, never the example's.
 - Commit messages follow Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`.
 - Lines are at most 100 characters (Checkstyle and PMD both enforce it).
 - Keep logic that can be tested without a display in small package-private methods marked
@@ -157,11 +176,13 @@ Current state:
   window, mouse, keyboard or controller.
 - Key bindings use physical key positions: `KeyInput.KEY_W` is the Z key on an AZERTY keyboard;
   the menus show each key's name in the player's own layout.
-- Read input through actions, never raw keys: add a `GameAction` with its default bindings and
-  subscribe with `GameControls.onPress`, or read `isHeld` / `value` each frame. Listeners run in
+- Read input through actions, never raw keys: add an action to the game's `ControlAction` enum
+  (`GameAction` in the example) with its default bindings and subscribe with `Controls.onPress`,
+  or read `isHeld` / `value` each frame. Listeners run in
   the frame's update, so they may attach, detach or change anything. Put it in the group it is
-  used with (`Gameplay` or `Menu`): only actions of the same group conflict, so a button may
+  used with (`Gameplay` or `Menu` in the example): only actions of the same group conflict, so a button may
   both jump and confirm.
-- Tuning values are named constants at the top of the class that uses them: speeds in
-  `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`.
-  Change them there rather than adding inline numbers.
+- Tuning values a game sets are record components with defaults: speeds and capsule in
+  `CharacterBody`, climbing in `ClimbSettings`. The base's own tuning values are named constants
+  at the top of the class that uses them: camera sensitivity and tilt in `ThirdPersonCamera`,
+  lights in `SceneState`. Never add inline numbers.
