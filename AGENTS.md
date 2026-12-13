@@ -178,10 +178,10 @@ Elsewhere:
   the menus show each key's name in the player's own layout.
 - Read input through actions, never raw keys: add an action to the game's `ControlAction` enum
   (`GameAction` in the example) with its default bindings and subscribe with `Controls.onPress`,
-  or read `isHeld` / `value` each frame. Listeners run in
-  the frame's update, so they may attach, detach or change anything. Put it in the group it is
-  used with (`Gameplay` or `Menu` in the example): only actions of the same group conflict, so a button may
-  both jump and confirm.
+  or read `isHeld` / `value` each frame. Listeners run in the frame's update, so they may
+  attach, detach or change anything. Put it in the group it is used with (`Gameplay` or `Menu`
+  in the example): only actions of the same group conflict, so a button may both jump and
+  confirm.
 - Tuning values a game sets are record components with defaults: speeds and capsule in
   `CharacterBody`, climbing in `ClimbSettings`. The base's own tuning values are named constants
   at the top of the class that uses them: camera sensitivity and tilt in `ThirdPersonCamera`,
