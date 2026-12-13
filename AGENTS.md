@@ -36,7 +36,8 @@ Current state:
   WASD moves relative to the camera, the character turns to face where it runs, Left Shift
   sprints, Space jumps, E interacts. Holding left click lets the mouse tilt the camera up and
   down. Gamepads work too (left stick, right stick to look, A jump, X interact, L3 sprint, Start
-  pause), and the menus work with the arrow keys, Enter, the D-pad, A and B.
+  pause), and the menus work with the arrow keys, Enter, the D-pad, A and B. The log names each
+  controller plugged in or out, and says when one is ignored because its layout is unknown.
 - Everything the player does is a named action (`GameAction`) with keyboard, mouse and gamepad
   bindings; Settings > Controls changes the look sensitivity, the stick dead zone and inverts
   vertical look, and rebinds the actions on one page per group, Gameplay (movement, actions and
@@ -84,7 +85,9 @@ Current state:
   menus and the game, and one game being played (pausing freezes it in place).
 - `src/main/java/org/project/r0kshan/input/`: input for any game: bindings (`Binding`: key, mouse
   button, gamepad button or stick direction), the standard gamepad layout read through GLFW
-  (`PadButton`, `PadAxis`, `GlfwGamepads`), per-action bindings with rebinding and storage
+  (`PadButton`, `PadAxis`, `GlfwGamepads`), the community controller layouts GLFW gets on top
+  of its own, matched to new firmware by model (`ControllerMappings`, from
+  `resources/input/gamecontrollerdb.txt`), per-action bindings with rebinding and storage
   (`ControlBindings<A>`), and the app state turning input into actions each frame
   (`Controls<A>`). This game's actions are `GameAction`, its controls `GameControls`.
 - `src/main/java/org/project/r0kshan/interaction/`: the Interact action for any spatial
@@ -146,8 +149,8 @@ Current state:
 - Keep logic that can be tested without a display in small package-private methods marked
   `/* default */` (required by PMD), and cover it in `src/test`. Code that needs an app
   state is tested through `Headless`. `Gamebase`, `PlayerState`, `ThirdPersonCamera`,
-  `MenuScreen` and `MenuView` are excluded from coverage because they need a real window, mouse
-  or keyboard.
+  `MenuScreen`, `MenuView` and `GlfwGamepads` are excluded from coverage because they need a real
+  window, mouse, keyboard or controller.
 - Key bindings use physical key positions: `KeyInput.KEY_W` is the Z key on an AZERTY keyboard;
   the menus show each key's name in the player's own layout.
 - Read input through actions, never raw keys: add a `GameAction` with its default bindings and
