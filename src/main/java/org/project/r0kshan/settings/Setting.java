@@ -30,6 +30,7 @@ public enum Setting {
   EFFECTS_VOLUME("Effects volume", DisplayValues.PERCENTS, 10),
   MOUSE_SENSITIVITY("Mouse sensitivity", DisplayValues.SENSITIVITY_NAMES, 3),
   STICK_SENSITIVITY("Gamepad look speed", DisplayValues.SENSITIVITY_NAMES, 3),
+  STICK_DEAD_ZONE("Stick dead zone", DisplayValues.DEAD_ZONE_NAMES, 2),
   INVERT_Y("Invert vertical look", DisplayValues.OFF_ON, 0);
 
   private static final float PERCENT_STEPS = 10f;
@@ -97,6 +98,11 @@ public enum Setting {
   /** The factor of a sensitivity setting: 1 is the default feel. */
   public float factor(final AppSettings settings) {
     return DisplayValues.SENSITIVITIES[selected(settings)];
+  }
+
+  /** How far a stick moves before it counts, from 0 to 1, for the dead zone setting. */
+  public float deadZone(final AppSettings settings) {
+    return DisplayValues.DEAD_ZONES[selected(settings)];
   }
 
   /** Whether an Off / On setting is on. */

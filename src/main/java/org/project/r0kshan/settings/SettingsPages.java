@@ -25,7 +25,7 @@ public class SettingsPages {
       Setting.MUSIC_VOLUME, Setting.EFFECTS_VOLUME);
   private static final String BACK = "Back";
   private static final List<Setting> LOOK = List.of(Setting.MOUSE_SENSITIVITY,
-      Setting.STICK_SENSITIVITY, Setting.INVERT_Y);
+      Setting.STICK_SENSITIVITY, Setting.STICK_DEAD_ZONE, Setting.INVERT_Y);
 
   private final Application app;
   private final AppSettings settings;
@@ -62,10 +62,11 @@ public class SettingsPages {
   /* default */ MenuPage controlsPage() {
     final Stream<MenuItem> choices = LOOK.stream()
         .map(setting -> choice(setting, settings, () -> store.accept(settings)));
-    final Stream<MenuItem> buttons = Stream.of(
-        MenuButton.always("Key bindings", () -> menu.open(bindingsPage.page())),
-        MenuButton.always(BACK, menu::back));
-    return new MenuPage("Controls", Stream.concat(choices, buttons).toList(), menu::back);
+    final Stream<MenuItem> groups = bindingsPage.groups().stream().map(group ->
+        MenuButton.always(group + " bindings", () -> menu.open(bindingsPage.page(group))));
+    final Stream<MenuItem> rows = Stream.concat(choices, groups);
+    return new MenuPage("Controls",
+        Stream.concat(rows, Stream.of(MenuButton.always(BACK, menu::back))).toList(), menu::back);
   }
 
   /* default */ MenuPage graphicsPage() {

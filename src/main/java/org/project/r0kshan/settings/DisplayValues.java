@@ -22,6 +22,10 @@ final class DisplayValues {
   /* default */ static final List<String> SENSITIVITY_NAMES = IntStream
       .range(0, SENSITIVITIES.length)
       .mapToObj(index -> Math.round(SENSITIVITIES[index] * 100) + "%").toList();
+  /* default */ static final float[] DEAD_ZONES = {0.05f, 0.1f, 0.15f, 0.2f, 0.25f, 0.3f};
+  /* default */ static final List<String> DEAD_ZONE_NAMES = IntStream
+      .range(0, DEAD_ZONES.length)
+      .mapToObj(index -> Math.round(DEAD_ZONES[index] * 100) + "%").toList();
   /* default */ static final List<String> PERCENTS =
       IntStream.rangeClosed(0, 10).mapToObj(step -> step * 10 + "%").toList();
 

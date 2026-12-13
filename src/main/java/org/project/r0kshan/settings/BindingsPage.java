@@ -1,6 +1,7 @@
 package org.project.r0kshan.settings;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.IntFunction;
 import java.util.stream.Stream;
@@ -13,9 +14,9 @@ import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
 
 /**
- * The key bindings page for any game's actions: one row per action the player may rebind, showing
- * its keys and buttons. Pressing a row waits for the next key, mouse button or gamepad input;
- * Escape cancels. Reset puts every action back to its defaults.
+ * The key bindings pages for any game's actions, one per group of actions: a row per action the
+ * player may rebind, showing its keys and buttons. Pressing a row waits for the next key, mouse
+ * button or gamepad input; Escape cancels. Reset puts the group back to its defaults.
  *
  * @param <A> the game's actions
  */
@@ -43,22 +44,31 @@ public class BindingsPage<A extends Enum<A> & ControlAction> {
     this.changed = changed;
   }
 
-  /** The page: one row per rebindable action, then Reset to defaults and Back. */
-  public MenuPage page() {
+  /** The groups of actions the player may rebind, such as playing and the menus, in order. */
+  public List<String> groups() {
+    return Arrays.stream(actions.getEnumConstants()).filter(ControlAction::isRebindable)
+        .map(ControlAction::getGroup).distinct().toList();
+  }
+
+  /**
+   * The page of one group: a row per rebindable action, then Reset to defaults, which resets this
+   * group only, and Back.
+   */
+  public MenuPage page(final String group) {
     final ControlBindings<A> bindings = controls.getBindings();
     final Stream<MenuItem> rows = Arrays.stream(actions.getEnumConstants())
-        .filter(ControlAction::isRebindable)
+        .filter(ControlAction::isRebindable).filter(action -> action.getGroup().equals(group))
         .map(action -> new MenuButton(action::getLabel,
             () -> capturing.filter(action::equals).map(any -> WAITING)
                 .orElseGet(() -> bindings.describe(action, keyNames)),
             () -> true, () -> waitFor(action)));
     final Stream<MenuItem> buttons = Stream.of(
         MenuButton.always("Reset to defaults", () -> {
-          bindings.resetToDefaults();
+          bindings.resetToDefaults(group);
           changed.run();
         }),
         MenuButton.always("Back", menu::back));
-    return new MenuPage("Key bindings", Stream.concat(rows, buttons).toList(), menu::back);
+    return new MenuPage(group + " bindings", Stream.concat(rows, buttons).toList(), menu::back);
   }
 
   private void waitFor(final A action) {

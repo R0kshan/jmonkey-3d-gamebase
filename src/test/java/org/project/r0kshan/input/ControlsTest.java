@@ -110,6 +110,16 @@ public class ControlsTest extends TestCase {
     assertEquals(0.5f, controls.value(TestAction.WALK), 1e-3f);
   }
 
+  public void testDeadZoneComesFromTheGame() {
+    controls.setDeadZone(() -> 0.5);
+    pad.push(PadAxis.LEFT_Y, -0.45f);
+    frame();
+    assertEquals(0f, controls.value(TestAction.WALK), 0f);
+    pad.push(PadAxis.LEFT_Y, -0.75f);
+    frame();
+    assertEquals(0.5f, controls.value(TestAction.WALK), 1e-3f);
+  }
+
   public void testKeyValueIsFull() {
     key(KeyInput.KEY_W, true);
     frame();
