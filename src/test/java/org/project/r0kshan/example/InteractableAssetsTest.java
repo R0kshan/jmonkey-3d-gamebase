@@ -1,11 +1,12 @@
-package org.project.r0kshan;
+package org.project.r0kshan.example;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.bounding.BoundingBox;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
 import junit.framework.TestCase;
-import org.project.r0kshan.interactables.InteractableType;
+import org.project.r0kshan.TestAssets;
+
 
 /** Loads every physics test interactable the way the game does and checks its size and origin. */
 public class InteractableAssetsTest extends TestCase {
@@ -36,7 +37,7 @@ public class InteractableAssetsTest extends TestCase {
   }
 
   public void testOriginsFollowTheirKindsRule() {
-    for (final InteractableType type : InteractableType.values()) {
+    for (final CourseModel type : CourseModel.values()) {
       final BoundingBox bounds = boundsOf(type.getModelName());
       final Vector3f centre = bounds.getCenter();
       final float origin = type.getKind().originHeight(0f, bounds.getYExtent());

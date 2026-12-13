@@ -14,7 +14,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import junit.framework.TestCase;
 import org.project.r0kshan.TestAssets;
 import org.project.r0kshan.interactables.InteractableFactory;
-import org.project.r0kshan.interactables.InteractableType;
 import org.project.r0kshan.interactables.Placement;
 
 /** Climbs the real climbing interactables in a physics space, frame by frame as the game does. */
@@ -47,7 +46,7 @@ public class ClimbControlTest extends TestCase {
     space.destroy();
   }
 
-  private void standBefore(final InteractableType interactable, final float distance) {
+  private void standBefore(final ClimbTestModel interactable, final float distance) {
     world.attachChild(InteractableFactory.create(assets, Placement.place(interactable, 0f, 0f)));
     world.attachChild(character);
     character.setLocalTranslation(0f, 0f, distance);
@@ -75,7 +74,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   public void testRunningIntoAHeadHighLedgeGrabsIt() {
-    standBefore(InteractableType.CLIMB_BLOCK, 3f);
+    standBefore(ClimbTestModel.CLIMB_BLOCK, 3f);
     input.set(FORWARD);
     run(1.5f);
     assertEquals(ClimbPhase.HANGING, climb.getPhase());
@@ -83,7 +82,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   public void testClimbUpEndsStandingOnTop() {
-    standBefore(InteractableType.CLIMB_BLOCK, 3f);
+    standBefore(ClimbTestModel.CLIMB_BLOCK, 3f);
     input.set(FORWARD);
     run(1.5f);
     input.set(IDLE);
@@ -97,7 +96,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   public void testWaistHighLedgeIsClimbedStraightOnto() {
-    standBefore(InteractableType.CLIMB_BLOCK_LOW, 2.5f);
+    standBefore(ClimbTestModel.CLIMB_BLOCK_LOW, 2.5f);
     input.set(FORWARD);
     run(1f);
     assertEquals(ClimbPhase.CLIMBING_UP, climb.getPhase());
@@ -107,7 +106,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   public void testJumpGrabShimmyAndDrop() {
-    standBefore(InteractableType.LEDGE_WALL, 1f);
+    standBefore(ClimbTestModel.LEDGE_WALL, 1f);
     input.set(FORWARD);
     run(0.3f);
     body.jump();
@@ -130,7 +129,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   private void holdOnToRockWall() {
-    standBefore(InteractableType.ROCK_WALL, 2f);
+    standBefore(ClimbTestModel.ROCK_WALL, 2f);
     input.set(FORWARD);
     run(1f);
     assertEquals(ClimbPhase.WALL_HOLDING, climb.getPhase());
@@ -183,7 +182,7 @@ public class ClimbControlTest extends TestCase {
   }
 
   public void testOrdinaryWallsAreNotClimbable() {
-    standBefore(InteractableType.WALL, 2f);
+    standBefore(ClimbTestModel.WALL, 2f);
     input.set(FORWARD);
     run(1.5f);
     assertEquals(ClimbPhase.NONE, climb.getPhase());

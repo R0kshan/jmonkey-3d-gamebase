@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Set;
 import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.input.Subscription;
-import org.project.r0kshan.interactables.InteractableLayout;
 import org.project.r0kshan.interactables.InteractablesState;
 import org.project.r0kshan.interaction.InteractionState;
 import org.project.r0kshan.physics.PhysicsWorldState;
@@ -68,7 +67,7 @@ public final class GameSession extends BaseAppState {
     physics = new BulletAppState();
     player = new PlayerState(settings, startFeet, startFacing);
     player.setOnJump(() -> SoundState.play(getStateManager(), Sound.JUMP));
-    interactables = new InteractablesState(InteractableLayout.testArea(), player::getFeet,
+    interactables = new InteractablesState(CourseLayout.layout(), player::getFeet,
         this::pickedUp, startCollected);
     final GameControls controls = getState(GameControls.class, true);
     interactions = new InteractionState(player::getFeet, player::getFacing,

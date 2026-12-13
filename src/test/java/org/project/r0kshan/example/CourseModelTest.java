@@ -1,4 +1,4 @@
-package org.project.r0kshan.interactables;
+package org.project.r0kshan.example;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.bullet.collision.shapes.CollisionShape;
@@ -10,9 +10,10 @@ import com.jme3.system.NativeLibraryLoader;
 import java.util.Optional;
 import junit.framework.TestCase;
 import org.project.r0kshan.TestAssets;
+import org.project.r0kshan.interactables.InteractableKind;
 
 /** Checks that every interactable type gets the right kind of body from its model. */
-public class InteractableTypeTest extends TestCase {
+public class CourseModelTest extends TestCase {
   private AssetManager assets;
 
   @Override
@@ -21,14 +22,14 @@ public class InteractableTypeTest extends TestCase {
     assets = TestAssets.create();
   }
 
-  private Optional<RigidBodyControl> bodyOf(final InteractableType type) {
+  private Optional<RigidBodyControl> bodyOf(final CourseModel type) {
     final Spatial model = assets.loadModel(type.getAssetPath());
     model.updateGeometricState();
     return type.createBody(model);
   }
 
   public void testDynamicPropsGetAMovingBodyWithoutMeshShape() {
-    for (final InteractableType type : InteractableType.values()) {
+    for (final CourseModel type : CourseModel.values()) {
       if (type.getKind() == InteractableKind.DYNAMIC) {
         final RigidBodyControl body = bodyOf(type).orElseThrow();
         assertTrue(type + " moves", body.isDynamic());
@@ -40,7 +41,7 @@ public class InteractableTypeTest extends TestCase {
   }
 
   public void testStaticPropsGetAStaticBody() {
-    for (final InteractableType type : InteractableType.values()) {
+    for (final CourseModel type : CourseModel.values()) {
       final InteractableKind kind = type.getKind();
       if (kind != InteractableKind.DYNAMIC && kind != InteractableKind.COLLECTIBLE) {
         assertTrue(type + " is static", bodyOf(type).orElseThrow().isStatic());
@@ -49,14 +50,14 @@ public class InteractableTypeTest extends TestCase {
   }
 
   public void testCollectiblesHaveNoBody() {
-    assertTrue(bodyOf(InteractableType.COIN).isEmpty());
-    assertTrue(bodyOf(InteractableType.GEM).isEmpty());
+    assertTrue(bodyOf(CourseModel.COIN).isEmpty());
+    assertTrue(bodyOf(CourseModel.GEM).isEmpty());
   }
 
   public void testOnlyTheBallBounces() {
-    for (final InteractableType type : InteractableType.values()) {
+    for (final CourseModel type : CourseModel.values()) {
       bodyOf(type).ifPresent(body ->
-          assertEquals(type + " bounces", type == InteractableType.BALL,
+          assertEquals(type + " bounces", type == CourseModel.BALL,
               body.getRestitution() > 0));
     }
   }

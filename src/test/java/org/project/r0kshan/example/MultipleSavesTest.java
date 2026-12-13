@@ -8,8 +8,6 @@ import java.util.stream.IntStream;
 import junit.framework.TestCase;
 import org.project.r0kshan.Headless;
 import org.project.r0kshan.interactables.InteractableKind;
-import org.project.r0kshan.interactables.InteractableLayout;
-import org.project.r0kshan.interactables.InteractableType;
 import org.project.r0kshan.interactables.Placement;
 import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuPage;
@@ -27,13 +25,13 @@ import org.project.r0kshan.settings.Setting;
 public class MultipleSavesTest extends TestCase {
   private static final int SETTLE_FRAMES = 5;
   private static final float CLOSE = 0.05f;
-  private static final List<Placement> LAYOUT = InteractableLayout.testArea();
+  private static final List<Placement> LAYOUT = CourseLayout.layout();
   private static final List<Integer> COLLECTIBLES = IntStream.range(0, LAYOUT.size())
       .filter(index -> LAYOUT.get(index).type().getKind() == InteractableKind.COLLECTIBLE)
       .boxed().toList();
   /** The gem lying alone on the ground, which a player standing on it picks up. */
   private static final int GROUND_GEM = IntStream.range(0, LAYOUT.size())
-      .filter(index -> LAYOUT.get(index).type() == InteractableType.GEM
+      .filter(index -> LAYOUT.get(index).type() == CourseModel.GEM
           && LAYOUT.get(index).baseHeight() < 1f)
       .findFirst().orElseThrow();
   private static final List<SaveGame> GAMES = List.of(

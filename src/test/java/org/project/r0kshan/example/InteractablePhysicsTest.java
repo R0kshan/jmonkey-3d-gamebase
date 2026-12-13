@@ -1,4 +1,4 @@
-package org.project.r0kshan.interactables;
+package org.project.r0kshan.example;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.bullet.PhysicsSpace;
@@ -15,6 +15,8 @@ import java.util.Comparator;
 import java.util.List;
 import junit.framework.TestCase;
 import org.project.r0kshan.TestAssets;
+import org.project.r0kshan.interactables.InteractableFactory;
+import org.project.r0kshan.interactables.Placement;
 
 /**
  * Drops the whole test course into a real physics space and lets it run, as the game does but
@@ -37,7 +39,7 @@ public class InteractablePhysicsTest extends TestCase {
         new PlaneCollisionShape(new Plane(Vector3f.UNIT_Y, 0f)), PhysicsBody.massForStatic));
 
     final AssetManager assets = TestAssets.create();
-    for (final Placement placement : InteractableLayout.testArea()) {
+    for (final Placement placement : CourseLayout.layout()) {
       course.attachChild(InteractableFactory.create(assets, placement));
     }
     space.addAll(course);
@@ -51,7 +53,7 @@ public class InteractablePhysicsTest extends TestCase {
     space.destroy();
   }
 
-  private List<Vector3f> locationsOf(final InteractableType type) {
+  private List<Vector3f> locationsOf(final CourseModel type) {
     return course.getChildren().stream()
         .filter(interactable -> type.getModelName().equals(interactable.getName()))
         .map(interactable -> interactable.getControl(RigidBodyControl.class).getPhysicsLocation())
@@ -68,7 +70,7 @@ public class InteractablePhysicsTest extends TestCase {
     }
   }
 
-  private void assertStackStands(final InteractableType type, final float height, final float x,
+  private void assertStackStands(final CourseModel type, final float height, final float x,
       final float z) {
     final List<Vector3f> stack = locationsOf(type).stream()
         .filter(interactable -> interactable.distance(new Vector3f(x, interactable.y, z)) < 1f)
@@ -84,15 +86,15 @@ public class InteractablePhysicsTest extends TestCase {
   }
 
   public void testCrateStackStillStands() {
-    assertStackStands(InteractableType.CRATE, 1f, 5f, 8f);
+    assertStackStands(CourseModel.CRATE, 1f, 5f, 8f);
   }
 
   public void testBrickTowerStillStands() {
-    assertStackStands(InteractableType.BRICK, 0.2f, -5f, 8f);
+    assertStackStands(CourseModel.BRICK, 0.2f, -5f, 8f);
   }
 
   public void testBoulderRollsDownTheRamp() {
-    final Vector3f boulder = locationsOf(InteractableType.BOULDER).get(0);
+    final Vector3f boulder = locationsOf(CourseModel.BOULDER).get(0);
     assertTrue("rolled downhill to " + boulder, boulder.z > 1f);
     assertTrue("ended lower: " + boulder, boulder.y < 1f);
   }

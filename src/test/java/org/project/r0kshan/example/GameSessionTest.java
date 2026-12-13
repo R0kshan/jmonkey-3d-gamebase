@@ -16,8 +16,6 @@ import junit.framework.TestCase;
 import org.project.r0kshan.Headless;
 import org.project.r0kshan.interactables.CollectibleControl;
 import org.project.r0kshan.interactables.InteractableKind;
-import org.project.r0kshan.interactables.InteractableLayout;
-import org.project.r0kshan.interactables.InteractableType;
 import org.project.r0kshan.interactables.Placement;
 import org.project.r0kshan.interaction.InteractionControl;
 import org.project.r0kshan.player.PlayerState;
@@ -56,7 +54,7 @@ public class GameSessionTest extends TestCase {
   }
 
   private static List<Integer> collectibleIndices() {
-    final List<Placement> layout = InteractableLayout.testArea();
+    final List<Placement> layout = CourseLayout.layout();
     return IntStream.range(0, layout.size())
         .filter(index -> layout.get(index).type().getKind() == InteractableKind.COLLECTIBLE)
         .boxed().toList();
@@ -137,7 +135,7 @@ public class GameSessionTest extends TestCase {
   }
 
   public void testSaveWithUnknownItemsKeepsOnlyRealCollectibles() {
-    final int notCollectible = IntStream.range(0, InteractableLayout.testArea().size())
+    final int notCollectible = IntStream.range(0, CourseLayout.layout().size())
         .filter(index -> !collectibleIndices().contains(index)).findFirst().orElseThrow();
     play(GameSession.fromSave(Setting.defaults(),
         savedWithCollected(Set.of(notCollectible, 9999))));
@@ -193,8 +191,8 @@ public class GameSessionTest extends TestCase {
   }
 
   private static Placement ballAt(final float x, final float z) {
-    return InteractableLayout.testArea().stream()
-        .filter(placement -> placement.type() == InteractableType.BALL
+    return CourseLayout.layout().stream()
+        .filter(placement -> placement.type() == CourseModel.BALL
             && placement.positionX() == x && placement.positionZ() == z)
         .findFirst().orElseThrow();
   }

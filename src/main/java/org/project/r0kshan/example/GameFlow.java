@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.function.Function;
 import lombok.extern.log4j.Log4j2;
 import org.project.r0kshan.audio.SoundState;
-import org.project.r0kshan.interactables.InteractableLayout;
+import org.project.r0kshan.interactables.Placement;
 import org.project.r0kshan.menu.MenuButton;
 import org.project.r0kshan.menu.MenuCommand;
 import org.project.r0kshan.menu.MenuPage;
@@ -57,7 +57,7 @@ public final class GameFlow {
     this.settingsPages =
         new SettingsPages(app, settings, menu, SettingsStore::save, controls);
     final Set<Integer> collectibles =
-        InteractableLayout.collectibleIndices(InteractableLayout.testArea());
+        Placement.collectibleIndices(CourseLayout.layout());
     // Counts only real collectibles, as loading the game does
     final Function<SaveGame, String> progress = game -> game.collected().stream()
         .filter(collectibles::contains).count() + " / " + collectibles.size() + " collected";

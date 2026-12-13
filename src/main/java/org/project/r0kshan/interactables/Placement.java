@@ -1,7 +1,11 @@
 package org.project.r0kshan.interactables;
 
 import com.jme3.math.FastMath;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * Where one interactable goes, in metres: ground position, height of the interactable's bottom (0
@@ -13,6 +17,13 @@ public record Placement(InteractableType type, float positionX, float baseHeight
   /** Rejects a placement without a type. */
   public Placement {
     Objects.requireNonNull(type, "type");
+  }
+
+  /** The indices, in a layout, of its collectibles: how saved games refer to them. */
+  public static Set<Integer> collectibleIndices(final List<Placement> layout) {
+    return IntStream.range(0, layout.size())
+        .filter(index -> layout.get(index).type().getKind() == InteractableKind.COLLECTIBLE)
+        .boxed().collect(Collectors.toUnmodifiableSet());
   }
 
   /** An interactable resting on the ground, unrotated. */

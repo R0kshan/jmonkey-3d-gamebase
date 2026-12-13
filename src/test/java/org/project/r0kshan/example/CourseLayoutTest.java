@@ -1,22 +1,23 @@
-package org.project.r0kshan.interactables;
+package org.project.r0kshan.example;
 
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import junit.framework.TestCase;
+import org.project.r0kshan.interactables.Placement;
 
 /**
  * Checks the test course: it uses every interactable, stays on the ground and leaves the spawn
  * clear.
  */
-public class InteractableLayoutTest extends TestCase {
+public class CourseLayoutTest extends TestCase {
   private static final float GROUND_LIMIT = 45f;
   private static final float SPAWN_CLEARANCE = 2f;
 
-  private final List<Placement> layout = InteractableLayout.testArea();
+  private final List<Placement> layout = CourseLayout.layout();
 
   public void testEveryInteractableTypeIsPlacedAtLeastOnce() {
-    final Set<InteractableType> missing = EnumSet.allOf(InteractableType.class);
+    final Set<CourseModel> missing = EnumSet.allOf(CourseModel.class);
     layout.forEach(placement -> missing.remove(placement.type()));
     assertTrue("Never placed: " + missing, missing.isEmpty());
   }
@@ -38,9 +39,9 @@ public class InteractableLayoutTest extends TestCase {
   }
 
   public void testPlacementHelpersKeepTheOtherValues() {
-    final Placement placement = Placement.place(InteractableType.CRATE, 1f, 2f)
+    final Placement placement = Placement.place(CourseModel.CRATE, 1f, 2f)
         .raisedTo(3f)
         .turnedTo(180f);
-    assertEquals(new Placement(InteractableType.CRATE, 1f, 3f, 2f, (float) Math.PI), placement);
+    assertEquals(new Placement(CourseModel.CRATE, 1f, 3f, 2f, (float) Math.PI), placement);
   }
 }
