@@ -149,8 +149,8 @@ Current state:
 - Keep logic that can be tested without a display in small package-private methods marked
   `/* default */` (required by PMD), and cover it in `src/test`. Code that needs an app
   state is tested through `Headless`. `Gamebase`, `PlayerState`, `ThirdPersonCamera`,
-  `MenuScreen` and `MenuView` are excluded from coverage because they need a real window, mouse
-  or keyboard.
+  `MenuScreen`, `MenuView` and `GlfwGamepads` are excluded from coverage because they need a real
+  window, mouse, keyboard or controller.
 - Key bindings use physical key positions: `KeyInput.KEY_W` is the Z key on an AZERTY keyboard;
   the menus show each key's name in the player's own layout.
 - Read input through actions, never raw keys: add a `GameAction` with its default bindings and
