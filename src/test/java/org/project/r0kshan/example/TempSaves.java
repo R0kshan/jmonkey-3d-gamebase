@@ -1,12 +1,12 @@
-package org.project.r0kshan.save;
+package org.project.r0kshan.example;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.stream.Stream;
-import org.project.r0kshan.example.SaveGame;
-import org.project.r0kshan.example.SaveGameFormat;
+import org.project.r0kshan.save.SaveSlots;
+import org.project.r0kshan.save.StepClock;
 
 /** Save slots of the game in a temporary folder, deleted by {@link #delete()}. */
 public final class TempSaves {

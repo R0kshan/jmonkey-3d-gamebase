@@ -23,7 +23,7 @@ public class SceneStateTest extends TestCase {
   protected void setUp() {
     game = Headless.launch();
     app = game.app();
-    scene = new SceneState(settings);
+    scene = new SceneState(settings, "Materials/GrassGround.j3m");
   }
 
   @Override
@@ -81,7 +81,7 @@ public class SceneStateTest extends TestCase {
   public void testWorldCastsShadowsOnTheGround() {
     showScene(HIGH);
     assertEquals("CastAndReceive Receive", game.call(() -> app.getRootNode().getShadowMode()
-        + " " + app.getRootNode().getChild("GrassGround").getShadowMode()));
+        + " " + app.getRootNode().getChild("Ground").getShadowMode()));
   }
 
   private void leaveScene() {

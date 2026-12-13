@@ -6,10 +6,10 @@ import com.jme3.input.event.KeyInputEvent;
 import com.jme3.system.AppSettings;
 import java.util.concurrent.atomic.AtomicInteger;
 import junit.framework.TestCase;
-import org.project.r0kshan.example.GameAction;
-import org.project.r0kshan.example.GameControls;
 import org.project.r0kshan.input.ControlBindings;
+import org.project.r0kshan.input.Controls;
 import org.project.r0kshan.input.Gamepads;
+import org.project.r0kshan.input.TestAction;
 import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
@@ -19,11 +19,11 @@ public class SettingsPagesTest extends TestCase {
   private final AppSettings settings = Setting.defaults();
   private final AtomicInteger saves = new AtomicInteger();
   private final RecordingApp app = new RecordingApp();
-  private final GameControls controls =
-      new GameControls(new ControlBindings<>(GameAction.class), Gamepads.NONE);
+  private final Controls<TestAction> controls = new Controls<>(
+      new ControlBindings<>(TestAction.class), TestAction.class, Gamepads.NONE);
   private final MenuScreen menu = new MenuScreen();
-  private final SettingsPages pages = new SettingsPages(app, settings, menu,
-      changed -> saves.incrementAndGet(), controls);
+  private final SettingsPages<TestAction> pages = new SettingsPages<>(app, settings, menu,
+      changed -> saves.incrementAndGet(), controls, TestAction.class);
 
   /** Records what the settings menu asks of the app instead of opening a window. */
   private static final class RecordingApp extends SimpleApplication {
@@ -144,7 +144,7 @@ public class SettingsPagesTest extends TestCase {
 
   public void testControlsPageOffersLookSettingsAndBindingsPerGroup() {
     assertEquals("Mouse sensitivity, Gamepad look speed, Stick dead zone, Invert vertical look, "
-        + "Gameplay bindings, Menu bindings, Back",
+        + "Play bindings, Menu bindings, Back",
         String.join(", ", pages.controlsPage().items().stream().map(MenuItem::label).toList()));
   }
 
@@ -155,13 +155,13 @@ public class SettingsPagesTest extends TestCase {
         + saves.get());
   }
 
-  public void testLookAndMenuActionsCanBeRebound() {
-    row(pages.controlsPage(), "Gameplay bindings").press(true);
-    final boolean look = menu.getPage().items().stream()
-        .anyMatch(item -> item.label().equals("Look up"));
+  public void testEachGroupListsItsRebindableActions() {
+    row(pages.controlsPage(), "Play bindings").press(true);
+    final String play = String.join(", ",
+        menu.getPage().items().stream().map(MenuItem::label).toList());
     row(pages.controlsPage(), "Menu bindings").press(true);
-    assertEquals("true Up, Down, Previous value, Next value, Confirm, Go back, Reset to defaults,"
-        + " Back", look + " " + String.join(", ",
+    assertEquals("Jump, Fire, Walk, Reset to defaults, Back | Choose, Reset to defaults, Back",
+        play + " | " + String.join(", ",
         menu.getPage().items().stream().map(MenuItem::label).toList()));
   }
 
@@ -176,7 +176,7 @@ public class SettingsPagesTest extends TestCase {
   }
 
   public void testRebindingFromTheMenuIsSavedInTheSettings() {
-    row(pages.controlsPage(), "Gameplay bindings").press(true);
+    row(pages.controlsPage(), "Play bindings").press(true);
     row(menu.getPage(), "Jump").press(true);
     controls.getRawInput().onKeyEvent(new KeyInputEvent(KeyInput.KEY_J, 'j', true, false));
     controls.update(0f);

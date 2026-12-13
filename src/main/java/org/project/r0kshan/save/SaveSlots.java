@@ -45,10 +45,14 @@ public class SaveSlots<T> {
     this.clock = clock;
   }
 
-  /** The slots in the user's jME storage folder, shared by every run of the game. */
-  public static <T> SaveSlots<T> inUserStorage(final SaveFormat<T> format) {
+  /**
+   * The slots of this game in the user's jME storage folder, under the game's name, shared by
+   * every run of the game.
+   */
+  public static <T> SaveSlots<T> inUserStorage(final String gameName,
+      final SaveFormat<T> format) {
     return new SaveSlots<>(JmeSystem.getStorageFolder().toPath()
-        .resolve("Gamebase").resolve("saves"), format, Clock.systemDefaultZone());
+        .resolve(gameName).resolve("saves"), format, Clock.systemDefaultZone());
   }
 
   /** Every readable slot, the most recently saved first. */

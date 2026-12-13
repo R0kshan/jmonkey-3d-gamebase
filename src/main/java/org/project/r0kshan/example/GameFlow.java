@@ -21,7 +21,6 @@ import org.project.r0kshan.save.SaveSlot;
 import org.project.r0kshan.save.SaveSlotMenu;
 import org.project.r0kshan.save.SaveSlots;
 import org.project.r0kshan.settings.SettingsPages;
-import org.project.r0kshan.settings.SettingsStore;
 
 /**
  * Moves between the main menu, the game and the pause menu: Escape pauses the game, and goes back
@@ -41,7 +40,7 @@ public final class GameFlow {
   private final AppSettings settings;
   private final SaveSlots<SaveGame> saves;
   private final MenuScreen menu;
-  private final SettingsPages settingsPages;
+  private final SettingsPages<GameAction> settingsPages;
   private final SaveSlotMenu<SaveGame> loadMenu;
   private OptionalInt slot = OptionalInt.empty();
   private boolean savedSincePause;
@@ -55,7 +54,8 @@ public final class GameFlow {
     this.saves = saves;
     this.menu = menu;
     this.settingsPages =
-        new SettingsPages(app, settings, menu, SettingsStore::save, controls);
+        new SettingsPages<>(app, settings, menu, Gamebase.SETTINGS::save, controls,
+            GameAction.class);
     final Set<Integer> collectibles =
         Placement.collectibleIndices(CourseLayout.layout());
     // Counts only real collectibles, as loading the game does

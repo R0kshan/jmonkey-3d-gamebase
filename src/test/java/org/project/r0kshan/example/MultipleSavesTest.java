@@ -14,7 +14,6 @@ import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
 import org.project.r0kshan.save.SaveSlot;
 import org.project.r0kshan.save.SaveSlots;
-import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;
 
 /**
@@ -39,7 +38,7 @@ public class MultipleSavesTest extends TestCase {
       new SaveGame(10f, 0f, 10f, 0f, -1f, Set.of(COLLECTIBLES.get(1), COLLECTIBLES.get(2))),
       new SaveGame(-3f, 0f, -12f, -1f, 0f, Set.of()));
 
-  private Headless<Headless.EmptyApp> game;
+  private Headless<ExampleApp> game;
   private TempSaves temp;
   private SaveSlots<SaveGame> saves;
   private MenuScreen menu;
@@ -52,7 +51,7 @@ public class MultipleSavesTest extends TestCase {
     for (final SaveGame saved : GAMES) {
       saves.saveNew(saved);
     }
-    game = Headless.launch();
+    game = ExampleApp.launch();
     menu = new MenuScreen();
     flow = new GameFlow(game.app(), Setting.defaults(), saves, menu, game.app().controls());
     game.run(() -> {

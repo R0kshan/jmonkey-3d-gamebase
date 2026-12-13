@@ -20,6 +20,10 @@ import org.project.r0kshan.settings.SettingsStore;
 
 /** A minimal world with physics, a climbing character and interactables, behind a main menu. */
 public class Gamebase extends SimpleApplication {
+  /** The game's name: its window title, and where its settings and saves are kept. */
+  public static final String NAME = "Gamebase";
+  /** Where the game keeps its settings. */
+  public static final SettingsStore SETTINGS = new SettingsStore(NAME);
   private static final String ASSETS_ROOT = "assets";
   private static final String ASYNC_GLFW = "glfw_async";
   private static final int FULL_STATS = 2;
@@ -38,7 +42,7 @@ public class Gamebase extends SimpleApplication {
     if (System.getProperty("os.name").startsWith("Mac")) {
       Configuration.GLFW_LIBRARY_NAME.set(ASYNC_GLFW);
     }
-    final AppSettings settings = SettingsStore.load();
+    final AppSettings settings = SETTINGS.load();
     final Gamebase app = new Gamebase(settings);
     app.setSettings(settings);
     app.setShowSettings(false);
@@ -57,7 +61,7 @@ public class Gamebase extends SimpleApplication {
     final MenuScreen menu = new MenuScreen(Sound.CLICK);
     final SoundState sounds = new SoundState(liveSettings, Music.MENU);
     stateManager.attachAll(controls, sounds, menu, disabledProfiler());
-    new GameFlow(this, liveSettings, SaveSlots.inUserStorage(new SaveGameFormat()), menu,
+    new GameFlow(this, liveSettings, SaveSlots.inUserStorage(NAME, new SaveGameFormat()), menu,
         controls).start();
   }
 

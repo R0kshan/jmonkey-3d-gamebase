@@ -5,7 +5,7 @@ import com.jme3.system.AppSettings;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import org.project.r0kshan.example.GameAction;
+import org.project.r0kshan.input.ControlAction;
 import org.project.r0kshan.input.Controls;
 import org.project.r0kshan.menu.MenuButton;
 import org.project.r0kshan.menu.MenuChoice;
@@ -14,10 +14,12 @@ import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
 
 /**
- * The settings menu. Audio changes are heard at once; graphics changes wait for Apply, which
- * restarts the window when a display option changed.
+ * The settings menu of any game. Audio changes are heard at once; graphics changes wait for Apply,
+ * which restarts the window when a display option changed.
+ *
+ * @param <A> the game's actions
  */
-public class SettingsPages {
+public class SettingsPages<A extends Enum<A> & ControlAction> {
   private static final List<Setting> GRAPHICS = List.of(Setting.RESOLUTION,
       Setting.DISPLAY_MODE, Setting.VSYNC, Setting.FRAME_LIMIT, Setting.ANTI_ALIASING,
       Setting.SHADOWS, Setting.OVERLAY);
@@ -31,19 +33,19 @@ public class SettingsPages {
   private final AppSettings settings;
   private final MenuScreen menu;
   private final Consumer<AppSettings> store;
-  private final BindingsPage<GameAction> bindingsPage;
+  private final BindingsPage<A> bindingsPage;
 
   /**
-   * Creates the pages, changing these live settings of the app and these controls, and keeping
-   * them in the store.
+   * Creates the pages, changing these live settings of the app and these controls of the game's
+   * actions, and keeping them in the store.
    */
   public SettingsPages(final Application app, final AppSettings settings, final MenuScreen menu,
-      final Consumer<AppSettings> store, final Controls<GameAction> controls) {
+      final Consumer<AppSettings> store, final Controls<A> controls, final Class<A> actions) {
     this.app = app;
     this.settings = settings;
     this.menu = menu;
     this.store = store;
-    this.bindingsPage = new BindingsPage<>(menu, controls, GameAction.class,
+    this.bindingsPage = new BindingsPage<>(menu, controls, actions,
         code -> app.getInputManager().getKeyName(code), () -> {
           controls.getBindings().save(settings);
           store.accept(settings);

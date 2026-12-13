@@ -23,11 +23,10 @@ import com.jme3.texture.Texture;
 import java.util.List;
 import org.project.r0kshan.settings.Setting;
 
-/** The grass ground, the lights, and the sun's shadows at the quality chosen in the settings. */
+/** A textured ground, the lights, and the sun's shadows at the quality chosen in the settings. */
 public class SceneState extends BaseAppState {
   private static final float GROUND_SIZE = 100f;
-  private static final float GRASS_REPEATS = 10f;
-  private static final String GRASS_MATERIAL = "Materials/GrassGround.j3m";
+  private static final float TEXTURE_REPEATS = 10f;
   private static final float SUN_LEVEL = 1.2f;
   private static final float AMBIENT_LEVEL = 0.3f;
   private static final float PBR_FILL_LEVEL = 0.45f;
@@ -38,6 +37,7 @@ public class SceneState extends BaseAppState {
   private static final int[] SHADOW_SPLITS = {0, 2, 3};
 
   private final AppSettings settings;
+  private final String groundMaterial;
   private Geometry ground;
   private DirectionalLight sun;
   private List<Light> lights;
@@ -45,28 +45,33 @@ public class SceneState extends BaseAppState {
       new DirectionalLightShadowRenderer[SHADOW_MAP_SIZES.length];
   private int shadowQuality;
 
-  /** Creates the state, following the shadow quality in these settings as it changes. */
-  public SceneState(final AppSettings settings) {
+  /**
+   * Creates the scene with a ground of this material, its diffuse map tiled, following the shadow
+   * quality in these settings as it changes.
+   */
+  public SceneState(final AppSettings settings, final String groundMaterial) {
     super();
     this.settings = settings;
+    this.groundMaterial = groundMaterial;
   }
 
   @Override
   protected void initialize(final Application app) {
-    ground = createGround(app);
+    ground = createGround(app, groundMaterial);
     ground.setShadowMode(RenderQueue.ShadowMode.Receive);
     sun = directional(SUN_FROM, SUN_LEVEL);
     lights = List.of(sun, new AmbientLight(ColorRGBA.White.mult(AMBIENT_LEVEL)),
         directional(PBR_FILL_FROM, PBR_FILL_LEVEL));
   }
 
-  private static Geometry createGround(final Application app) {
+  private static Geometry createGround(final Application app,
+      final String groundMaterial) {
     final Quad quad = new Quad(GROUND_SIZE, GROUND_SIZE);
-    quad.scaleTextureCoordinates(new Vector2f(GRASS_REPEATS, GRASS_REPEATS));
-    final Material grass = app.getAssetManager().loadMaterial(GRASS_MATERIAL);
-    grass.getTextureParam("DiffuseMap").getTextureValue().setWrap(Texture.WrapMode.Repeat);
-    final Geometry geometry = new Geometry("GrassGround", quad);
-    geometry.setMaterial(grass);
+    quad.scaleTextureCoordinates(new Vector2f(TEXTURE_REPEATS, TEXTURE_REPEATS));
+    final Material material = app.getAssetManager().loadMaterial(groundMaterial);
+    material.getTextureParam("DiffuseMap").getTextureValue().setWrap(Texture.WrapMode.Repeat);
+    final Geometry geometry = new Geometry("Ground", quad);
+    geometry.setMaterial(material);
     geometry.rotate(-FastMath.HALF_PI, 0, 0);
     geometry.setLocalTranslation(-GROUND_SIZE / 2, 0, GROUND_SIZE / 2);
     return geometry;

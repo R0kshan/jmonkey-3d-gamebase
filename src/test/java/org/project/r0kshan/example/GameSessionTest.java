@@ -19,7 +19,6 @@ import org.project.r0kshan.interactables.InteractableKind;
 import org.project.r0kshan.interactables.Placement;
 import org.project.r0kshan.interaction.InteractionControl;
 import org.project.r0kshan.player.PlayerState;
-import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;
 
 /** Plays real games without a window: what a save records, and what loading one restores. */
@@ -28,13 +27,13 @@ public class GameSessionTest extends TestCase {
   private static final float CLOSE = 0.05f;
   private static final SaveGame SAVED = new SaveGame(3f, 0f, -2f, -1f, 0f, Set.of());
 
-  private Headless<Headless.EmptyApp> game;
-  private Headless.EmptyApp app;
+  private Headless<ExampleApp> game;
+  private ExampleApp app;
   private GameSession session;
 
   @Override
   protected void setUp() {
-    game = Headless.launch();
+    game = ExampleApp.launch();
     app = game.app();
   }
 

@@ -11,7 +11,6 @@ import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
 import org.project.r0kshan.save.SaveSlots;
-import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;
 
 /** The menu buttons that start, pause, save, leave and load a game, pressed in a running app. */
@@ -19,7 +18,7 @@ public class GameFlowPlayTest extends TestCase {
   private static final int SETTLE_FRAMES = 5;
   private static final SaveGame SAVED = new SaveGame(4f, 0f, 1f, 0f, -1f, Set.of());
 
-  private Headless<Headless.EmptyApp> game;
+  private Headless<ExampleApp> game;
   private TempSaves temp;
   private SaveSlots<SaveGame> saves;
   private MenuScreen menu;
@@ -30,7 +29,7 @@ public class GameFlowPlayTest extends TestCase {
   protected void setUp() throws IOException {
     temp = new TempSaves();
     saves = temp.slots();
-    game = Headless.launch();
+    game = ExampleApp.launch();
     menu = new MenuScreen();
     flow = new GameFlow(game.app(), Setting.defaults(), saves, menu, game.app().controls());
     sounds = new SoundState(Setting.defaults(), Music.MENU);

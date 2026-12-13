@@ -31,6 +31,7 @@ import org.project.r0kshan.scene.SceneState;
  */
 public final class GameSession extends BaseAppState {
   private static final String CHARACTER = "Models/Mannequin/Mannequin.glb";
+  private static final String GROUND = "Materials/GrassGround.j3m";
 
   private final AppSettings settings;
   private final Vector3f startFeet;
@@ -80,7 +81,7 @@ public final class GameSession extends BaseAppState {
         () -> controls.getBindings().describe(GameAction.INTERACT,
             app.getInputManager()::getKeyName));
     interacting = controls.onPress(GameAction.INTERACT, interactions::interact);
-    parts = List.of(physics, new PhysicsWorldState(), new SceneState(settings), player,
+    parts = List.of(physics, new PhysicsWorldState(), new SceneState(settings, GROUND), player,
         interactables, interactions);
     parts.forEach(getStateManager()::attach);
   }

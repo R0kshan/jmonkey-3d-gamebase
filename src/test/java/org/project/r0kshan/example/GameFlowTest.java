@@ -9,7 +9,6 @@ import org.project.r0kshan.input.Gamepads;
 import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuScreen;
 import org.project.r0kshan.save.SaveSlots;
-import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;
 
 public class GameFlowTest extends TestCase {
