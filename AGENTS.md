@@ -113,7 +113,11 @@ Current state:
 - `src/main/java/org/project/r0kshan/climb/`: climbing: which objects are climbable
   (`Climbable`), finding ledges and climbing walls with physics rays (`LedgeFinder`, `Ledge`,
   `LedgeReach`, `WallFinder`, `WallSpot`), and the control that hangs, shimmies and climbs
-  (`ClimbControl`, `ClimbPhase`, `ClimbPath`).
+  (`ClimbControl`, `ClimbPhase`, `ClimbPath`), one `ClimbState` per phase (`NotClimbing`,
+  `Hanging`, `ClimbingUp`, `OnWall`) moving the `Climber`.
+- `src/main/java/org/project/r0kshan/statemachine/`: a state machine for any game (`State`,
+  `StateMachine`): each state runs a frame and returns the state to switch to, with enter and
+  exit hooks. Give a character or enemy with phases one state class per phase.
 - `src/main/java/org/project/r0kshan/interactables/`: the physics test interactables: their types
   and bodies (`InteractableType`), where they go (`InteractableLayout`), how they are built
   (`InteractableFactory`), pickups (`CollectibleControl`) and the app state that places them
