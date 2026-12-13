@@ -15,10 +15,13 @@ public class ClimbControl extends AbstractControl {
   private final Climber climber;
   private final StateMachine<ClimbState> states;
 
-  /** Creates the control, reading the player's climbing controls from input each frame. */
-  public ClimbControl(final Supplier<ClimbInput> input) {
+  /**
+   * Creates the control, climbing with these settings, reading the player's climbing controls from
+   * input each frame.
+   */
+  public ClimbControl(final Supplier<ClimbInput> input, final ClimbSettings settings) {
     super();
-    this.climber = new Climber(input);
+    this.climber = new Climber(input, settings);
     this.states = new StateMachine<>(NotClimbing.ready(climber));
   }
 

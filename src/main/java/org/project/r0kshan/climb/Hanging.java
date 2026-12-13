@@ -5,8 +5,6 @@ import java.util.Optional;
 
 /** Hanging from a ledge: shimmies along it sideways, drops, or pulls up with the jump key. */
 final class Hanging implements ClimbState {
-  private static final float SHIMMY_SPEED = 1.2f;
-
   private final Climber climber;
   private Ledge ledge;
   private ClimbPhase phase = ClimbPhase.HANGING;
@@ -39,7 +37,7 @@ final class Hanging implements ClimbState {
     } else if (controls.sideways() == 0) {
       phase = ClimbPhase.HANGING;
     } else {
-      shimmy(Math.signum(controls.sideways()) * SHIMMY_SPEED * tpf);
+      shimmy(Math.signum(controls.sideways()) * climber.getSettings().shimmySpeed() * tpf);
     }
     return next;
   }

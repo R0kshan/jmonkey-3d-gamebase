@@ -5,6 +5,7 @@ import com.jme3.bullet.control.BetterCharacterControl;
 import com.jme3.math.Quaternion;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
@@ -15,12 +16,18 @@ final class Climber {
   private static final float DROP_CLEARANCE = 0.15f;
 
   private final Supplier<ClimbInput> input;
+  private final ClimbSettings settings;
   private final Vector3f facing = new Vector3f(Vector3f.UNIT_Z);
   private Spatial spatial;
   private BetterCharacterControl body;
 
-  /* default */ Climber(final Supplier<ClimbInput> input) {
+  /* default */ Climber(final Supplier<ClimbInput> input, final ClimbSettings settings) {
     this.input = input;
+    this.settings = settings;
+  }
+
+  /* default */ ClimbSettings getSettings() {
+    return settings;
   }
 
   /* default */ void attach(final Spatial character) {
@@ -34,6 +41,11 @@ final class Climber {
 
   /* default */ ClimbInput getInput() {
     return input.get();
+  }
+
+  /** The ledge ahead of these feet, looking that way, within the character's reach. */
+  /* default */ Optional<Ledge> ledgeAhead(final Vector3f feet, final Vector3f view) {
+    return LedgeFinder.find(getSpace(), feet, view, settings.grabHeight());
   }
 
   /* default */ PhysicsSpace getSpace() {

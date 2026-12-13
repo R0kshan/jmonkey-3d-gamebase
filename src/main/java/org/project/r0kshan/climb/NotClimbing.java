@@ -9,7 +9,6 @@ import java.util.Optional;
  * running at a climbing wall holds on to it. Not right after letting go, or it would grab again.
  */
 final class NotClimbing implements ClimbState {
-  private static final float REGRAB_DELAY = 0.6f;
   private static final float AIR_GRAB_DROP = 0.5f;
 
   private final Climber climber;
@@ -26,7 +25,7 @@ final class NotClimbing implements ClimbState {
 
   /* default */ static NotClimbing landingAt(final Climber climber, final Vector3f position) {
     climber.moveTo(position);
-    return new NotClimbing(climber, REGRAB_DELAY);
+    return new NotClimbing(climber, climber.getSettings().regrabDelay());
   }
 
   @Override
@@ -54,8 +53,9 @@ final class NotClimbing implements ClimbState {
     final Vector3f feet = climber.getPosition();
     final PhysicsSpace space = climber.getSpace();
     final Vector3f view = climber.getView();
-    final Optional<Ledge> ahead = LedgeFinder.find(space, feet, view);
-    final LedgeReach reach = ahead.map(found -> LedgeReach.forHeight(found.top() - feet.y))
+    final Optional<Ledge> ahead = climber.ledgeAhead(feet, view);
+    final ClimbSettings settings = climber.getSettings();
+    final LedgeReach reach = ahead.map(found -> settings.reachFor(found.top() - feet.y))
         .orElse(LedgeReach.NONE);
     final ClimbState next;
     if (reach == LedgeReach.GRAB) {

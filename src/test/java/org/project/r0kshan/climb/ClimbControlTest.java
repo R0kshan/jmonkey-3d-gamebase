@@ -31,6 +31,7 @@ public class ClimbControlTest extends TestCase {
   private AssetManager assets;
   private BetterCharacterControl body;
   private ClimbControl climb;
+  private ClimbSettings settings = ClimbSettings.DEFAULT;
 
   @Override
   protected void setUp() {
@@ -54,7 +55,7 @@ public class ClimbControlTest extends TestCase {
     body.getRigidBody().setFriction(0f);
     character.addControl(body);
     body.setViewDirection(new Vector3f(0f, 0f, -1f));
-    climb = new ClimbControl(input::get);
+    climb = new ClimbControl(input::get, settings);
     character.addControl(climb);
     space.addAll(world);
   }
@@ -79,6 +80,25 @@ public class ClimbControlTest extends TestCase {
     run(1.5f);
     assertEquals(ClimbPhase.HANGING, climb.getPhase());
     assertEquals(1.3f, feet().z, TOLERANCE);
+  }
+
+  public void testAShorterReachCannotGrabAHeadHighLedge() {
+    settings = new ClimbSettings(1.2f, 0.8f, 1f, 0.6f, 0.5f, 1.3f, 1.8f);
+    standBefore(ClimbTestModel.CLIMB_BLOCK, 3f);
+    input.set(FORWARD);
+    run(1.5f);
+    assertEquals(ClimbPhase.NONE, climb.getPhase());
+  }
+
+  public void testASlowerClimbUpTakesLonger() {
+    settings = new ClimbSettings(1.2f, 0.8f, 3f, 0.6f, 0.5f, 1.3f, 2.3f);
+    standBefore(ClimbTestModel.CLIMB_BLOCK, 3f);
+    input.set(FORWARD);
+    run(1.5f);
+    input.set(IDLE);
+    climb.jump();
+    run(2f);
+    assertEquals(ClimbPhase.CLIMBING_UP, climb.getPhase());
   }
 
   public void testClimbUpEndsStandingOnTop() {

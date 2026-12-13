@@ -9,7 +9,6 @@ import java.util.Optional;
  * bottom, pulls up at the top, and lets go with the jump key.
  */
 final class OnWall implements ClimbState {
-  private static final float CLIMB_SPEED = 0.8f;
   private static final float FACING_BLEND = 0.15f;
 
   private final Climber climber;
@@ -44,7 +43,8 @@ final class OnWall implements ClimbState {
     final Vector3f facing = climber.getFacing();
     final Vector3f move = Vector3f.UNIT_Y.mult(controls.vertical())
         .addLocal(Vector3f.UNIT_Y.cross(facing).multLocal(controls.sideways()));
-    final Vector3f next = feet.add(move.normalize().multLocal(CLIMB_SPEED * tpf));
+    final float step = climber.getSettings().wallClimbSpeed() * tpf;
+    final Vector3f next = feet.add(move.normalize().multLocal(step));
     final Optional<WallSpot> spot = WallFinder.find(space, next, facing);
     ClimbState state = this;
     if (move.lengthSquared() == 0) {
@@ -57,7 +57,7 @@ final class OnWall implements ClimbState {
       phase = controls.vertical() < 0 ? ClimbPhase.WALL_DESCENDING : ClimbPhase.WALL_CLIMBING;
     } else {
       phase = ClimbPhase.WALL_HOLDING;
-      state = LedgeFinder.find(space, feet, facing)
+      state = climber.ledgeAhead(feet, facing)
           .filter(top -> controls.vertical() > 0 && LedgeFinder.hasRoomOnTop(space, top))
           .<ClimbState>map(top -> new ClimbingUp(climber, top)).orElse(this);
     }

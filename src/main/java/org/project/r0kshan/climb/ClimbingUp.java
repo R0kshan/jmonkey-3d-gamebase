@@ -9,7 +9,8 @@ final class ClimbingUp implements ClimbState {
   /* default */ ClimbingUp(final Climber climber, final Ledge ledge) {
     this.climber = climber;
     this.ledge = ledge;
-    this.path = new ClimbPath(climber.getPosition(), ledge.standPosition());
+    this.path = new ClimbPath(climber.getPosition(), ledge.standPosition(),
+        climber.getSettings().climbUpSeconds());
   }
 
   @Override

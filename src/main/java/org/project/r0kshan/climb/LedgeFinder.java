@@ -28,10 +28,10 @@ public final class LedgeFinder {
 
   /** Looks for a ledge right in front of the character, at any height it could reach. */
   public static Optional<Ledge> find(final PhysicsSpace space, final Vector3f feet,
-      final Vector3f facing) {
+      final Vector3f facing, final float grabHeight) {
     final Vector3f ahead = new Vector3f(facing.x, 0, facing.z).normalizeLocal();
     final Vector3f probe = feet.add(ahead.mult(TOP_PROBE_AHEAD));
-    final Vector3f above = probe.add(0, LedgeReach.GRAB_MAX + PROBE_MARGIN, 0);
+    final Vector3f above = probe.add(0, grabHeight + PROBE_MARGIN, 0);
     return closest(space, above, probe, Climbable::isClimbable,
         normal -> normal.y > MIN_TOP_NORMAL_Y)
         .map(hit -> pointAlong(above, probe, hit.getHitFraction()))
@@ -54,7 +54,7 @@ public final class LedgeFinder {
   /** The same ledge further along, for shimmying; empty past its end. */
   public static Optional<Ledge> along(final PhysicsSpace space, final Ledge ledge,
       final Vector3f feet) {
-    return find(space, feet, ledge.facing())
+    return find(space, feet, ledge.facing(), ledge.top() - feet.y + SAME_HEIGHT)
         .filter(found -> Math.abs(found.top() - ledge.top()) < SAME_HEIGHT);
   }
 

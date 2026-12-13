@@ -63,7 +63,7 @@ public class PlayerState extends BaseAppState {
         input.isMoving(), input.isSprinting(), isPushing(), secondsInAir), model);
     body = new BetterCharacterControl(size.capsuleRadius(), size.capsuleHeight(), size.mass());
     groundFriction = body.getRigidBody().getFriction();
-    climb = new ClimbControl(input::climbInput);
+    climb = new ClimbControl(input::climbInput, size.climbing());
     character.addControl(animation);
     character.addControl(body);
     character.addControl(climb);

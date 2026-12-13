@@ -32,10 +32,10 @@ public class LedgeTest extends TestCase {
   }
 
   public void testReachDependsOnTheLedgeHeight() {
-    assertEquals("a step", LedgeReach.NONE, LedgeReach.forHeight(0.3f));
-    assertEquals("waist high", LedgeReach.CLIMB_ONTO, LedgeReach.forHeight(1.2f));
-    assertEquals("head high", LedgeReach.GRAB, LedgeReach.forHeight(2f));
-    assertEquals("out of reach", LedgeReach.NONE, LedgeReach.forHeight(2.5f));
+    assertEquals("a step", LedgeReach.NONE, ClimbSettings.DEFAULT.reachFor(0.3f));
+    assertEquals("waist high", LedgeReach.CLIMB_ONTO, ClimbSettings.DEFAULT.reachFor(1.2f));
+    assertEquals("head high", LedgeReach.GRAB, ClimbSettings.DEFAULT.reachFor(2f));
+    assertEquals("out of reach", LedgeReach.NONE, ClimbSettings.DEFAULT.reachFor(2.5f));
   }
 
   public void testClimbPathRisesBeforeMovingOverTheEdge() {
