@@ -1,4 +1,4 @@
-package org.project.r0kshan;
+package org.project.r0kshan.example;
 
 import com.jme3.app.DebugKeysAppState;
 import com.jme3.app.DetailedProfilerState;
@@ -14,7 +14,6 @@ import org.project.r0kshan.input.ControlBindings;
 import org.project.r0kshan.input.Gamepads;
 import org.project.r0kshan.input.GlfwGamepads;
 import org.project.r0kshan.menu.MenuScreen;
-import org.project.r0kshan.save.SaveGameFormat;
 import org.project.r0kshan.save.SaveSlots;
 import org.project.r0kshan.settings.Setting;
 import org.project.r0kshan.settings.SettingsStore;

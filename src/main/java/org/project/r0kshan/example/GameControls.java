@@ -1,4 +1,4 @@
-package org.project.r0kshan;
+package org.project.r0kshan.example;
 
 import org.project.r0kshan.input.ControlBindings;
 import org.project.r0kshan.input.Controls;

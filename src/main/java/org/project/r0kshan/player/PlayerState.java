@@ -12,13 +12,13 @@ import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
 import com.jme3.system.AppSettings;
 import java.util.Optional;
-import org.project.r0kshan.GameAction;
-import org.project.r0kshan.GameControls;
 import org.project.r0kshan.audio.Sound;
 import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.character.CharacterAnimationControl;
 import org.project.r0kshan.character.Motion;
 import org.project.r0kshan.climb.ClimbControl;
+import org.project.r0kshan.example.GameAction;
+import org.project.r0kshan.example.GameControls;
 import org.project.r0kshan.input.Subscription;
 
 /**

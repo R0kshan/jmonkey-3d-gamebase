@@ -1,9 +1,10 @@
-package org.project.r0kshan.save;
+package org.project.r0kshan.example;
 
 import java.util.Arrays;
 import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.project.r0kshan.save.SaveFormat;
 
 /** Writes a {@link SaveGame} as text properties, and checks it when reading it back. */
 public class SaveGameFormat implements SaveFormat<SaveGame> {

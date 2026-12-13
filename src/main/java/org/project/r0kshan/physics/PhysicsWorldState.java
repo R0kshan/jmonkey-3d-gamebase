@@ -1,4 +1,4 @@
-package org.project.r0kshan;
+package org.project.r0kshan.physics;
 
 import com.jme3.app.Application;
 import com.jme3.app.state.BaseAppState;

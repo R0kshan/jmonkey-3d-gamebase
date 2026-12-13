@@ -12,6 +12,8 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import org.project.r0kshan.example.GameAction;
+import org.project.r0kshan.example.GameControls;
 import org.project.r0kshan.input.ControlBindings;
 import org.project.r0kshan.input.Gamepads;
 

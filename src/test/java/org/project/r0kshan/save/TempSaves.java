@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.stream.Stream;
+import org.project.r0kshan.example.SaveGame;
+import org.project.r0kshan.example.SaveGameFormat;
 
 /** Save slots of the game in a temporary folder, deleted by {@link #delete()}. */
 public final class TempSaves {

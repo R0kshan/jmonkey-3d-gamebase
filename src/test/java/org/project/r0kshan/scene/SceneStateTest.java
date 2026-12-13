@@ -1,10 +1,11 @@
-package org.project.r0kshan;
+package org.project.r0kshan.scene;
 
 import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.shadow.DirectionalLightShadowRenderer;
 import com.jme3.system.AppSettings;
 import java.util.List;
 import junit.framework.TestCase;
+import org.project.r0kshan.Headless;
 import org.project.r0kshan.settings.Setting;
 
 /** The shadow setting adds, swaps and removes the sun's shadows. */

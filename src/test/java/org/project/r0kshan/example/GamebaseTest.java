@@ -1,8 +1,9 @@
-package org.project.r0kshan;
+package org.project.r0kshan.example;
 
 import com.jme3.app.StatsAppState;
 import com.jme3.system.AppSettings;
 import junit.framework.TestCase;
+import org.project.r0kshan.Headless;
 import org.project.r0kshan.menu.MenuScreen;
 import org.project.r0kshan.settings.Setting;
 

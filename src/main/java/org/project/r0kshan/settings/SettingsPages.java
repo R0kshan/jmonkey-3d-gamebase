@@ -5,7 +5,7 @@ import com.jme3.system.AppSettings;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import org.project.r0kshan.GameAction;
+import org.project.r0kshan.example.GameAction;
 import org.project.r0kshan.input.Controls;
 import org.project.r0kshan.menu.MenuButton;
 import org.project.r0kshan.menu.MenuChoice;

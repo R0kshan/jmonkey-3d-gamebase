@@ -2,8 +2,8 @@ package org.project.r0kshan.player;
 
 import com.jme3.math.Vector3f;
 import com.jme3.system.AppSettings;
-import org.project.r0kshan.GameAction;
 import org.project.r0kshan.climb.ClimbInput;
+import org.project.r0kshan.example.GameAction;
 import org.project.r0kshan.input.Controls;
 import org.project.r0kshan.settings.Setting;
 

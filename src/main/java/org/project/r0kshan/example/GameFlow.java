@@ -1,4 +1,4 @@
-package org.project.r0kshan;
+package org.project.r0kshan.example;
 
 import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.AppStateManager;
@@ -18,7 +18,6 @@ import org.project.r0kshan.menu.MenuButton;
 import org.project.r0kshan.menu.MenuCommand;
 import org.project.r0kshan.menu.MenuPage;
 import org.project.r0kshan.menu.MenuScreen;
-import org.project.r0kshan.save.SaveGame;
 import org.project.r0kshan.save.SaveSlot;
 import org.project.r0kshan.save.SaveSlotMenu;
 import org.project.r0kshan.save.SaveSlots;

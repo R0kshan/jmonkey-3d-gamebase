@@ -1,4 +1,4 @@
-package org.project.r0kshan;
+package org.project.r0kshan.example;
 
 import com.jme3.math.Vector3f;
 import java.io.IOException;
@@ -8,7 +8,6 @@ import org.project.r0kshan.input.ControlBindings;
 import org.project.r0kshan.input.Gamepads;
 import org.project.r0kshan.menu.MenuItem;
 import org.project.r0kshan.menu.MenuScreen;
-import org.project.r0kshan.save.SaveGame;
 import org.project.r0kshan.save.SaveSlots;
 import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;

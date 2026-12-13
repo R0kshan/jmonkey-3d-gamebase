@@ -1,4 +1,4 @@
-package org.project.r0kshan;
+package org.project.r0kshan.example;
 
 import com.jme3.bullet.BulletAppState;
 import com.jme3.font.BitmapText;
@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import junit.framework.TestCase;
+import org.project.r0kshan.Headless;
 import org.project.r0kshan.interactables.CollectibleControl;
 import org.project.r0kshan.interactables.InteractableKind;
 import org.project.r0kshan.interactables.InteractableLayout;
@@ -20,7 +21,6 @@ import org.project.r0kshan.interactables.InteractableType;
 import org.project.r0kshan.interactables.Placement;
 import org.project.r0kshan.interaction.InteractionControl;
 import org.project.r0kshan.player.PlayerState;
-import org.project.r0kshan.save.SaveGame;
 import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;
 

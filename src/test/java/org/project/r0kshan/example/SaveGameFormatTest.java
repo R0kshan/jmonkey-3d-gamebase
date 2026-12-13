@@ -1,4 +1,4 @@
-package org.project.r0kshan.save;
+package org.project.r0kshan.example;
 
 import com.jme3.math.Vector3f;
 import java.io.IOException;

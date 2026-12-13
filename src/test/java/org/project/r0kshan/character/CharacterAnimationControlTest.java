@@ -4,8 +4,8 @@ import com.jme3.anim.AnimComposer;
 import com.jme3.scene.Spatial;
 import java.util.concurrent.atomic.AtomicReference;
 import junit.framework.TestCase;
-import org.project.r0kshan.climb.ClimbPhase;
 import org.project.r0kshan.TestAssets;
+import org.project.r0kshan.climb.ClimbPhase;
 
 /** Loads the mannequin and checks that the control plays the right clips on it. */
 public class CharacterAnimationControlTest extends TestCase {

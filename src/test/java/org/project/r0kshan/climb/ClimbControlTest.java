@@ -14,8 +14,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import junit.framework.TestCase;
 import org.project.r0kshan.TestAssets;
 import org.project.r0kshan.interactables.InteractableFactory;
-import org.project.r0kshan.interactables.Placement;
 import org.project.r0kshan.interactables.InteractableType;
+import org.project.r0kshan.interactables.Placement;
 
 /** Climbs the real climbing interactables in a physics space, frame by frame as the game does. */
 public class ClimbControlTest extends TestCase {

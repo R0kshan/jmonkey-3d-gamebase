@@ -34,7 +34,8 @@ final class Hanging implements ClimbState {
     final ClimbInput controls = climber.getInput();
     ClimbState next = this;
     if (controls.drop()) {
-      next = NotClimbing.landingAt(climber, climber.stepBack(climber.getPosition(), ledge.normal()));
+      final Vector3f below = climber.stepBack(climber.getPosition(), ledge.normal());
+      next = NotClimbing.landingAt(climber, below);
     } else if (controls.sideways() == 0) {
       phase = ClimbPhase.HANGING;
     } else {
@@ -45,7 +46,8 @@ final class Hanging implements ClimbState {
 
   @Override
   public ClimbState jump() {
-    return LedgeFinder.hasRoomOnTop(climber.getSpace(), ledge) ? new ClimbingUp(climber, ledge) : this;
+    final boolean roomOnTop = LedgeFinder.hasRoomOnTop(climber.getSpace(), ledge);
+    return roomOnTop ? new ClimbingUp(climber, ledge) : this;
   }
 
   private void shimmy(final float distance) {
