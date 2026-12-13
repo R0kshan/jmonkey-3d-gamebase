@@ -1,6 +1,6 @@
 package org.project.r0kshan.character;
 
-/** The character's animations, by the clip names in its model. */
+/** The character's animations, with the clip names a model uses unless told otherwise. */
 public enum CharacterClip {
   IDLE("Idle"),
   RUN("Run"),
@@ -22,8 +22,8 @@ public enum CharacterClip {
     this.clipName = clipName;
   }
 
-  /** Name of the animation clip in the model. */
-  public String getClipName() {
+  /** Name of the animation clip in a model that keeps the default names. */
+  public String getDefaultName() {
     return clipName;
   }
 }

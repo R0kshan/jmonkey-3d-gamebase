@@ -4,9 +4,8 @@ import com.jme3.math.Vector3f;
 import com.jme3.system.AppSettings;
 import junit.framework.TestCase;
 import org.project.r0kshan.climb.ClimbInput;
-import org.project.r0kshan.example.GameAction;
-import org.project.r0kshan.example.GameControls;
 import org.project.r0kshan.input.ControlBindings;
+import org.project.r0kshan.input.Controls;
 import org.project.r0kshan.input.FakeGamepads;
 import org.project.r0kshan.input.PadAxis;
 import org.project.r0kshan.input.PadButton;
@@ -15,10 +14,11 @@ import org.project.r0kshan.settings.Setting;
 /** The player's input read from a gamepad: what the actions turn into for movement and look. */
 public class PlayerInputTest extends TestCase {
   private final FakeGamepads pad = new FakeGamepads();
-  private final GameControls controls =
-      new GameControls(new ControlBindings<>(GameAction.class), pad);
+  private final Controls<PlayerTestAction> controls = new Controls<>(
+      new ControlBindings<>(PlayerTestAction.class), PlayerTestAction.class, pad);
   private final AppSettings settings = Setting.defaults();
-  private final PlayerInput input = new PlayerInput(controls, settings);
+  private final PlayerInput<PlayerTestAction> input =
+      new PlayerInput<>(controls, PlayerTestAction::forPlayer, settings);
 
   private void frame() {
     controls.update(0f);
@@ -101,5 +101,13 @@ public class PlayerInputTest extends TestCase {
   public void testInvertYComesFromTheSettings() {
     Setting.INVERT_Y.select(settings, 1);
     assertTrue(input.isInvertedY());
+  }
+
+  public void testJumpRunsItsListeners() {
+    final int[] jumps = {0};
+    input.onJump(() -> jumps[0]++);
+    pad.press(PadButton.SOUTH);
+    frame();
+    assertEquals(1, jumps[0]);
   }
 }

@@ -10,13 +10,11 @@ import com.jme3.bullet.control.BetterCharacterControl;
 import com.jme3.bullet.objects.PhysicsRigidBody;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
-import com.jme3.system.AppSettings;
 import java.util.Optional;
 import org.project.r0kshan.character.CharacterAnimationControl;
+import org.project.r0kshan.character.CharacterModel;
 import org.project.r0kshan.character.Motion;
 import org.project.r0kshan.climb.ClimbControl;
-import org.project.r0kshan.example.GameAction;
-import org.project.r0kshan.example.GameControls;
 import org.project.r0kshan.input.Subscription;
 
 /**
@@ -25,19 +23,14 @@ import org.project.r0kshan.input.Subscription;
  * world but ignores the keys and the mouse.
  */
 public class PlayerState extends BaseAppState {
-  private static final String MODEL = "Models/Mannequin/Mannequin.glb";
-  private static final float RUN_SPEED = 6f;
-  private static final float SPRINT_FACTOR = 1.6f;
-  private static final float CAPSULE_RADIUS = 0.4f;
-  private static final float CAPSULE_HEIGHT = 1.7f;
-  private static final float MASS = 80f;
   private static final float PUSH_REACH = 0.35f;
   private static final float PUSH_HEIGHT = 0.9f;
 
-  private final AppSettings settings;
+  private final PlayerInput<?> input;
+  private final CharacterModel model;
+  private final CharacterBody size;
   private final Vector3f startFeet;
   private final Vector3f startFacing;
-  private PlayerInput input;
   private Subscription jumping;
   private Spatial character;
   private BetterCharacterControl body;
@@ -49,25 +42,26 @@ public class PlayerState extends BaseAppState {
   private Runnable jumped = () -> {};
 
   /**
-   * Creates the character standing here, facing that way, with the look settings from these
-   * settings. Needs the game's controls attached before it.
+   * Creates a character of this model and body, moved by this input, standing here and facing that
+   * way.
    */
-  public PlayerState(final AppSettings settings, final Vector3f feet, final Vector3f facing) {
+  public PlayerState(final PlayerInput<?> input, final CharacterModel model,
+      final CharacterBody size, final Vector3f feet, final Vector3f facing) {
     super();
-    this.settings = settings;
+    this.input = input;
+    this.model = model;
+    this.size = size;
     this.startFeet = feet.clone();
     this.startFacing = facing.clone();
   }
 
   @Override
   protected void initialize(final Application app) {
-    final GameControls controls = getState(GameControls.class, true);
-    input = new PlayerInput(controls, settings);
-    jumping = controls.onPress(GameAction.JUMP, this::jump);
-    character = app.getAssetManager().loadModel(MODEL);
+    jumping = input.onJump(this::jump);
+    character = app.getAssetManager().loadModel(model.assetPath());
     animation = new CharacterAnimationControl(() -> new Motion(climb.getPhase(),
-        input.isMoving(), input.isSprinting(), isPushing(), secondsInAir));
-    body = new BetterCharacterControl(CAPSULE_RADIUS, CAPSULE_HEIGHT, MASS);
+        input.isMoving(), input.isSprinting(), isPushing(), secondsInAir), model);
+    body = new BetterCharacterControl(size.capsuleRadius(), size.capsuleHeight(), size.mass());
     groundFriction = body.getRigidBody().getFriction();
     climb = new ClimbControl(input::climbInput);
     character.addControl(animation);
@@ -132,7 +126,8 @@ public class PlayerState extends BaseAppState {
       secondsInAir = body.isOnGround() ? 0f : secondsInAir + tpf;
       final boolean standingStill = body.isOnGround() && !input.isMoving();
       body.getRigidBody().setFriction(standingStill ? groundFriction : 0f);
-      final float speed = input.isSprinting() ? RUN_SPEED * SPRINT_FACTOR : RUN_SPEED;
+      final float sprint = input.isSprinting() ? size.sprintFactor() : 1f;
+      final float speed = size.runSpeed() * sprint;
       Steering.run(body, getApplication().getCamera(), input.movement(), speed, tpf);
     }
   }
@@ -152,7 +147,7 @@ public class PlayerState extends BaseAppState {
     if (input.isMoving()) {
       final Vector3f rayStart = getFeet().add(0, PUSH_HEIGHT, 0);
       final Vector3f rayEnd = rayStart.add(
-          body.getViewDirection().mult(CAPSULE_RADIUS + PUSH_REACH));
+          body.getViewDirection().mult(size.capsuleRadius() + PUSH_REACH));
       final PhysicsRigidBody self = body.getRigidBody();
       pushing = physicsSpace().orElseThrow().rayTest(rayStart, rayEnd).stream()
           .map(PhysicsRayTestResult::getCollisionObject)

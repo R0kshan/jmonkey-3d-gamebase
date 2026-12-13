@@ -48,7 +48,7 @@ public class MotionTest extends TestCase {
 
   public void testEveryClipHasAName() {
     for (final CharacterClip clip : CharacterClip.values()) {
-      assertFalse(clip.getClipName().isBlank());
+      assertFalse(clip.getDefaultName().isBlank());
     }
   }
 }

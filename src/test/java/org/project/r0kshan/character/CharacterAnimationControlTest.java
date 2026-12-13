@@ -15,7 +15,8 @@ public class CharacterAnimationControlTest extends TestCase {
   private static final Motion RUNNING = new Motion(ClimbPhase.NONE, true, false, false, 0f);
 
   private final AtomicReference<Motion> motion = new AtomicReference<>(STANDING);
-  private final CharacterAnimationControl control = new CharacterAnimationControl(motion::get);
+  private final CharacterAnimationControl control = 
+      new CharacterAnimationControl(motion::get, CharacterModel.from(MODEL));
   private Spatial model;
   private AnimComposer composer;
 
@@ -39,7 +40,7 @@ public class CharacterAnimationControlTest extends TestCase {
 
   public void testModelHasEveryClip() {
     for (final CharacterClip clip : CharacterClip.values()) {
-      assertTrue(clip.getClipName(), composer.hasAnimClip(clip.getClipName()));
+      assertTrue(clip.getDefaultName(), composer.hasAnimClip(clip.getDefaultName()));
     }
   }
 

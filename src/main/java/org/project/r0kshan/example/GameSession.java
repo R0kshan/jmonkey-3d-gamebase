@@ -14,10 +14,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.project.r0kshan.audio.SoundState;
+import org.project.r0kshan.character.CharacterModel;
 import org.project.r0kshan.input.Subscription;
 import org.project.r0kshan.interactables.InteractablesState;
 import org.project.r0kshan.interaction.InteractionState;
 import org.project.r0kshan.physics.PhysicsWorldState;
+import org.project.r0kshan.player.CharacterBody;
+import org.project.r0kshan.player.PlayerInput;
 import org.project.r0kshan.player.PlayerState;
 import org.project.r0kshan.scene.SceneState;
 
@@ -27,6 +30,8 @@ import org.project.r0kshan.scene.SceneState;
  * detaching it ends the game.
  */
 public final class GameSession extends BaseAppState {
+  private static final String CHARACTER = "Models/Mannequin/Mannequin.glb";
+
   private final AppSettings settings;
   private final Vector3f startFeet;
   private final Vector3f startFacing;
@@ -65,11 +70,12 @@ public final class GameSession extends BaseAppState {
   @Override
   protected void initialize(final Application app) {
     physics = new BulletAppState();
-    player = new PlayerState(settings, startFeet, startFacing);
+    final GameControls controls = getState(GameControls.class, true);
+    player = new PlayerState(new PlayerInput<>(controls, GameAction::forPlayer, settings),
+        CharacterModel.from(CHARACTER), CharacterBody.DEFAULT, startFeet, startFacing);
     player.setOnJump(() -> SoundState.play(getStateManager(), Sound.JUMP));
     interactables = new InteractablesState(CourseLayout.layout(), player::getFeet,
         this::pickedUp, startCollected);
-    final GameControls controls = getState(GameControls.class, true);
     interactions = new InteractionState(player::getFeet, player::getFacing,
         () -> controls.getBindings().describe(GameAction.INTERACT,
             app.getInputManager()::getKeyName));

@@ -3,10 +3,12 @@ package org.project.r0kshan.example;
 import com.jme3.input.KeyInput;
 import com.jme3.input.MouseInput;
 import java.util.List;
+import java.util.Map;
 import org.project.r0kshan.input.Binding;
 import org.project.r0kshan.input.ControlAction;
 import org.project.r0kshan.input.PadAxis;
 import org.project.r0kshan.input.PadButton;
+import org.project.r0kshan.player.PlayerControl;
 
 /**
  * Everything the player does with the keyboard, mouse or a gamepad, with its default bindings.
@@ -41,6 +43,15 @@ public enum GameAction implements ControlAction {
   MENU_CLICK("Menu click", Group.FIXED, new Binding.Mouse(MouseInput.BUTTON_LEFT)),
   MENU_CLICK_BACK("Menu right click", Group.FIXED, new Binding.Mouse(MouseInput.BUTTON_RIGHT));
 
+  private static final Map<PlayerControl, GameAction> PLAYER_ACTIONS = Map.ofEntries(
+      Map.entry(PlayerControl.FORWARD, FORWARD), Map.entry(PlayerControl.BACKWARD, BACKWARD),
+      Map.entry(PlayerControl.LEFT, LEFT), Map.entry(PlayerControl.RIGHT, RIGHT),
+      Map.entry(PlayerControl.SPRINT, SPRINT), Map.entry(PlayerControl.JUMP, JUMP),
+      Map.entry(PlayerControl.TILT_CAMERA, TILT_CAMERA),
+      Map.entry(PlayerControl.LOOK_LEFT, LOOK_LEFT),
+      Map.entry(PlayerControl.LOOK_RIGHT, LOOK_RIGHT),
+      Map.entry(PlayerControl.LOOK_UP, LOOK_UP), Map.entry(PlayerControl.LOOK_DOWN, LOOK_DOWN));
+
   private final String label;
   private final String group;
   private final List<Binding> defaults;
@@ -61,6 +72,11 @@ public enum GameAction implements ControlAction {
 
   private static Binding axis(final PadAxis axis, final boolean positive) {
     return new Binding.Axis(axis, positive);
+  }
+
+  /** The action that plays this part of the player's controls. */
+  public static GameAction forPlayer(final PlayerControl control) {
+    return PLAYER_ACTIONS.get(control);
   }
 
   /** The groups the actions belong to; actions that cannot be rebound belong to none. */
