@@ -38,8 +38,10 @@ Current state:
   down. Gamepads work too (left stick, right stick to look, A jump, X interact, L3 sprint, Start
   pause), and the menus work with the arrow keys, Enter, the D-pad, A and B.
 - Everything the player does is a named action (`GameAction`) with keyboard, mouse and gamepad
-  bindings; Settings > Controls changes the look sensitivity, inverts vertical look, and rebinds
-  the actions (press a key or button; conflicting actions swap; reset to defaults).
+  bindings; Settings > Controls changes the look sensitivity, the stick dead zone and inverts
+  vertical look, and rebinds the actions on one page per group, Gameplay (movement, actions and
+  the right-stick camera) and Menu (press a key or button; conflicting actions of the same group
+  swap; reset a group to its defaults). Pause and the mouse clicks in menus stay fixed.
 - An Interact action: whatever carries an `InteractionControl` shows a prompt with its verb when
   the player faces it within reach. Dynamic physics objects can be pushed with it.
 - A test course of low-poly interactables around the start (stacks, ramps, stairs, rocks,
@@ -150,7 +152,9 @@ Current state:
   the menus show each key's name in the player's own layout.
 - Read input through actions, never raw keys: add a `GameAction` with its default bindings and
   subscribe with `GameControls.onPress`, or read `isHeld` / `value` each frame. Listeners run in
-  the frame's update, so they may attach, detach or change anything.
+  the frame's update, so they may attach, detach or change anything. Put it in the group it is
+  used with (`Gameplay` or `Menu`): only actions of the same group conflict, so a button may
+  both jump and confirm.
 - Tuning values are named constants at the top of the class that uses them: speeds in
   `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`.
   Change them there rather than adding inline numbers.

@@ -8,7 +8,7 @@ public class MenuLayoutTest extends TestCase {
 
   private Vector2f middleOf(final int row) {
     return new Vector2f(layout.rowLeft() + layout.rowWidth() / 2,
-        layout.rowBottom(row) + MenuLayout.ROW_HEIGHT / 2);
+        layout.rowBottom(row) + layout.rowHeight() / 2);
   }
 
   public void testEachRowIsFoundAtItsMiddle() {
@@ -32,6 +32,21 @@ public class MenuLayoutTest extends TestCase {
 
   public void testColumnFitsOnTheScreen() {
     assertTrue(layout.top() < 720 && layout.rowBottom(3) > 0);
+  }
+
+  public void testAShortPageKeepsItsFullSize() {
+    assertEquals(1f, layout.scale(), 0f);
+  }
+
+  public void testATallPageShrinksToFitTheScreen() {
+    final MenuLayout tall = new MenuLayout(1280, 720, 20);
+    assertTrue(tall.scale() < 1f && tall.top() <= 720 && tall.rowBottom(19) >= 0);
+  }
+
+  public void testRowsOfAShrunkPageAreStillFoundAtTheirMiddle() {
+    final MenuLayout tall = new MenuLayout(1280, 720, 20);
+    final Vector2f middle = new Vector2f(640, tall.rowBottom(12) + tall.rowHeight() / 2);
+    assertEquals(12, tall.rowAt(middle));
   }
 
   public void testRowsShrinkOnNarrowScreens() {

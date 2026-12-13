@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
 
 /**
  * Turns keys, mouse buttons and gamepads into a game's actions, once a frame: whether each action
@@ -23,7 +24,7 @@ import java.util.function.Consumer;
 public class Controls<A extends Enum<A> & ControlAction> extends BaseAppState {
   /** How far a stick or trigger must go to count as pressed. */
   public static final float PRESS_REACH = 0.5f;
-  private static final float DEAD_ZONE = 0.15f;
+  private static final float DEFAULT_DEAD_ZONE = 0.15f;
 
   private final Class<A> actions;
   private final ControlBindings<A> bindings;
@@ -33,6 +34,7 @@ public class Controls<A extends Enum<A> & ControlAction> extends BaseAppState {
   private final Set<A> held;
   private List<GamepadState> pads = List.of();
   private Optional<Capture> waiting = Optional.empty();
+  private DoubleSupplier deadZone = () -> DEFAULT_DEAD_ZONE;
 
   /** One waiting rebinding: the next press goes to the binder, Escape cancels. */
   private record Capture(Consumer<Binding> bound, Runnable cancelled) {
@@ -59,6 +61,14 @@ public class Controls<A extends Enum<A> & ControlAction> extends BaseAppState {
     return bindings;
   }
 
+  /**
+   * Reads the stick dead zone from here each frame, from 0 to under 1: how far a stick moves before
+   * it counts, so that worn sticks do not drift.
+   */
+  public void setDeadZone(final DoubleSupplier deadZone) {
+    this.deadZone = deadZone;
+  }
+
   /** Runs this each time the action is pressed, until the subscription is cancelled. */
   public Subscription onPress(final A action, final Runnable listener) {
     final Runnable registered = listener::run;
@@ -80,7 +90,8 @@ public class Controls<A extends Enum<A> & ControlAction> extends BaseAppState {
     for (final Binding binding : isEnabled() ? bindings.getBindings(action) : List.<Binding>of()) {
       value = Math.max(value, GamepadReadings.reach(binding, buttons, pads));
     }
-    return value <= DEAD_ZONE ? 0f : (value - DEAD_ZONE) / (1f - DEAD_ZONE);
+    final float ignored = (float) deadZone.getAsDouble();
+    return value <= ignored ? 0f : (value - ignored) / (1f - ignored);
   }
 
   /**

@@ -37,8 +37,7 @@ public class MenuView {
   public Node draw(final MenuPage page, final MenuLayout layout, final int hovered) {
     final Node node = new Node("MenuPage");
     node.attachChild(panel("Shade", layout.screenWidth(), layout.screenHeight(), SHADE));
-    final BitmapText title = text(page.title(), ColorRGBA.White);
-    title.setSize(font.getCharSet().getRenderedSize() * TITLE_SCALE);
+    final BitmapText title = text(page.title(), ColorRGBA.White, TITLE_SCALE * layout.scale());
     title.setLocalTranslation((layout.screenWidth() - title.getLineWidth()) / 2, layout.top(),
         TEXT_DEPTH);
     node.attachChild(title);
@@ -53,11 +52,11 @@ public class MenuView {
     final boolean enabled = item.isEnabled();
     final ColorRGBA color = enabled ? hoverColor(hovered) : DISABLED_ROW;
     final Node node = new Node("MenuRow" + row);
-    node.attachChild(panel("Row", layout.rowWidth(), MenuLayout.ROW_HEIGHT, color));
+    node.attachChild(panel("Row", layout.rowWidth(), layout.rowHeight(), color));
     final ColorRGBA textColor = enabled ? ColorRGBA.White : DISABLED_TEXT;
-    final BitmapText label = text(item.label(), textColor);
-    final BitmapText value = text(item.value(), textColor);
-    final float baseline = (MenuLayout.ROW_HEIGHT + label.getLineHeight()) / 2;
+    final BitmapText label = text(item.label(), textColor, layout.scale());
+    final BitmapText value = text(item.value(), textColor, layout.scale());
+    final float baseline = (layout.rowHeight() + label.getLineHeight()) / 2;
     final float labelLeft = item.value().isEmpty()
         ? (layout.rowWidth() - label.getLineWidth()) / 2 : TEXT_INSET;
     label.setLocalTranslation(labelLeft, baseline, TEXT_DEPTH);
@@ -83,8 +82,9 @@ public class MenuView {
     return panel;
   }
 
-  private BitmapText text(final String content, final ColorRGBA color) {
+  private BitmapText text(final String content, final ColorRGBA color, final float scale) {
     final BitmapText text = new BitmapText(font);
+    text.setSize(font.getCharSet().getRenderedSize() * scale);
     text.setText(content);
     text.setColor(color);
     return text;

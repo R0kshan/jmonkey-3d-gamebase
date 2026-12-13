@@ -36,7 +36,21 @@ public class ControlBindingsTest extends TestCase {
 
   public void testAKeyTriggersOneRebindableActionOnly() {
     bindings.rebind(TestAction.JUMP, W_KEY);
-    assertEquals(TestAction.JUMP, bindings.boundTo(W_KEY).orElseThrow());
+    assertEquals(TestAction.JUMP, bindings.boundTo(W_KEY, "Play").orElseThrow());
+  }
+
+  public void testActionsOfAnotherGroupKeepASharedBinding() {
+    bindings.rebind(TestAction.JUMP, new Binding.Key(KeyInput.KEY_RETURN));
+    assertEquals(List.of(new Binding.Key(KeyInput.KEY_RETURN), PAD_A),
+        bindings.getBindings(TestAction.CHOOSE));
+  }
+
+  public void testResettingAGroupLeavesTheOthers() {
+    bindings.rebind(TestAction.JUMP, J_KEY);
+    bindings.rebind(TestAction.CHOOSE, PAD_B);
+    bindings.resetToDefaults("Menu");
+    assertEquals(List.of(List.of(J_KEY, PAD_A), TestAction.CHOOSE.getDefaults()),
+        List.of(bindings.getBindings(TestAction.JUMP), bindings.getBindings(TestAction.CHOOSE)));
   }
 
   public void testFixedActionsKeepTheirKeysWhenShared() {

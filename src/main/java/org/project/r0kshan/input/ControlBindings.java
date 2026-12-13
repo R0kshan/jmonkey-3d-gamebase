@@ -38,20 +38,22 @@ public class ControlBindings<A extends Enum<A> & ControlAction> {
     return List.copyOf(bindings.get(action));
   }
 
-  /** The action this binding triggers among the ones the player can rebind, if any. */
-  public Optional<A> boundTo(final Binding binding) {
+  /** The action of this group this binding triggers among the ones the player can rebind. */
+  public Optional<A> boundTo(final Binding binding, final String group) {
     return Arrays.stream(actions.getEnumConstants()).filter(ControlAction::isRebindable)
+        .filter(action -> action.getGroup().equals(group))
         .filter(action -> bindings.get(action).contains(binding)).findFirst();
   }
 
   /**
    * Makes this binding trigger the action, in place of the action's binding of the same kind
-   * (keyboard and mouse, or gamepad). Another action that had it takes the replaced one instead.
+   * (keyboard and mouse, or gamepad). Another action of its group that had it takes the replaced
+   * one instead.
    */
   public void rebind(final A action, final Binding binding) {
     final Optional<Binding> replaced = bindings.get(action).stream()
         .filter(old -> old.isGamepad() == binding.isGamepad()).findFirst();
-    boundTo(binding).filter(other -> other != action).ifPresent(other -> {
+    boundTo(binding, action.getGroup()).filter(other -> other != action).ifPresent(other -> {
       final List<Binding> theirs = bindings.get(other);
       final int position = theirs.indexOf(binding);
       replaced.ifPresentOrElse(old -> theirs.set(position, old), () -> theirs.remove(position));
@@ -63,9 +65,17 @@ public class ControlBindings<A extends Enum<A> & ControlAction> {
 
   /** Puts every action back to its default bindings. */
   public final void resetToDefaults() {
-    for (final A action : actions.getEnumConstants()) {
-      bindings.put(action, new ArrayList<>(action.getDefaults()));
-    }
+    Arrays.stream(actions.getEnumConstants()).forEach(this::reset);
+  }
+
+  /** Puts the actions of one group back to their default bindings. */
+  public void resetToDefaults(final String group) {
+    Arrays.stream(actions.getEnumConstants()).filter(action -> action.getGroup().equals(group))
+        .forEach(this::reset);
+  }
+
+  private void reset(final A action) {
+    bindings.put(action, new ArrayList<>(action.getDefaults()));
   }
 
   /** Reads the player's bindings from the settings; unreadable ones keep their defaults. */
