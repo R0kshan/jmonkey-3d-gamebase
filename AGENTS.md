@@ -105,8 +105,8 @@ Current state:
 - `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
   physics debug view.
 - `src/main/java/org/project/r0kshan/player/`: the player's character (`PlayerState`): its
-  actions read for movement and look (`PlayerInput`), running relative to the camera (`Steering`) and the camera that follows
-  it (`ThirdPersonCamera`).
+  actions read for movement and look (`PlayerInput`), running relative to the camera
+  (`Steering`) and the camera that follows it (`ThirdPersonCamera`).
 - `src/main/java/org/project/r0kshan/character/`: the character's animations: the clips
   (`CharacterClip`), which one fits the current motion (`Motion`), and the control that plays
   them (`CharacterAnimationControl`).
@@ -158,6 +158,8 @@ Current state:
   the frame's update, so they may attach, detach or change anything. Put it in the group it is
   used with (`Gameplay` or `Menu`): only actions of the same group conflict, so a button may
   both jump and confirm.
+- The game's name is `Gamebase.NAME`: the window title, and the folder of its settings and
+  saves. The README lists every place a new game changes; keep that list up to date.
 - Tuning values are named constants at the top of the class that uses them: speeds in
   `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`.
   Change them there rather than adding inline numbers.

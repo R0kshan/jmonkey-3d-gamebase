@@ -21,6 +21,8 @@ import org.project.r0kshan.settings.SettingsStore;
 
 /** A minimal world with physics, a climbing character and interactables, behind a main menu. */
 public class Gamebase extends SimpleApplication {
+  /** The game's name: its window title, and where its settings and saves are kept. */
+  public static final String NAME = "Gamebase";
   private static final String ASSETS_ROOT = "assets";
   private static final String ASYNC_GLFW = "glfw_async";
   private static final int FULL_STATS = 2;
