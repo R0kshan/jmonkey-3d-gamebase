@@ -1,22 +1,18 @@
 package org.project.r0kshan.interactables;
 
 import com.jme3.app.Application;
-import com.jme3.app.SimpleApplication;
-import com.jme3.app.state.BaseAppState;
 import com.jme3.asset.AssetManager;
-import com.jme3.bullet.BulletAppState;
-import com.jme3.bullet.PhysicsSpace;
 import com.jme3.bullet.control.RigidBodyControl;
 import com.jme3.font.BitmapText;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 import lombok.extern.log4j.Log4j2;
+import org.project.r0kshan.GameAppState;
 import org.project.r0kshan.interaction.InteractionControl;
 
 /**
@@ -24,7 +20,7 @@ import org.project.r0kshan.interaction.InteractionControl;
  * the screen. Collectibles are known by their index in the layout.
  */
 @Log4j2
-public class InteractablesState extends BaseAppState {
+public class InteractablesState extends GameAppState {
   private static final String HUD_FONT = "Interface/Fonts/Default.fnt";
   private static final float HUD_MARGIN = 10f;
   private static final float PUSH_SPEED = 4f;
@@ -102,9 +98,8 @@ public class InteractablesState extends BaseAppState {
 
   @Override
   protected void onEnable() {
-    final SimpleApplication app = (SimpleApplication) getApplication();
-    app.getRootNode().attachChild(node);
-    app.getGuiNode().attachChild(hud);
+    rootNode().attachChild(node);
+    guiNode().attachChild(hud);
     physicsSpace().orElseThrow().addAll(node);
   }
 
@@ -113,12 +108,6 @@ public class InteractablesState extends BaseAppState {
     physicsSpace().ifPresent(space -> space.removeAll(node));
     node.removeFromParent();
     hud.removeFromParent();
-  }
-
-  /** The physics space, gone once the physics state has been detached. */
-  private Optional<PhysicsSpace> physicsSpace() {
-    return Optional.ofNullable(getState(BulletAppState.class))
-        .map(BulletAppState::getPhysicsSpace);
   }
 
   private void countCollected(final int index) {

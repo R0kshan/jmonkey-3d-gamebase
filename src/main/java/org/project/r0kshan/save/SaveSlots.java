@@ -97,10 +97,14 @@ public class SaveSlots<T> {
     try (Writer writer = Files.newBufferedWriter(draft, StandardCharsets.UTF_8)) {
       properties.store(writer, "Gamebase save");
     }
-    // A crash while writing leaves the previous save intact
-    Files.move(draft, fileOf(number), StandardCopyOption.REPLACE_EXISTING,
-        StandardCopyOption.ATOMIC_MOVE);
+    replaceAtOnce(draft, fileOf(number));
     return slot;
+  }
+
+  /** Swaps the new file in at once, so a crash while writing leaves the previous save intact. */
+  private static void replaceAtOnce(final Path draft, final Path target) throws IOException {
+    Files.move(draft, target, StandardCopyOption.REPLACE_EXISTING,
+        StandardCopyOption.ATOMIC_MOVE);
   }
 
   /** Deletes this slot; returns whether there was one to delete. */

@@ -1,18 +1,15 @@
 package org.project.r0kshan.player;
 
 import com.jme3.app.Application;
-import com.jme3.app.SimpleApplication;
-import com.jme3.app.state.BaseAppState;
 import com.jme3.bullet.BulletAppState;
-import com.jme3.bullet.PhysicsSpace;
 import com.jme3.bullet.collision.PhysicsRayTestResult;
 import com.jme3.bullet.control.BetterCharacterControl;
 import com.jme3.bullet.objects.PhysicsRigidBody;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
 import com.jme3.system.AppSettings;
-import java.util.Optional;
 import org.project.r0kshan.GameAction;
+import org.project.r0kshan.GameAppState;
 import org.project.r0kshan.GameControls;
 import org.project.r0kshan.audio.Sound;
 import org.project.r0kshan.audio.SoundState;
@@ -26,7 +23,7 @@ import org.project.r0kshan.input.Subscription;
  * Needs a {@link BulletAppState} attached before it. While disabled the character stays in the
  * world but ignores the keys and the mouse.
  */
-public class PlayerState extends BaseAppState {
+public class PlayerState extends GameAppState {
   private static final String MODEL = "Models/Mannequin/Mannequin.glb";
   private static final float RUN_SPEED = 6f;
   private static final float SPRINT_FACTOR = 1.6f;
@@ -75,7 +72,7 @@ public class PlayerState extends BaseAppState {
     character.addControl(body);
     character.addControl(climb);
     camera = ThirdPersonCamera.follow(app.getCamera(), character, app.getInputManager(), input);
-    ((SimpleApplication) app).getRootNode().attachChild(character);
+    rootNode().attachChild(character);
     physicsSpace().orElseThrow().add(body);
     body.warp(startFeet);
     body.setViewDirection(startFacing);
@@ -156,11 +153,5 @@ public class PlayerState extends BaseAppState {
               && !self.equals(other));
     }
     return pushing;
-  }
-
-  /** The physics space, gone once the physics state has been detached. */
-  private Optional<PhysicsSpace> physicsSpace() {
-    return Optional.ofNullable(getState(BulletAppState.class))
-        .map(BulletAppState::getPhysicsSpace);
   }
 }

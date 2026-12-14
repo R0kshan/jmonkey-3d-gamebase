@@ -12,7 +12,7 @@ import org.project.r0kshan.input.PadButton;
  * Everything the player does with the keyboard, mouse or a gamepad, with its default bindings.
  * Keys are physical positions: W is Z on an AZERTY keyboard. Playing and the menus are separate
  * groups, so the same button can jump and confirm. Pause and the mouse clicks in menus cannot be
- * rebound, so there is always a way back.
+ * rebound, so there is always a way back, and neither can the debug keys.
  */
 public enum GameAction implements ControlAction {
   FORWARD("Move forward", Group.PLAY, key(KeyInput.KEY_W), axis(PadAxis.LEFT_Y, false)),
@@ -28,6 +28,7 @@ public enum GameAction implements ControlAction {
   LOOK_UP("Look up", Group.PLAY, axis(PadAxis.RIGHT_Y, false)),
   LOOK_DOWN("Look down", Group.PLAY, axis(PadAxis.RIGHT_Y, true)),
   PAUSE("Pause", Group.FIXED, key(KeyInput.KEY_ESCAPE), pad(PadButton.START)),
+  PHYSICS_DEBUG("Show collision shapes", Group.FIXED, key(KeyInput.KEY_F7)),
   MENU_UP("Up", Group.MENU, key(KeyInput.KEY_UP), pad(PadButton.DPAD_UP),
       axis(PadAxis.LEFT_Y, false)),
   MENU_DOWN("Down", Group.MENU, key(KeyInput.KEY_DOWN), pad(PadButton.DPAD_DOWN),

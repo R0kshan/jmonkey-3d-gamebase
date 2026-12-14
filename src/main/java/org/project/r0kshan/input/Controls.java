@@ -155,8 +155,11 @@ public class Controls<A extends Enum<A> & ControlAction> extends BaseAppState {
         justPressed.add(action);
       }
     }
-    // A copy, as a listener may subscribe or cancel while they run
-    justPressed.forEach(action -> List.copyOf(listeners.getOrDefault(action, List.of()))
-        .forEach(Runnable::run));
+    justPressed.forEach(action -> listenersOf(action).forEach(Runnable::run));
+  }
+
+  /** A copy of the action's listeners, as a listener may subscribe or cancel while they run. */
+  private List<Runnable> listenersOf(final A action) {
+    return List.copyOf(listeners.getOrDefault(action, List.of()));
   }
 }
