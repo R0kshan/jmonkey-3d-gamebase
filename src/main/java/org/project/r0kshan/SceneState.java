@@ -20,6 +20,7 @@ import com.jme3.system.AppSettings;
 import com.jme3.texture.Texture;
 import java.util.List;
 import org.project.r0kshan.settings.Setting;
+import org.project.r0kshan.state.GameAppState;
 
 /** The grass ground, the lights, and the sun's shadows at the quality chosen in the settings. */
 public class SceneState extends GameAppState {

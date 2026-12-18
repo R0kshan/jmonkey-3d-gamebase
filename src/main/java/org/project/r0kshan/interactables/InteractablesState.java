@@ -12,8 +12,8 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 import lombok.extern.log4j.Log4j2;
-import org.project.r0kshan.GameAppState;
 import org.project.r0kshan.interaction.InteractionControl;
+import org.project.r0kshan.state.GameAppState;
 
 /**
  * Places the interactables in the world and counts the collectibles picked up, shown in a corner of

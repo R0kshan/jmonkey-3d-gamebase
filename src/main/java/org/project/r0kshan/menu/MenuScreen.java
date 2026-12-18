@@ -7,9 +7,9 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
-import org.project.r0kshan.GameAppState;
 import org.project.r0kshan.audio.Sound;
 import org.project.r0kshan.audio.SoundState;
+import org.project.r0kshan.state.GameAppState;
 
 /**
  * Shows menu pages over the game. The mouse highlights the row under it; {@link #navigate} moves

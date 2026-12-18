@@ -19,7 +19,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import lombok.extern.log4j.Log4j2;
-import org.project.r0kshan.Gamebase;
 
 /**
  * Any number of saved games, one properties file per numbered slot in a folder. Slots that cannot
@@ -47,9 +46,9 @@ public class SaveSlots<T> {
   }
 
   /** The slots in the user's jME storage folder, under the game's name, for every run. */
-  public static <T> SaveSlots<T> inUserStorage(final SaveFormat<T> format) {
+  public static <T> SaveSlots<T> inUserStorage(final String game, final SaveFormat<T> format) {
     return new SaveSlots<>(JmeSystem.getStorageFolder().toPath()
-        .resolve(Gamebase.NAME).resolve("saves"), format, Clock.systemDefaultZone());
+        .resolve(game).resolve("saves"), format, Clock.systemDefaultZone());
   }
 
   /** Every readable slot, the most recently saved first. */
@@ -95,7 +94,7 @@ public class SaveSlots<T> {
     Files.createDirectories(folder);
     final Path draft = Files.createTempFile(folder, "slot-", ".tmp");
     try (Writer writer = Files.newBufferedWriter(draft, StandardCharsets.UTF_8)) {
-      properties.store(writer, "Gamebase save");
+      properties.store(writer, "Saved game");
     }
     replaceAtOnce(draft, fileOf(number));
     return slot;

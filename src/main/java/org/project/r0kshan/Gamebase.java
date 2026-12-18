@@ -59,7 +59,7 @@ public class Gamebase extends SimpleApplication {
     controls.setDeadZone(() -> Setting.STICK_DEAD_ZONE.deadZone(liveSettings));
     final MenuScreen menu = new MenuScreen();
     stateManager.attachAll(controls, new SoundState(liveSettings), menu, disabledProfiler());
-    new GameFlow(this, liveSettings, SaveSlots.inUserStorage(new SaveGameFormat()), menu,
+    new GameFlow(this, liveSettings, SaveSlots.inUserStorage(NAME, new SaveGameFormat()), menu,
         controls).start();
   }
 

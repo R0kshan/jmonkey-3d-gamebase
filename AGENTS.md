@@ -79,8 +79,9 @@ Current state:
 
 - `src/main/java/org/project/r0kshan/Gamebase.java`: the application. It starts the game and
   attaches the app states; add new features as their own `AppState` rather than here.
-- `src/main/java/org/project/r0kshan/GameAppState.java`: the base of the game's app states, with
-  the root and GUI nodes and the physics space; extend it rather than `BaseAppState`.
+- `src/main/java/org/project/r0kshan/state/GameAppState.java`: the base of the game's app
+  states, with the root and GUI nodes and the physics space; extend it rather than
+  `BaseAppState`. It depends only on jME, so any package can use it.
 - `src/main/java/org/project/r0kshan/SceneState.java`: the grass ground, the lights and the
   sun's shadows.
 - `src/main/java/org/project/r0kshan/GameFlow.java` and `GameSession.java`: moving between the

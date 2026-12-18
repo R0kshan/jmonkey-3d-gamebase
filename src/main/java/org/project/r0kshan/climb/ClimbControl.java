@@ -84,7 +84,7 @@ public class ClimbControl extends AbstractControl {
       } else if (phase == ClimbPhase.CLIMBING_UP) {
         spatial.setLocalTranslation(climbPath.advance(tpf));
       } else if (phase.isOnWall()) {
-        climbWall(character, space, tpf);
+        climbWall(space, tpf);
       } else {
         hang(space, tpf);
       }
@@ -101,33 +101,34 @@ public class ClimbControl extends AbstractControl {
     if (regrabDelay <= 0 && input.get().moving()) {
       final Vector3f feet = spatial.getWorldTranslation().clone();
       final PhysicsSpace space = character.getPhysicsSpace();
-      final Optional<Ledge> ahead = LedgeFinder.find(space, feet, character.getViewDirection());
+      final Vector3f view = character.getViewDirection();
+      final Optional<Ledge> ahead = LedgeFinder.find(space, feet, view);
       final LedgeReach reach = ahead.map(found -> LedgeReach.forHeight(found.top() - feet.y))
           .orElse(LedgeReach.NONE);
       if (reach == LedgeReach.GRAB) {
-        ledge = ahead.get();
         final float lowest = character.isOnGround() ? feet.y : feet.y - AIR_GRAB_DROP;
-        holdOn(character, ledge.facing(), ledge.hangPosition(lowest), ClimbPhase.HANGING);
+        leavePhysics(character, ahead.get().facing());
+        ledge = ahead.get();
+        spatial.setLocalTranslation(ledge.hangPosition(lowest));
+        phase = ClimbPhase.HANGING;
       } else if (reach == LedgeReach.CLIMB_ONTO && LedgeFinder.hasRoomOnTop(space, ahead.get())) {
-        holdOn(character, ahead.get().facing(), feet, ClimbPhase.HANGING);
+        leavePhysics(character, ahead.get().facing());
         startClimbUp(ahead.get());
       } else {
-        WallFinder.find(space, feet, character.getViewDirection())
-            .ifPresent(spot ->
-                holdOn(character, spot.facing(), spot.feet(), ClimbPhase.WALL_HOLDING));
+        WallFinder.find(space, feet, view).ifPresent(spot -> {
+          leavePhysics(character, spot.facing());
+          spatial.setLocalTranslation(spot.feet());
+          phase = ClimbPhase.WALL_HOLDING;
+        });
       }
     }
   }
 
-  /** Holds the character out of physics, facing this wall, at this position. */
-  private void holdOn(final BetterCharacterControl character, final Vector3f wall,
-      final Vector3f position, final ClimbPhase holding) {
+  private void leavePhysics(final BetterCharacterControl character, final Vector3f wall) {
     character.setWalkDirection(Vector3f.ZERO);
     character.setEnabled(false);
     facing.set(wall);
     spatial.setLocalRotation(rotation.lookAt(facing, Vector3f.UNIT_Y));
-    spatial.setLocalTranslation(position);
-    phase = holding;
   }
 
   private void hang(final PhysicsSpace space, final float tpf) {
@@ -148,8 +149,7 @@ public class ClimbControl extends AbstractControl {
     }
   }
 
-  private void climbWall(final BetterCharacterControl character, final PhysicsSpace space,
-      final float tpf) {
+  private void climbWall(final PhysicsSpace space, final float tpf) {
     final ClimbInput controls = input.get();
     final Vector3f feet = spatial.getLocalTranslation();
     final Vector3f move = Vector3f.UNIT_Y.mult(controls.vertical())
@@ -160,10 +160,10 @@ public class ClimbControl extends AbstractControl {
     if (controls.vertical() < 0 && WallFinder.isNearGround(space, next)) {
       letGo(next.subtract(facing.mult(DROP_CLEARANCE)));
     } else if (spot.isPresent() && move.lengthSquared() > 0) {
-      holdOn(character,
-          facing.interpolateLocal(spot.get().facing(), FACING_BLEND).normalizeLocal(),
-          spot.get().feet(),
-          controls.vertical() < 0 ? ClimbPhase.WALL_DESCENDING : ClimbPhase.WALL_CLIMBING);
+      spatial.setLocalTranslation(spot.get().feet());
+      facing.interpolateLocal(spot.get().facing(), FACING_BLEND).normalizeLocal();
+      spatial.setLocalRotation(rotation.lookAt(facing, Vector3f.UNIT_Y));
+      phase = controls.vertical() < 0 ? ClimbPhase.WALL_DESCENDING : ClimbPhase.WALL_CLIMBING;
     } else if (controls.vertical() > 0) {
       LedgeFinder.find(space, feet, facing)
           .filter(top -> LedgeFinder.hasRoomOnTop(space, top))

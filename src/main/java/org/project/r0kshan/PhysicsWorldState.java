@@ -8,6 +8,7 @@ import com.jme3.bullet.objects.PhysicsRigidBody;
 import com.jme3.math.Plane;
 import com.jme3.math.Vector3f;
 import org.project.r0kshan.input.Subscription;
+import org.project.r0kshan.state.GameAppState;
 
 /**
  * The parts of the physics world that belong to no object: a solid, endless floor at height 0 under

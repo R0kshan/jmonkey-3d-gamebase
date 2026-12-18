@@ -1,4 +1,4 @@
-package org.project.r0kshan;
+package org.project.r0kshan.state;
 
 import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.BaseAppState;

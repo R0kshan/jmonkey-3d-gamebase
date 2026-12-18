@@ -19,6 +19,7 @@ import org.project.r0kshan.interactables.InteractablesState;
 import org.project.r0kshan.interaction.InteractionState;
 import org.project.r0kshan.player.PlayerState;
 import org.project.r0kshan.save.SaveGame;
+import org.project.r0kshan.state.GameAppState;
 
 /**
  * One game being played: the world, the player, the interactables and what the player can
