@@ -122,11 +122,11 @@ Current state:
   (`InteractableFactory`), pickups (`CollectibleControl`) and the app state that places them
   (`InteractablesState`).
 - `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`,
-  `Models/Interactables/*.glb`, and the previous `Models/Humanoid/*.glb`), materials and textures.
+  `Models/Interactables/*.glb`), materials and textures.
 - `tools/audio/generate_sounds.py`: synthesizes the music loop and sound effects in
   `assets/Sounds/` (standard library only).
 - `tools/blender/`: scripts that generate the mannequin and the interactable models, and their
-  preview images.
+  preview images, written to `tools/blender/previews/`.
 - `src/test/java/org/project/r0kshan/`: unit tests. `Headless` runs a real app without a window
   or sound card, so app states (game sessions, saves and loads, shadows, sound volumes, the
   performance overlay, the menu buttons) are tested in place.
