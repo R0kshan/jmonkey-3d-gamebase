@@ -1,35 +1,44 @@
 package org.project.r0kshan.character;
 
-import junit.framework.TestCase;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
 import org.project.r0kshan.climb.ClimbPhase;
 
 /** Checks which animation each kind of motion picks. */
-public class MotionTest extends TestCase {
+public class MotionTest {
   private static Motion motion(final boolean moving, final boolean sprinting,
       final boolean pushing, final float airTime) {
     return new Motion(ClimbPhase.NONE, moving, sprinting, pushing, airTime);
   }
 
+  @Test
   public void testStandingStillIdles() {
     assertEquals(CharacterClip.IDLE, motion(false, false, false, 0f).clip());
     assertEquals(CharacterClip.IDLE, motion(false, true, true, 0f).clip());
   }
 
+  @Test
   public void testMovingRunsOrSprints() {
     assertEquals(CharacterClip.RUN, motion(true, false, false, 0f).clip());
     assertEquals(CharacterClip.SPRINT, motion(true, true, false, 0f).clip());
   }
 
+  @Test
   public void testPushingWinsOverSprinting() {
     assertEquals(CharacterClip.PUSH, motion(true, true, true, 0f).clip());
   }
 
+  @Test
   public void testShortDropsDoNotLookLikeFalls() {
     assertEquals(CharacterClip.RUN, motion(true, false, false, 0.1f).clip());
     assertEquals(CharacterClip.FALL, motion(true, false, false, 0.5f).clip());
     assertEquals(CharacterClip.FALL, motion(false, false, false, 0.5f).clip());
   }
 
+  @Test
   public void testClimbingClipsWinOverEverythingElse() {
     assertEquals(CharacterClip.HANG, new Motion(ClimbPhase.HANGING, true, true, true, 1f).clip());
     assertEquals(CharacterClip.SHIMMY,
@@ -46,6 +55,7 @@ public class MotionTest extends TestCase {
     assertFalse(motion(true, false, false, 0f).isClimbing());
   }
 
+  @Test
   public void testEveryClipHasAName() {
     for (final CharacterClip clip : CharacterClip.values()) {
       assertFalse(clip.getClipName().isBlank());

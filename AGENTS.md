@@ -70,7 +70,7 @@ Current state:
 | Physics | Minie 9.0.2 (Bullet; Maven pulls in the desktop native libraries with it) |
 | Logging | Log4j2 2.25.3, configured in `src/main/resources/log4j2.xml` |
 | Boilerplate | Lombok (`@Log4j2`) |
-| Tests | JUnit 3.8.1 (`junit.framework.TestCase`) |
+| Tests | JUnit 5.14 (Jupiter), run by Surefire 3.7 |
 | Coverage | JaCoCo |
 | Static analysis | Checkstyle, PMD 7, SpotBugs with find-sec-bugs |
 | CI | GitHub Actions (`.github/workflows/build.yml`) and SonarQube Cloud |

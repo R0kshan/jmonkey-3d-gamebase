@@ -1,22 +1,27 @@
 package org.project.r0kshan.interaction;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.jme3.font.BitmapText;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
 import java.util.ArrayList;
 import java.util.List;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.project.r0kshan.Headless;
 
 /** Picking what the player can interact with, showing its prompt and doing it. */
-public class InteractionStateTest extends TestCase {
+public class InteractionStateTest {
   private final Vector3f feet = new Vector3f();
   private final Vector3f facing = new Vector3f(0, 0, 1);
   private final List<String> done = new ArrayList<>();
   private Headless<Headless.EmptyApp> game;
   private InteractionState interactions;
 
-  @Override
+  @BeforeEach
   protected void setUp() {
     game = Headless.launch();
     interactions = new InteractionState(feet::clone, facing::clone, () -> "E");
@@ -24,7 +29,7 @@ public class InteractionStateTest extends TestCase {
     game.frames(2);
   }
 
-  @Override
+  @AfterEach
   protected void tearDown() {
     game.close();
   }
@@ -48,56 +53,67 @@ public class InteractionStateTest extends TestCase {
     return game.call(text::getText);
   }
 
+  @Test
   public void testNothingNearMeansNoTarget() {
     assertEquals("none", target());
   }
 
+  @Test
   public void testSomethingInFrontAndInReachIsTheTarget() {
     place("Open", 0f, 1.5f);
     assertEquals("Open", target());
   }
 
+  @Test
   public void testSomethingBehindIsIgnored() {
     place("Open", 0f, -1.5f);
     assertEquals("none", target());
   }
 
+  @Test
   public void testSomethingOutOfReachIsIgnored() {
     place("Open", 0f, InteractionState.REACH + 0.5f);
     assertEquals("none", target());
   }
 
+  @Test
   public void testSomethingFarToTheSideIsIgnored() {
     place("Open", 1.5f, 0.3f);
     assertEquals("none", target());
   }
 
+  @Test
   public void testTheNearestIsTheTarget() {
     place("Far", 0f, 2f);
     place("Near", 0.3f, 1f);
     assertEquals("Near", target());
   }
 
+  @Test
   public void testPromptShowsTheKeyAndTheVerb() {
     place("Open", 0f, 1.5f);
     assertEquals("E   Open", prompt());
   }
 
+  @Test
   public void testNoTargetNoPrompt() {
     assertEquals("", prompt());
   }
 
+  @Test
   public void testInteractDoesTheTargetsAction() {
     place("Open", 0f, 1.5f);
     game.run(interactions::interact);
     assertEquals(List.of("Open"), done);
   }
 
+  @Test
   public void testInteractWithNoTargetDoesNothing() {
     game.run(interactions::interact);
     assertTrue(done.isEmpty());
   }
 
+  @Test
   public void testDisabledStateDoesNothing() {
     place("Open", 0f, 1.5f);
     game.run(() -> interactions.setEnabled(false));
@@ -105,6 +121,7 @@ public class InteractionStateTest extends TestCase {
     assertTrue(done.isEmpty());
   }
 
+  @Test
   public void testDisabledControlIsNoTarget() {
     place("Open", 0f, 1.5f);
     game.run(() -> game.app().getRootNode().getChild("Open")
@@ -113,6 +130,7 @@ public class InteractionStateTest extends TestCase {
     assertEquals("none", target());
   }
 
+  @Test
   public void testActionLearnsWhereThePlayerStandsAndFaces() {
     final List<Interaction> seen = new ArrayList<>();
     final Node thing = new Node("Look");

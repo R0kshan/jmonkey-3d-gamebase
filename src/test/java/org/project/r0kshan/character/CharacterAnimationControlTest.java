@@ -1,14 +1,19 @@
 package org.project.r0kshan.character;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.jme3.anim.AnimComposer;
 import com.jme3.scene.Spatial;
 import java.util.concurrent.atomic.AtomicReference;
-import junit.framework.TestCase;
-import org.project.r0kshan.climb.ClimbPhase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.project.r0kshan.TestAssets;
+import org.project.r0kshan.climb.ClimbPhase;
 
 /** Loads the mannequin and checks that the control plays the right clips on it. */
-public class CharacterAnimationControlTest extends TestCase {
+public class CharacterAnimationControlTest {
   private static final String MODEL = "Models/Mannequin/Mannequin.glb";
   private static final float FRAME = 1f / 60f;
   private static final Motion STANDING = new Motion(ClimbPhase.NONE, false, false, false, 0f);
@@ -19,7 +24,7 @@ public class CharacterAnimationControlTest extends TestCase {
   private Spatial model;
   private AnimComposer composer;
 
-  @Override
+  @BeforeEach
   protected void setUp() {
     model = TestAssets.create().loadModel(MODEL);
     model.addControl(control);
@@ -37,12 +42,14 @@ public class CharacterAnimationControlTest extends TestCase {
     }
   }
 
+  @Test
   public void testModelHasEveryClip() {
     for (final CharacterClip clip : CharacterClip.values()) {
-      assertTrue(clip.getClipName(), composer.hasAnimClip(clip.getClipName()));
+      assertTrue(composer.hasAnimClip(clip.getClipName()), clip.getClipName());
     }
   }
 
+  @Test
   public void testPlaysTheClipForTheMotion() {
     advance(FRAME);
     assertEquals("Idle", playing(AnimComposer.DEFAULT_LAYER));
@@ -51,6 +58,7 @@ public class CharacterAnimationControlTest extends TestCase {
     assertEquals("Run", playing(AnimComposer.DEFAULT_LAYER));
   }
 
+  @Test
   public void testJumpPlaysToTheEndThenGivesWay() {
     motion.set(RUNNING);
     control.playJump();
@@ -60,6 +68,7 @@ public class CharacterAnimationControlTest extends TestCase {
     assertEquals("Run", playing(AnimComposer.DEFAULT_LAYER));
   }
 
+  @Test
   public void testGrabbingALedgeMidJumpShowsTheHang() {
     control.playJump();
     advance(0.2f);
@@ -68,14 +77,15 @@ public class CharacterAnimationControlTest extends TestCase {
     assertEquals("Hang", playing(AnimComposer.DEFAULT_LAYER));
   }
 
+  @Test
   public void testPickUpUsesTheUpperBodyOnlyAndOnce() {
     motion.set(RUNNING);
     advance(FRAME);
     control.playPickUp();
     advance(0.2f);
     assertEquals("PickUp", playing("UpperBody"));
-    assertEquals("legs keep running", "Run", playing(AnimComposer.DEFAULT_LAYER));
+    assertEquals("Run", playing(AnimComposer.DEFAULT_LAYER), "legs keep running");
     advance(1f);
-    assertNull("upper body released", playing("UpperBody"));
+    assertNull(playing("UpperBody"), "upper body released");
   }
 }

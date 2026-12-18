@@ -1,20 +1,24 @@
 package org.project.r0kshan;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.jme3.asset.AssetManager;
 import com.jme3.bounding.BoundingBox;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Spatial;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.project.r0kshan.interactables.InteractableType;
 
 /** Loads every physics test interactable the way the game does and checks its size and origin. */
-public class InteractableAssetsTest extends TestCase {
+public class InteractableAssetsTest {
   private static final String MODELS_PATH = "Models/Interactables/";
   private static final float TOLERANCE = 1e-3f;
 
   private AssetManager assetManager;
 
-  @Override
+  @BeforeEach
   protected void setUp() {
     assetManager = TestAssets.create();
   }
@@ -31,22 +35,24 @@ public class InteractableAssetsTest extends TestCase {
 
   private static void assertVector(final String message, final Vector3f expected,
       final Vector3f actual) {
-    assertTrue(message + ": expected " + expected + " but was " + actual,
-        expected.distance(actual) < TOLERANCE);
+    assertTrue(expected.distance(actual) < TOLERANCE,
+        message + ": expected " + expected + " but was " + actual);
   }
 
+  @Test
   public void testOriginsFollowTheirKindsRule() {
     for (final InteractableType type : InteractableType.values()) {
       final BoundingBox bounds = boundsOf(type.getModelName());
       final Vector3f centre = bounds.getCenter();
       final float origin = type.getKind().originHeight(0f, bounds.getYExtent());
-      assertEquals(type + " bottom", -origin, bounds.getMin(null).y, TOLERANCE);
-      assertEquals(type + " centre x", 0f, centre.x, TOLERANCE);
-      assertEquals(type + " centre z", 0f, centre.z, TOLERANCE);
+      assertEquals(-origin, bounds.getMin(null).y, TOLERANCE, type + " bottom");
+      assertEquals(0f, centre.x, TOLERANCE, type + " centre x");
+      assertEquals(0f, centre.z, TOLERANCE, type + " centre z");
     }
   }
 
   /** Sizes are in metres, in jME axes: x, y = up, z. */
+  @Test
   public void testRegularPropsHaveTheirDocumentedSize() {
     assertVector("Crate", new Vector3f(1f, 1f, 1f), sizeOf(boundsOf("Crate")));
     assertVector("Brick", new Vector3f(0.4f, 0.2f, 0.2f), sizeOf(boundsOf("Brick")));
@@ -64,11 +70,12 @@ public class InteractableAssetsTest extends TestCase {
     assertVector("ClimbTower", new Vector3f(4f, 6f, 4f), sizeOf(boundsOf("ClimbTower")));
   }
 
+  @Test
   public void testUprightPropsStandAlongTheUpAxis() {
-    assertEquals("Pillar height", 3f, sizeOf(boundsOf("Pillar")).y, TOLERANCE);
-    assertEquals("Barrel height", 0.9f, sizeOf(boundsOf("Barrel")).y, TOLERANCE);
+    assertEquals(3f, sizeOf(boundsOf("Pillar")).y, TOLERANCE, "Pillar height");
+    assertEquals(0.9f, sizeOf(boundsOf("Barrel")).y, TOLERANCE, "Barrel height");
     final Vector3f coin = sizeOf(boundsOf("Coin"));
-    assertEquals("Coin height", 0.4f, coin.y, TOLERANCE);
-    assertEquals("Coin thickness", 0.04f, coin.z, TOLERANCE);
+    assertEquals(0.4f, coin.y, TOLERANCE, "Coin height");
+    assertEquals(0.04f, coin.z, TOLERANCE, "Coin thickness");
   }
 }

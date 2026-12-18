@@ -1,45 +1,55 @@
 package org.project.r0kshan.menu;
 
-import java.util.List;
-import junit.framework.TestCase;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class MenuPageTest extends TestCase {
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+public class MenuPageTest {
   private static final MenuPage PAGE = new MenuPage("Main", List.of(
       MenuButton.always("New", () -> { }),
       MenuButton.when("Load", () -> false, () -> { }),
       MenuButton.always("Settings", () -> { }),
       MenuButton.always("Quit", () -> { })), () -> { });
 
+  @Test
   public void testDownFromNothingGoesToTheFirstRow() {
     assertEquals(0, PAGE.nextEnabled(-1, 1));
   }
 
+  @Test
   public void testUpFromNothingGoesToTheLastRow() {
     assertEquals(3, PAGE.nextEnabled(-1, -1));
   }
 
+  @Test
   public void testDownSkipsDisabledRows() {
     assertEquals(2, PAGE.nextEnabled(0, 1));
   }
 
+  @Test
   public void testUpSkipsDisabledRows() {
     assertEquals(0, PAGE.nextEnabled(2, -1));
   }
 
+  @Test
   public void testDownWrapsToTheTop() {
     assertEquals(0, PAGE.nextEnabled(3, 1));
   }
 
+  @Test
   public void testUpWrapsToTheBottom() {
     assertEquals(3, PAGE.nextEnabled(0, -1));
   }
 
+  @Test
   public void testNoOtherEnabledRowStaysPut() {
     final MenuPage single = new MenuPage("One", List.of(MenuButton.always("Only", () -> { }),
         MenuButton.when("Off", () -> false, () -> { })), () -> { });
     assertEquals(0, single.nextEnabled(0, 1));
   }
 
+  @Test
   public void testSnapshotChangesWithWhatTheRowsShow() {
     final int[] state = {0};
     final MenuPage page = new MenuPage("Saving", List.of(new MenuButton(

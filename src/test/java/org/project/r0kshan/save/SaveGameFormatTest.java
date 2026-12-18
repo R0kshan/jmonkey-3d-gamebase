@@ -1,13 +1,17 @@
 package org.project.r0kshan.save;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.jme3.math.Vector3f;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.Properties;
 import java.util.Set;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class SaveGameFormatTest extends TestCase {
+public class SaveGameFormatTest {
   private final SaveGameFormat format = new SaveGameFormat();
 
   private static Properties properties(final String text) throws IOException {
@@ -26,6 +30,7 @@ public class SaveGameFormatTest extends TestCase {
     }
   }
 
+  @Test
   public void testGameReadsBackWhatWasWritten() {
     final SaveGame game = SaveGame.from(new Vector3f(1.5f, 2f, -3f), new Vector3f(0, 0, -1),
         Set.of(4, 33));
@@ -34,6 +39,7 @@ public class SaveGameFormatTest extends TestCase {
     assertEquals(game, format.read(properties));
   }
 
+  @Test
   public void testNothingCollectedReadsBack() {
     final SaveGame game = SaveGame.from(Vector3f.ZERO, Vector3f.UNIT_Z, Set.of());
     final Properties properties = new Properties();
@@ -41,26 +47,32 @@ public class SaveGameFormatTest extends TestCase {
     assertEquals(Set.of(), format.read(properties).collected());
   }
 
+  @Test
   public void testGarbageIsRejected() throws IOException {
     assertRejected("feet=a,b,c\nfacing=0,1\n");
   }
 
+  @Test
   public void testMissingPositionIsRejected() throws IOException {
     assertRejected("facing=0,1\n");
   }
 
+  @Test
   public void testWrongNumberOfAxesIsRejected() throws IOException {
     assertRejected("feet=1,2\nfacing=0,1\n");
   }
 
+  @Test
   public void testInfinitePositionIsRejected() throws IOException {
     assertRejected("feet=1,Infinity,0\nfacing=0,1\n");
   }
 
+  @Test
   public void testNegativeCollectibleIsRejected() throws IOException {
     assertRejected("feet=0,0,0\nfacing=0,1\ncollected=-1\n");
   }
 
+  @Test
   public void testFacingIsLevel() {
     assertEquals(0f, SaveGame.from(Vector3f.ZERO, new Vector3f(0, 1, 1), Set.of()).facing().y,
         0f);
