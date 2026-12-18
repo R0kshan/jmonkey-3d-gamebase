@@ -1,8 +1,6 @@
 package org.project.r0kshan;
 
 import com.jme3.app.Application;
-import com.jme3.app.SimpleApplication;
-import com.jme3.app.state.BaseAppState;
 import com.jme3.light.AmbientLight;
 import com.jme3.light.DirectionalLight;
 import com.jme3.light.Light;
@@ -22,9 +20,10 @@ import com.jme3.system.AppSettings;
 import com.jme3.texture.Texture;
 import java.util.List;
 import org.project.r0kshan.settings.Setting;
+import org.project.r0kshan.state.GameAppState;
 
 /** The grass ground, the lights, and the sun's shadows at the quality chosen in the settings. */
-public class SceneState extends BaseAppState {
+public class SceneState extends GameAppState {
   private static final float GROUND_SIZE = 100f;
   private static final float GRASS_REPEATS = 10f;
   private static final String GRASS_MATERIAL = "Materials/GrassGround.j3m";
@@ -83,7 +82,7 @@ public class SceneState extends BaseAppState {
 
   @Override
   protected void onEnable() {
-    final Node root = ((SimpleApplication) getApplication()).getRootNode();
+    final Node root = rootNode();
     root.attachChild(ground);
     lights.forEach(root::addLight);
     root.setShadowMode(RenderQueue.ShadowMode.CastAndReceive);
@@ -91,7 +90,7 @@ public class SceneState extends BaseAppState {
 
   @Override
   protected void onDisable() {
-    final Node root = ((SimpleApplication) getApplication()).getRootNode();
+    final Node root = rootNode();
     ground.removeFromParent();
     lights.forEach(root::removeLight);
     root.setShadowMode(RenderQueue.ShadowMode.Inherit);

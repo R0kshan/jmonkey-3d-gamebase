@@ -1,5 +1,9 @@
 package org.project.r0kshan;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.jme3.bullet.BulletAppState;
 import com.jme3.font.BitmapText;
 import com.jme3.input.KeyInput;
@@ -12,7 +16,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.project.r0kshan.interactables.CollectibleControl;
 import org.project.r0kshan.interactables.InteractableKind;
 import org.project.r0kshan.interactables.InteractableLayout;
@@ -25,7 +31,7 @@ import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;
 
 /** Plays real games without a window: what a save records, and what loading one restores. */
-public class GameSessionTest extends TestCase {
+public class GameSessionTest {
   private static final int SETTLE_FRAMES = 5;
   private static final float CLOSE = 0.05f;
   private static final SaveGame SAVED = new SaveGame(3f, 0f, -2f, -1f, 0f, Set.of());
@@ -34,13 +40,13 @@ public class GameSessionTest extends TestCase {
   private Headless.EmptyApp app;
   private GameSession session;
 
-  @Override
+  @BeforeEach
   protected void setUp() {
     game = Headless.launch();
     app = game.app();
   }
 
-  @Override
+  @AfterEach
   protected void tearDown() {
     game.close();
   }
@@ -87,41 +93,47 @@ public class GameSessionTest extends TestCase {
   }
 
   private static void assertClose(final Vector3f expected, final Vector3f actual) {
-    assertTrue("expected " + expected + " but was " + actual,
-        expected.distance(actual) < CLOSE);
+    assertTrue(expected.distance(actual) < CLOSE, "expected " + expected + " but was " + actual);
   }
 
+  @Test
   public void testNewGameStartsAtTheOrigin() {
     play(GameSession.newGame(Setting.defaults()));
     assertClose(Vector3f.ZERO, snapshot().feet());
   }
 
+  @Test
   public void testNewGameFacesForward() {
     play(GameSession.newGame(Setting.defaults()));
     assertClose(Vector3f.UNIT_Z, snapshot().facing());
   }
 
+  @Test
   public void testNewGameHasNothingCollected() {
     play(GameSession.newGame(Setting.defaults()));
     assertEquals(Set.of(), snapshot().collected());
   }
 
+  @Test
   public void testLoadingPutsThePlayerWhereTheySaved() {
     play(GameSession.fromSave(Setting.defaults(), SAVED));
     assertClose(SAVED.feet(), snapshot().feet());
   }
 
+  @Test
   public void testLoadingTurnsThePlayerTheWayTheyFaced() {
     play(GameSession.fromSave(Setting.defaults(), SAVED));
     assertClose(SAVED.facing(), snapshot().facing());
   }
 
+  @Test
   public void testLoadingKeepsTheCollectedItems() {
     final Set<Integer> collected = Set.copyOf(collectibleIndices().subList(0, 2));
     play(GameSession.fromSave(Setting.defaults(), savedWithCollected(collected)));
     assertEquals(collected, snapshot().collected());
   }
 
+  @Test
   public void testCollectedItemsAreNotPlacedAgain() {
     final List<Integer> collectibles = collectibleIndices();
     play(GameSession.fromSave(Setting.defaults(),
@@ -129,6 +141,7 @@ public class GameSessionTest extends TestCase {
     assertEquals(collectibles.size() - 2, collectiblesInWorld().size());
   }
 
+  @Test
   public void testCounterResumesFromTheSave() {
     final List<Integer> collectibles = collectibleIndices();
     play(GameSession.fromSave(Setting.defaults(),
@@ -136,6 +149,7 @@ public class GameSessionTest extends TestCase {
     assertEquals("Collected: 3 / " + collectibles.size(), hud());
   }
 
+  @Test
   public void testSaveWithUnknownItemsKeepsOnlyRealCollectibles() {
     final int notCollectible = IntStream.range(0, InteractableLayout.testArea().size())
         .filter(index -> !collectibleIndices().contains(index)).findFirst().orElseThrow();
@@ -144,6 +158,7 @@ public class GameSessionTest extends TestCase {
     assertEquals(Set.of(), snapshot().collected());
   }
 
+  @Test
   public void testSavedFileLoadsBackTheSameGame() throws IOException {
     final TempSaves temp = new TempSaves();
     try {
@@ -160,6 +175,7 @@ public class GameSessionTest extends TestCase {
     }
   }
 
+  @Test
   public void testPausingStopsPhysicsAndThePlayer() {
     play(GameSession.newGame(Setting.defaults()));
     game.run(() -> session.setEnabled(false));
@@ -167,6 +183,7 @@ public class GameSessionTest extends TestCase {
         || app.getStateManager().getState(PlayerState.class).isEnabled()));
   }
 
+  @Test
   public void testPausingFreezesTheCollectibles() {
     play(GameSession.newGame(Setting.defaults()));
     game.run(() -> session.setEnabled(false));
@@ -176,6 +193,7 @@ public class GameSessionTest extends TestCase {
     assertEquals(before, game.call(() -> coin.getLocalTranslation().y), 0f);
   }
 
+  @Test
   public void testResumingRestartsPhysicsAndThePlayer() {
     play(GameSession.newGame(Setting.defaults()));
     game.run(() -> session.setEnabled(false));
@@ -184,6 +202,7 @@ public class GameSessionTest extends TestCase {
         && app.getStateManager().getState(PlayerState.class).isEnabled()));
   }
 
+  @Test
   public void testResumingRestartsTheCollectibles() {
     play(GameSession.newGame(Setting.defaults()));
     game.run(() -> session.setEnabled(false));
@@ -219,6 +238,7 @@ public class GameSessionTest extends TestCase {
         new SaveGame(ball.positionX(), 0f, ball.positionZ() - 1.6f, 0f, 1f, Set.of())));
   }
 
+  @Test
   public void testFacingABallPromptsToPushIt() {
     standInFrontOfTheBall();
     assertEquals("E  /  X   Push", game.call(() -> app.getGuiNode().getChildren().stream()
@@ -226,6 +246,7 @@ public class GameSessionTest extends TestCase {
         .filter(text -> text.endsWith("Push")).findFirst().orElse("")));
   }
 
+  @Test
   public void testInteractPushesTheBallAway() {
     standInFrontOfTheBall();
     final Spatial ball = spatialAt(ballAt(8.2f, 3f));
@@ -238,6 +259,7 @@ public class GameSessionTest extends TestCase {
     assertTrue(game.call(() -> ball.getWorldTranslation().z) > before + 0.3f);
   }
 
+  @Test
   public void testPausedGameIgnoresInteract() {
     standInFrontOfTheBall();
     final Spatial ball = spatialAt(ballAt(8.2f, 3f));
@@ -249,6 +271,7 @@ public class GameSessionTest extends TestCase {
     assertEquals(before, game.call(() -> ball.getWorldTranslation().z), 1e-4f);
   }
 
+  @Test
   public void testJumpButtonLiftsThePlayer() {
     play(GameSession.newGame(Setting.defaults()));
     game.frames(20);
@@ -259,6 +282,7 @@ public class GameSessionTest extends TestCase {
     assertTrue(snapshot().feetY() > ground + 0.2f);
   }
 
+  @Test
   public void testPausedGameIgnoresJump() {
     play(GameSession.newGame(Setting.defaults()));
     game.frames(20);
@@ -270,6 +294,7 @@ public class GameSessionTest extends TestCase {
     assertEquals(ground, snapshot().feetY(), 1e-3f);
   }
 
+  @Test
   public void testEndingTheGameEmptiesTheWorld() {
     play(GameSession.newGame(Setting.defaults()));
     game.run(() -> app.getStateManager().detach(session));

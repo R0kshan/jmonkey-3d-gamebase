@@ -1,8 +1,6 @@
 package org.project.r0kshan.menu;
 
 import com.jme3.app.Application;
-import com.jme3.app.SimpleApplication;
-import com.jme3.app.state.BaseAppState;
 import com.jme3.math.Vector2f;
 import com.jme3.scene.Node;
 import java.util.ArrayDeque;
@@ -11,13 +9,14 @@ import java.util.List;
 import java.util.Optional;
 import org.project.r0kshan.audio.Sound;
 import org.project.r0kshan.audio.SoundState;
+import org.project.r0kshan.state.GameAppState;
 
 /**
  * Shows menu pages over the game. The mouse highlights the row under it; {@link #navigate} moves
  * the highlight and presses rows, whatever the key, button or click. Pages open on top of each
  * other; {@link #back()} returns to the one underneath.
  */
-public class MenuScreen extends BaseAppState {
+public class MenuScreen extends GameAppState {
   private static final int ONE_PAGE = 1;
 
   private final Deque<MenuPage> pages = new ArrayDeque<>();
@@ -131,7 +130,7 @@ public class MenuScreen extends BaseAppState {
       drawnLayout = MenuLayout.forPage(getApplication().getCamera(), pages.peek());
       drawnRows = pages.getFirst().snapshot();
       shown = view.draw(pages.getFirst(), drawnLayout, focus);
-      ((SimpleApplication) getApplication()).getGuiNode().attachChild(shown);
+      guiNode().attachChild(shown);
     }
   }
 }

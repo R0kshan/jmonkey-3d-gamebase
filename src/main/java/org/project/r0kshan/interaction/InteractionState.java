@@ -1,8 +1,6 @@
 package org.project.r0kshan.interaction;
 
 import com.jme3.app.Application;
-import com.jme3.app.SimpleApplication;
-import com.jme3.app.state.BaseAppState;
 import com.jme3.font.BitmapText;
 import com.jme3.math.FastMath;
 import com.jme3.math.Vector3f;
@@ -12,13 +10,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import org.project.r0kshan.state.GameAppState;
 
 /**
  * Finds the nearest thing the player can interact with, within reach and in front of them, shows
  * a prompt for it, and runs it on {@link #interact()}. Works with any spatial that carries an
  * {@link InteractionControl}.
  */
-public class InteractionState extends BaseAppState {
+public class InteractionState extends GameAppState {
   /** How far, level with the ground, the player reaches. */
   public static final float REACH = 2.2f;
   private static final float MIN_FACING = FastMath.cos(50f * FastMath.DEG_TO_RAD);
@@ -72,7 +71,7 @@ public class InteractionState extends BaseAppState {
 
   @Override
   protected void onEnable() {
-    ((SimpleApplication) getApplication()).getGuiNode().attachChild(prompt);
+    guiNode().attachChild(prompt);
   }
 
   @Override
@@ -93,7 +92,7 @@ public class InteractionState extends BaseAppState {
     final Vector3f from = feet.get();
     final Vector3f ahead = level(facing.get()).normalizeLocal();
     final List<InteractionControl> found = new ArrayList<>();
-    ((SimpleApplication) getApplication()).getRootNode().depthFirstTraversal(spatial -> {
+    rootNode().depthFirstTraversal(spatial -> {
       final InteractionControl control = spatial.getControl(InteractionControl.class);
       if (control != null && control.isEnabled() && isInFront(from, ahead, spatial)) {
         found.add(control);

@@ -2,9 +2,7 @@ package org.project.r0kshan;
 
 import com.jme3.anim.SkinningControl;
 import com.jme3.app.Application;
-import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.AppState;
-import com.jme3.app.state.BaseAppState;
 import com.jme3.bullet.BulletAppState;
 import com.jme3.bullet.control.PhysicsControl;
 import com.jme3.math.Vector3f;
@@ -21,13 +19,14 @@ import org.project.r0kshan.interactables.InteractablesState;
 import org.project.r0kshan.interaction.InteractionState;
 import org.project.r0kshan.player.PlayerState;
 import org.project.r0kshan.save.SaveGame;
+import org.project.r0kshan.state.GameAppState;
 
 /**
  * One game being played: the world, the player, the interactables and what the player can
  * interact with. Needs the game's controls. Disabling it pauses the game where it stands;
  * detaching it ends the game.
  */
-public final class GameSession extends BaseAppState {
+public final class GameSession extends GameAppState {
   private final AppSettings settings;
   private final Vector3f startFeet;
   private final Vector3f startFacing;
@@ -106,7 +105,7 @@ public final class GameSession extends BaseAppState {
     interactions.setEnabled(false);
     player.setEnabled(false);
     physics.setEnabled(false);
-    ((SimpleApplication) getApplication()).getRootNode().depthFirstTraversal(spatial -> {
+    rootNode().depthFirstTraversal(spatial -> {
       for (int index = 0; index < spatial.getNumControls(); index++) {
         if (spatial.getControl(index) instanceof AbstractControl control && control.isEnabled()
             && !(control instanceof PhysicsControl) && !(control instanceof SkinningControl)) {

@@ -41,7 +41,8 @@ cannot run in CI tests. Pull the decision-making logic out of it into small meth
 plain values and return a result, and test those. `GamebaseTest` testing `behindAngle` and
 `turnToward` is the example to follow.
 
-Tests use JUnit 3.8.1: extend `junit.framework.TestCase` and name methods `test...`.
+Tests use JUnit 5 (Jupiter): mark methods `@Test` and name them `test...`; the message of an
+assertion goes last.
 
 ## Getting to 0 PMD warnings
 

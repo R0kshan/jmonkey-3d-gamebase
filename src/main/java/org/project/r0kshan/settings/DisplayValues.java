@@ -38,9 +38,11 @@ final class DisplayValues {
     return closest(pixels, settings.getWidth() * settings.getHeight());
   }
 
+  /**
+   * Sets the resolution, and the window size too, which jME uses instead once the window has one.
+   */
   /* default */ static void setResolution(final AppSettings settings, final int index) {
     settings.setResolution(RESOLUTIONS[index][0], RESOLUTIONS[index][1]);
-    // jME sizes the window from its window size once it has one, ignoring the resolution
     settings.setWindowSize(RESOLUTIONS[index][0], RESOLUTIONS[index][1]);
   }
 

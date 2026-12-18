@@ -1,14 +1,19 @@
 package org.project.r0kshan;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.shadow.DirectionalLightShadowRenderer;
 import com.jme3.system.AppSettings;
 import java.util.List;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.project.r0kshan.settings.Setting;
 
 /** The shadow setting adds, swaps and removes the sun's shadows. */
-public class SceneStateTest extends TestCase {
+public class SceneStateTest {
   private static final int OFF = 0;
   private static final int LOW = 1;
   private static final int HIGH = 2;
@@ -18,14 +23,14 @@ public class SceneStateTest extends TestCase {
   private Headless.EmptyApp app;
   private SceneState scene;
 
-  @Override
+  @BeforeEach
   protected void setUp() {
     game = Headless.launch();
     app = game.app();
     scene = new SceneState(settings);
   }
 
-  @Override
+  @AfterEach
   protected void tearDown() {
     game.close();
   }
@@ -47,28 +52,33 @@ public class SceneStateTest extends TestCase {
         .map(DirectionalLightShadowRenderer.class::cast).toList());
   }
 
+  @Test
   public void testShadowsOnAddOneShadowRenderer() {
     showScene(HIGH);
     assertEquals(1, shadowRenderers().size());
   }
 
+  @Test
   public void testShadowsOffAddNone() {
     showScene(OFF);
     assertEquals(0, shadowRenderers().size());
   }
 
+  @Test
   public void testTurningShadowsOffRemovesThem() {
     showScene(HIGH);
     choose(OFF);
     assertEquals(0, shadowRenderers().size());
   }
 
+  @Test
   public void testTurningShadowsOnAddsThem() {
     showScene(OFF);
     choose(LOW);
     assertEquals(1, shadowRenderers().size());
   }
 
+  @Test
   public void testChangingQualitySwapsTheRenderer() {
     showScene(HIGH);
     final DirectionalLightShadowRenderer high = shadowRenderers().get(0);
@@ -77,6 +87,7 @@ public class SceneStateTest extends TestCase {
     assertTrue(now.size() == 1 && now.get(0) != high);
   }
 
+  @Test
   public void testWorldCastsShadowsOnTheGround() {
     showScene(HIGH);
     assertEquals("CastAndReceive Receive", game.call(() -> app.getRootNode().getShadowMode()
@@ -88,12 +99,14 @@ public class SceneStateTest extends TestCase {
     game.frames(2);
   }
 
+  @Test
   public void testLeavingTheSceneRemovesTheShadows() {
     showScene(HIGH);
     leaveScene();
     assertEquals(0, shadowRenderers().size());
   }
 
+  @Test
   public void testLeavingTheSceneStopsCastingShadows() {
     showScene(HIGH);
     leaveScene();

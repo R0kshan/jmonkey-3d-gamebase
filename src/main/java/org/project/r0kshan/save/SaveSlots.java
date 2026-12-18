@@ -45,10 +45,10 @@ public class SaveSlots<T> {
     this.clock = clock;
   }
 
-  /** The slots in the user's jME storage folder, shared by every run of the game. */
-  public static <T> SaveSlots<T> inUserStorage(final SaveFormat<T> format) {
+  /** The slots in the user's jME storage folder, under the game's name, for every run. */
+  public static <T> SaveSlots<T> inUserStorage(final String game, final SaveFormat<T> format) {
     return new SaveSlots<>(JmeSystem.getStorageFolder().toPath()
-        .resolve("Gamebase").resolve("saves"), format, Clock.systemDefaultZone());
+        .resolve(game).resolve("saves"), format, Clock.systemDefaultZone());
   }
 
   /** Every readable slot, the most recently saved first. */
@@ -94,12 +94,16 @@ public class SaveSlots<T> {
     Files.createDirectories(folder);
     final Path draft = Files.createTempFile(folder, "slot-", ".tmp");
     try (Writer writer = Files.newBufferedWriter(draft, StandardCharsets.UTF_8)) {
-      properties.store(writer, "Gamebase save");
+      properties.store(writer, "Saved game");
     }
-    // A crash while writing leaves the previous save intact
-    Files.move(draft, fileOf(number), StandardCopyOption.REPLACE_EXISTING,
-        StandardCopyOption.ATOMIC_MOVE);
+    replaceAtOnce(draft, fileOf(number));
     return slot;
+  }
+
+  /** Swaps the new file in at once, so a crash while writing leaves the previous save intact. */
+  private static void replaceAtOnce(final Path draft, final Path target) throws IOException {
+    Files.move(draft, target, StandardCopyOption.REPLACE_EXISTING,
+        StandardCopyOption.ATOMIC_MOVE);
   }
 
   /** Deletes this slot; returns whether there was one to delete. */

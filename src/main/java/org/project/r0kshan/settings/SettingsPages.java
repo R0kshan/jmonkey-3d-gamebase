@@ -104,9 +104,13 @@ public class SettingsPages {
     settings.copyFrom(draft);
     store.accept(settings);
     if (restart) {
-      // Once started, the app runs on the window's own copy of the settings
-      app.setSettings(settings);
-      app.restart();
+      restartWithSettings();
     }
+  }
+
+  /** Restarts the display; once started, the app runs on the window's own copy of settings. */
+  private void restartWithSettings() {
+    app.setSettings(settings);
+    app.restart();
   }
 }

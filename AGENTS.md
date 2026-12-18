@@ -70,7 +70,7 @@ Current state:
 | Physics | Minie 9.0.2 (Bullet; Maven pulls in the desktop native libraries with it) |
 | Logging | Log4j2 2.25.3, configured in `src/main/resources/log4j2.xml` |
 | Boilerplate | Lombok (`@Log4j2`) |
-| Tests | JUnit 3.8.1 (`junit.framework.TestCase`) |
+| Tests | JUnit 5.14 (Jupiter), run by Surefire 3.7 |
 | Coverage | JaCoCo |
 | Static analysis | Checkstyle, PMD 7, SpotBugs with find-sec-bugs |
 | CI | GitHub Actions (`.github/workflows/build.yml`) and SonarQube Cloud |
@@ -79,6 +79,9 @@ Current state:
 
 - `src/main/java/org/project/r0kshan/Gamebase.java`: the application. It starts the game and
   attaches the app states; add new features as their own `AppState` rather than here.
+- `src/main/java/org/project/r0kshan/state/GameAppState.java`: the base of the game's app
+  states, with the root and GUI nodes and the physics space; extend it rather than
+  `BaseAppState`. It depends only on jME, so any package can use it.
 - `src/main/java/org/project/r0kshan/SceneState.java`: the grass ground, the lights and the
   sun's shadows.
 - `src/main/java/org/project/r0kshan/GameFlow.java` and `GameSession.java`: moving between the
@@ -105,8 +108,8 @@ Current state:
 - `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
   physics debug view.
 - `src/main/java/org/project/r0kshan/player/`: the player's character (`PlayerState`): its
-  actions read for movement and look (`PlayerInput`), running relative to the camera (`Steering`) and the camera that follows
-  it (`ThirdPersonCamera`).
+  actions read for movement and look (`PlayerInput`), running relative to the camera
+  (`Steering`) and the camera that follows it (`ThirdPersonCamera`).
 - `src/main/java/org/project/r0kshan/character/`: the character's animations: the clips
   (`CharacterClip`), which one fits the current motion (`Motion`), and the control that plays
   them (`CharacterAnimationControl`).
@@ -158,6 +161,8 @@ Current state:
   the frame's update, so they may attach, detach or change anything. Put it in the group it is
   used with (`Gameplay` or `Menu`): only actions of the same group conflict, so a button may
   both jump and confirm.
+- The game's name is `Gamebase.NAME`: the window title, and the folder of its settings and
+  saves. The README lists every place a new game changes; keep that list up to date.
 - Tuning values are named constants at the top of the class that uses them: speeds in
   `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`.
   Change them there rather than adding inline numbers.

@@ -60,7 +60,6 @@ public final class GameFlow {
         new SettingsPages(app, settings, menu, SettingsStore::save, controls);
     final Set<Integer> collectibles =
         InteractableLayout.collectibleIndices(InteractableLayout.testArea());
-    // Counts only real collectibles, as loading the game does
     final Function<SaveGame, String> progress = game -> game.collected().stream()
         .filter(collectibles::contains).count() + " / " + collectibles.size() + " collected";
     this.loadMenu = new SaveSlotMenu<>(menu, saves, progress, ZoneId.systemDefault(),

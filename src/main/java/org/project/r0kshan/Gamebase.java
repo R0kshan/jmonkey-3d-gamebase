@@ -21,6 +21,8 @@ import org.project.r0kshan.settings.SettingsStore;
 
 /** A minimal world with physics, a climbing character and interactables, behind a main menu. */
 public class Gamebase extends SimpleApplication {
+  /** The game's name: its window title, and where its settings and saves are kept. */
+  public static final String NAME = "Gamebase";
   private static final String ASSETS_ROOT = "assets";
   private static final String ASYNC_GLFW = "glfw_async";
   private static final int FULL_STATS = 2;
@@ -57,7 +59,7 @@ public class Gamebase extends SimpleApplication {
     controls.setDeadZone(() -> Setting.STICK_DEAD_ZONE.deadZone(liveSettings));
     final MenuScreen menu = new MenuScreen();
     stateManager.attachAll(controls, new SoundState(liveSettings), menu, disabledProfiler());
-    new GameFlow(this, liveSettings, SaveSlots.inUserStorage(new SaveGameFormat()), menu,
+    new GameFlow(this, liveSettings, SaveSlots.inUserStorage(NAME, new SaveGameFormat()), menu,
         controls).start();
   }
 

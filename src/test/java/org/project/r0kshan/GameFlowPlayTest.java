@@ -1,10 +1,16 @@
 package org.project.r0kshan;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.jme3.input.KeyInput;
 import com.jme3.input.event.KeyInputEvent;
 import java.io.IOException;
 import java.util.Set;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.project.r0kshan.audio.Music;
 import org.project.r0kshan.audio.SoundState;
 import org.project.r0kshan.menu.MenuItem;
@@ -16,7 +22,7 @@ import org.project.r0kshan.save.TempSaves;
 import org.project.r0kshan.settings.Setting;
 
 /** The menu buttons that start, pause, save, leave and load a game, pressed in a running app. */
-public class GameFlowPlayTest extends TestCase {
+public class GameFlowPlayTest {
   private static final int SETTLE_FRAMES = 5;
   private static final SaveGame SAVED = new SaveGame(4f, 0f, 1f, 0f, -1f, Set.of());
 
@@ -27,7 +33,7 @@ public class GameFlowPlayTest extends TestCase {
   private SoundState sounds;
   private GameFlow flow;
 
-  @Override
+  @BeforeEach
   protected void setUp() throws IOException {
     temp = new TempSaves();
     saves = temp.slots();
@@ -43,7 +49,7 @@ public class GameFlowPlayTest extends TestCase {
     game.frames(2);
   }
 
-  @Override
+  @AfterEach
   protected void tearDown() throws IOException {
     game.close();
     temp.delete();
@@ -80,6 +86,7 @@ public class GameFlowPlayTest extends TestCase {
     pressEscape();
   }
 
+  @Test
   public void testStartNewGameHidesTheMenu() {
     press(flow.mainPage(), "Start new game");
     assertTrue(isPlaying() && !game.call(menu::isEnabled));
@@ -95,18 +102,21 @@ public class GameFlowPlayTest extends TestCase {
     game.frames(SETTLE_FRAMES);
   }
 
+  @Test
   public void testArrowAndEnterStartANewGame() {
     tap(KeyInput.KEY_DOWN);
     tap(KeyInput.KEY_RETURN);
     assertTrue(isPlaying() && !game.call(menu::isEnabled));
   }
 
+  @Test
   public void testEscapeKeyPausesTheGame() {
     press(flow.mainPage(), "Start new game");
     tap(KeyInput.KEY_ESCAPE);
     assertFalse(game.call(() -> session().isEnabled()));
   }
 
+  @Test
   public void testEscapeKeyInThePauseMenuResumes() {
     press(flow.mainPage(), "Start new game");
     tap(KeyInput.KEY_ESCAPE);
@@ -114,54 +124,64 @@ public class GameFlowPlayTest extends TestCase {
     assertTrue(game.call(() -> session().isEnabled()));
   }
 
+  @Test
   public void testEscapeKeyDoesNotQuit() {
     tap(KeyInput.KEY_ESCAPE);
     assertTrue(game.call(menu::isEnabled));
   }
 
+  @Test
   public void testMenuPlaysTheChiptune() {
     assertEquals(Music.MENU, game.call(sounds::getTrack));
   }
 
+  @Test
   public void testStartingAGameSwitchesToTheGameMusic() {
     press(flow.mainPage(), "Start new game");
     assertEquals(Music.GAME, game.call(sounds::getTrack));
   }
 
+  @Test
   public void testPausingKeepsTheGameMusic() {
     startAndPause();
     assertEquals(Music.GAME, game.call(sounds::getTrack));
   }
 
+  @Test
   public void testMainMenuBringsTheChiptuneBack() {
     startAndPause();
     press(flow.pausePage(), "Main menu");
     assertEquals(Music.MENU, game.call(sounds::getTrack));
   }
 
+  @Test
   public void testLoadingAGameSwitchesToTheGameMusic() throws IOException {
     saves.saveNew(SAVED);
     load(1);
     assertEquals(Music.GAME, game.call(sounds::getTrack));
   }
 
+  @Test
   public void testEscapePausesTheGame() {
     startAndPause();
     assertFalse(game.call(() -> session().isEnabled() || !menu.isEnabled()));
   }
 
+  @Test
   public void testEscapeInThePauseMenuResumes() {
     startAndPause();
     pressEscape();
     assertTrue(game.call(() -> session().isEnabled() && !menu.isEnabled()));
   }
 
+  @Test
   public void testSaveGameWritesTheGameAsItStands() {
     startAndPause();
     press(flow.pausePage(), "Save game");
     assertEquals(game.call(() -> session().snapshot()), saves.load(1).orElseThrow().game());
   }
 
+  @Test
   public void testSaveGameSaysItSaved() {
     startAndPause();
     final MenuPage pause = flow.pausePage();
@@ -169,18 +189,21 @@ public class GameFlowPlayTest extends TestCase {
     assertEquals("Game saved", pause.items().get(1).label());
   }
 
+  @Test
   public void testMainMenuEndsTheGame() {
     startAndPause();
     press(flow.pausePage(), "Main menu");
     assertFalse(isPlaying());
   }
 
+  @Test
   public void testLoadGameResumesTheSave() throws IOException {
     saves.saveNew(SAVED);
     load(1);
     assertTrue(SAVED.feet().distance(game.call(() -> session().snapshot()).feet()) < 0.05f);
   }
 
+  @Test
   public void testSaveThenLoadComesBackToTheSameGame() {
     startAndPause();
     press(flow.pausePage(), "Save game");

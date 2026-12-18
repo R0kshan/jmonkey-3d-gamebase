@@ -1,5 +1,8 @@
 package org.project.r0kshan.climb;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.jme3.asset.AssetManager;
 import com.jme3.bullet.PhysicsSpace;
 import com.jme3.bullet.collision.shapes.PlaneCollisionShape;
@@ -11,14 +14,16 @@ import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
 import com.jme3.system.NativeLibraryLoader;
 import java.util.concurrent.atomic.AtomicReference;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.project.r0kshan.TestAssets;
 import org.project.r0kshan.interactables.InteractableFactory;
-import org.project.r0kshan.interactables.Placement;
 import org.project.r0kshan.interactables.InteractableType;
+import org.project.r0kshan.interactables.Placement;
 
 /** Climbs the real climbing interactables in a physics space, frame by frame as the game does. */
-public class ClimbControlTest extends TestCase {
+public class ClimbControlTest {
   private static final float FRAME = 1f / 60f;
   private static final float RUN_SPEED = 3f;
   private static final ClimbInput IDLE = new ClimbInput(false, 0f, 0f, false);
@@ -33,7 +38,7 @@ public class ClimbControlTest extends TestCase {
   private BetterCharacterControl body;
   private ClimbControl climb;
 
-  @Override
+  @BeforeEach
   protected void setUp() {
     NativeLibraryLoader.loadNativeLibrary("bulletjme", true);
     space = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
@@ -42,7 +47,7 @@ public class ClimbControlTest extends TestCase {
     assets = TestAssets.create();
   }
 
-  @Override
+  @AfterEach
   protected void tearDown() {
     space.destroy();
   }
@@ -74,6 +79,7 @@ public class ClimbControlTest extends TestCase {
     return character.getWorldTranslation();
   }
 
+  @Test
   public void testRunningIntoAHeadHighLedgeGrabsIt() {
     standBefore(InteractableType.CLIMB_BLOCK, 3f);
     input.set(FORWARD);
@@ -82,6 +88,7 @@ public class ClimbControlTest extends TestCase {
     assertEquals(1.3f, feet().z, TOLERANCE);
   }
 
+  @Test
   public void testClimbUpEndsStandingOnTop() {
     standBefore(InteractableType.CLIMB_BLOCK, 3f);
     input.set(FORWARD);
@@ -96,6 +103,7 @@ public class ClimbControlTest extends TestCase {
     assertEquals(0.5f, feet().z, TOLERANCE);
   }
 
+  @Test
   public void testWaistHighLedgeIsClimbedStraightOnto() {
     standBefore(InteractableType.CLIMB_BLOCK_LOW, 2.5f);
     input.set(FORWARD);
@@ -106,13 +114,14 @@ public class ClimbControlTest extends TestCase {
     assertEquals(1.2f, feet().y, TOLERANCE);
   }
 
+  @Test
   public void testJumpGrabShimmyAndDrop() {
     standBefore(InteractableType.LEDGE_WALL, 1f);
     input.set(FORWARD);
     run(0.3f);
     body.jump();
     run(1f);
-    assertEquals("grabbed the 3.2 m ledge in the air", ClimbPhase.HANGING, climb.getPhase());
+    assertEquals(ClimbPhase.HANGING, climb.getPhase(), "grabbed the 3.2 m ledge in the air");
     assertEquals(1.2f, feet().y, TOLERANCE);
 
     input.set(new ClimbInput(false, 0f, 1f, false));
@@ -121,12 +130,12 @@ public class ClimbControlTest extends TestCase {
     assertEquals(-1.2f, feet().x, 0.1f);
     run(5f);
     assertEquals(ClimbPhase.HANGING, climb.getPhase());
-    assertTrue("stopped at the end: " + feet(), feet().x > -4.1f && feet().x < -3.3f);
+    assertTrue(feet().x > -4.1f && feet().x < -3.3f, "stopped at the end: " + feet());
 
     input.set(new ClimbInput(false, 0f, 0f, true));
     run(1.5f);
     assertEquals(ClimbPhase.NONE, climb.getPhase());
-    assertEquals("fell back to the ground", 0f, feet().y, TOLERANCE);
+    assertEquals(0f, feet().y, TOLERANCE, "fell back to the ground");
   }
 
   private void holdOnToRockWall() {
@@ -136,22 +145,24 @@ public class ClimbControlTest extends TestCase {
     assertEquals(ClimbPhase.WALL_HOLDING, climb.getPhase());
   }
 
+  @Test
   public void testRockWallIsClimbedUpAndDown() {
     holdOnToRockWall();
     input.set(new ClimbInput(true, 1f, 0f, false));
     run(2f);
     assertEquals(ClimbPhase.WALL_CLIMBING, climb.getPhase());
-    assertEquals("0.8 m/s up the face", 1.6f, feet().y, 0.1f);
-    assertTrue("stays close to the face: " + feet(), feet().z > 0.7f && feet().z < 1.4f);
+    assertEquals(1.6f, feet().y, 0.1f, "0.8 m/s up the face");
+    assertTrue(feet().z > 0.7f && feet().z < 1.4f, "stays close to the face: " + feet());
 
     input.set(new ClimbInput(true, -1f, 0f, false));
     run(1f);
     assertEquals(ClimbPhase.WALL_DESCENDING, climb.getPhase());
     run(2f);
-    assertEquals("stepped off at the bottom", ClimbPhase.NONE, climb.getPhase());
+    assertEquals(ClimbPhase.NONE, climb.getPhase(), "stepped off at the bottom");
     assertEquals(0f, feet().y, TOLERANCE);
   }
 
+  @Test
   public void testClimbingPastTheTopPullsUpOntoIt() {
     holdOnToRockWall();
     input.set(new ClimbInput(true, 1f, 0f, false));
@@ -160,17 +171,19 @@ public class ClimbControlTest extends TestCase {
     input.set(IDLE);
     run(1.5f);
     assertEquals(ClimbPhase.NONE, climb.getPhase());
-    assertEquals("standing on the 6 m top", 6f, feet().y, TOLERANCE);
+    assertEquals(6f, feet().y, TOLERANCE, "standing on the 6 m top");
   }
 
+  @Test
   public void testClimbingSidewaysStopsAtTheEdge() {
     holdOnToRockWall();
     input.set(new ClimbInput(true, 0f, 1f, false));
     run(6f);
     assertEquals(ClimbPhase.WALL_HOLDING, climb.getPhase());
-    assertTrue("stopped at the edge: " + feet(), feet().x < -2.4f && feet().x > -3.1f);
+    assertTrue(feet().x < -2.4f && feet().x > -3.1f, "stopped at the edge: " + feet());
   }
 
+  @Test
   public void testJumpKeyLetsGoOfTheWall() {
     holdOnToRockWall();
     input.set(new ClimbInput(true, 1f, 0f, false));
@@ -179,9 +192,10 @@ public class ClimbControlTest extends TestCase {
     climb.jump();
     run(1.5f);
     assertEquals(ClimbPhase.NONE, climb.getPhase());
-    assertEquals("fell back down", 0f, feet().y, TOLERANCE);
+    assertEquals(0f, feet().y, TOLERANCE, "fell back down");
   }
 
+  @Test
   public void testOrdinaryWallsAreNotClimbable() {
     standBefore(InteractableType.WALL, 2f);
     input.set(FORWARD);

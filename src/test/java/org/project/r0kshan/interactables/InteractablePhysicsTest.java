@@ -1,5 +1,8 @@
 package org.project.r0kshan.interactables;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.jme3.asset.AssetManager;
 import com.jme3.bullet.PhysicsSpace;
 import com.jme3.bullet.collision.shapes.PlaneCollisionShape;
@@ -13,7 +16,9 @@ import com.jme3.scene.Spatial;
 import com.jme3.system.NativeLibraryLoader;
 import java.util.Comparator;
 import java.util.List;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.project.r0kshan.TestAssets;
 
 /**
@@ -21,7 +26,7 @@ import org.project.r0kshan.TestAssets;
  * without a display: interactables must settle where they were placed instead of sinking through
  * the floor or exploding out of each other.
  */
-public class InteractablePhysicsTest extends TestCase {
+public class InteractablePhysicsTest {
   private static final float STEP = 1f / 60f;
   private static final int SIMULATED_SECONDS = 4;
   private static final float TOLERANCE = 0.1f;
@@ -29,7 +34,7 @@ public class InteractablePhysicsTest extends TestCase {
   private final Node course = new Node("Course");
   private PhysicsSpace space;
 
-  @Override
+  @BeforeEach
   protected void setUp() {
     NativeLibraryLoader.loadNativeLibrary("bulletjme", true);
     space = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
@@ -46,7 +51,7 @@ public class InteractablePhysicsTest extends TestCase {
     }
   }
 
-  @Override
+  @AfterEach
   protected void tearDown() {
     space.destroy();
   }
@@ -58,12 +63,13 @@ public class InteractablePhysicsTest extends TestCase {
         .toList();
   }
 
+  @Test
   public void testNothingFallsThroughTheFloor() {
     for (final Spatial interactable : course.getChildren()) {
       final RigidBodyControl body = interactable.getControl(RigidBodyControl.class);
       if (body != null && body.isDynamic()) {
-        assertTrue(interactable.getName() + " sank to " + body.getPhysicsLocation(),
-            body.getPhysicsLocation().y > 0);
+        assertTrue(body.getPhysicsLocation().y > 0,
+            interactable.getName() + " sank to " + body.getPhysicsLocation());
       }
     }
   }
@@ -77,23 +83,26 @@ public class InteractablePhysicsTest extends TestCase {
     for (int level = 0; level < stack.size(); level++) {
       final Vector3f interactable = stack.get(level);
       final String name = type.getModelName() + " " + level;
-      assertEquals(name + " height", (level + 0.5f) * height, interactable.y, TOLERANCE);
-      assertEquals(name + " x", x, interactable.x, TOLERANCE);
-      assertEquals(name + " z", z, interactable.z, TOLERANCE);
+      assertEquals((level + 0.5f) * height, interactable.y, TOLERANCE, name + " height");
+      assertEquals(x, interactable.x, TOLERANCE, name + " x");
+      assertEquals(z, interactable.z, TOLERANCE, name + " z");
     }
   }
 
+  @Test
   public void testCrateStackStillStands() {
     assertStackStands(InteractableType.CRATE, 1f, 5f, 8f);
   }
 
+  @Test
   public void testBrickTowerStillStands() {
     assertStackStands(InteractableType.BRICK, 0.2f, -5f, 8f);
   }
 
+  @Test
   public void testBoulderRollsDownTheRamp() {
     final Vector3f boulder = locationsOf(InteractableType.BOULDER).get(0);
-    assertTrue("rolled downhill to " + boulder, boulder.z > 1f);
-    assertTrue("ended lower: " + boulder, boulder.y < 1f);
+    assertTrue(boulder.z > 1f, "rolled downhill to " + boulder);
+    assertTrue(boulder.y < 1f, "ended lower: " + boulder);
   }
 }

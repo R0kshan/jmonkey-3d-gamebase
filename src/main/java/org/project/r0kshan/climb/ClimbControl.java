@@ -28,6 +28,7 @@ public class ClimbControl extends AbstractControl {
   private Ledge ledge;
   private ClimbPath climbPath;
   private final Vector3f facing = new Vector3f(Vector3f.UNIT_Z);
+  private final Quaternion rotation = new Quaternion();
   private float regrabDelay;
 
   /** Creates the control. */
@@ -127,7 +128,7 @@ public class ClimbControl extends AbstractControl {
     character.setWalkDirection(Vector3f.ZERO);
     character.setEnabled(false);
     facing.set(wall);
-    spatial.setLocalRotation(new Quaternion().lookAt(facing, Vector3f.UNIT_Y));
+    spatial.setLocalRotation(rotation.lookAt(facing, Vector3f.UNIT_Y));
   }
 
   private void hang(final PhysicsSpace space, final float tpf) {
@@ -155,19 +156,17 @@ public class ClimbControl extends AbstractControl {
         .addLocal(Vector3f.UNIT_Y.cross(facing).multLocal(controls.sideways()));
     final Vector3f next = feet.add(move.normalize().multLocal(WALL_CLIMB_SPEED * tpf));
     final Optional<WallSpot> spot = WallFinder.find(space, next, facing);
-    if (move.lengthSquared() == 0) {
-      phase = ClimbPhase.WALL_HOLDING;
-    } else if (controls.vertical() < 0 && WallFinder.isNearGround(space, next)) {
+    phase = ClimbPhase.WALL_HOLDING;
+    if (controls.vertical() < 0 && WallFinder.isNearGround(space, next)) {
       letGo(next.subtract(facing.mult(DROP_CLEARANCE)));
-    } else if (spot.isPresent()) {
+    } else if (spot.isPresent() && move.lengthSquared() > 0) {
       spatial.setLocalTranslation(spot.get().feet());
       facing.interpolateLocal(spot.get().facing(), FACING_BLEND).normalizeLocal();
-      spatial.setLocalRotation(new Quaternion().lookAt(facing, Vector3f.UNIT_Y));
+      spatial.setLocalRotation(rotation.lookAt(facing, Vector3f.UNIT_Y));
       phase = controls.vertical() < 0 ? ClimbPhase.WALL_DESCENDING : ClimbPhase.WALL_CLIMBING;
-    } else {
-      phase = ClimbPhase.WALL_HOLDING;
+    } else if (controls.vertical() > 0) {
       LedgeFinder.find(space, feet, facing)
-          .filter(top -> controls.vertical() > 0 && LedgeFinder.hasRoomOnTop(space, top))
+          .filter(top -> LedgeFinder.hasRoomOnTop(space, top))
           .ifPresent(this::startClimbUp);
     }
   }
