@@ -6,7 +6,8 @@ Run from the repository root, with either:
 
 The mannequin matches the physics interactables: faceted, flat colours, 1 unit = 1 metre. It is
 1.72 m tall, stands on the origin and faces -Y in Blender, which the glTF exporter turns into
-+Z, the direction jME characters face.
++Z, the direction jME characters face. The look is colour-blocked: light plates over a charcoal
+suit with a single accent stripe, so the silhouette and the joints read at game distance.
 
 Each body part is rigidly bound to one bone, like an articulated wooden mannequin, so joints
 never stretch. Animations are built from sine waves over a loop phase (see the ANIMATIONS
@@ -28,28 +29,28 @@ from mathutils import Vector
 
 OUTPUT = Path("src/main/resources/assets/Models/Mannequin/Mannequin.glb")
 FPS = 30
-SIDES = 6
+SIDES = 8
 
-BODY = ("MannequinBody", (0.42, 0.50, 0.62), 0.7)
-JOINT = ("MannequinJoint", (0.10, 0.11, 0.13), 0.6)
-ACCENT = ("MannequinAccent", (1.00, 0.45, 0.08), 0.5)
-VISOR = ("MannequinVisor", (0.02, 0.03, 0.05), 0.2)
+SUIT = ("MannequinSuit", (0.16, 0.16, 0.18), 0.85)
+PLATE = ("MannequinPlate", (0.66, 0.64, 0.61), 0.45)
+ACCENT = ("MannequinAccent", (0.90, 0.48, 0.10), 0.5)
+VISOR = ("MannequinVisor", (0.03, 0.04, 0.05), 0.15)
 
 BONES = {
-    "Hips": ((0, 0, 0.92), (0, 0, 1.02), None),
-    "Spine": ((0, 0, 1.02), (0, 0, 1.20), "Hips"),
-    "Chest": ((0, 0, 1.20), (0, 0, 1.45), "Spine"),
-    "Neck": ((0, 0, 1.45), (0, 0, 1.53), "Chest"),
-    "Head": ((0, 0, 1.53), (0, 0, 1.72), "Neck"),
+    "Hips": ((0, 0, 0.95), (0, 0, 1.06), None),
+    "Spine": ((0, 0, 1.06), (0, 0, 1.24), "Hips"),
+    "Chest": ((0, 0, 1.24), (0, 0, 1.45), "Spine"),
+    "Neck": ((0, 0, 1.45), (0, 0, 1.54), "Chest"),
+    "Head": ((0, 0, 1.52), (0, 0, 1.72), "Neck"),
 }
 for side, sign in (("L", 1), ("R", -1)):
     BONES.update({
-        f"UpperArm.{side}": ((sign * 0.23, 0, 1.41), (sign * 0.23, 0, 1.14), "Chest"),
-        f"Forearm.{side}": ((sign * 0.23, 0, 1.14), (sign * 0.23, 0, 0.89), f"UpperArm.{side}"),
-        f"Hand.{side}": ((sign * 0.23, 0, 0.89), (sign * 0.23, 0, 0.78), f"Forearm.{side}"),
-        f"Thigh.{side}": ((sign * 0.10, 0, 0.92), (sign * 0.10, 0, 0.50), "Hips"),
-        f"Shin.{side}": ((sign * 0.10, 0, 0.50), (sign * 0.10, 0, 0.08), f"Thigh.{side}"),
-        f"Foot.{side}": ((sign * 0.10, 0, 0.08), (sign * 0.10, -0.14, 0.04), f"Shin.{side}"),
+        f"UpperArm.{side}": ((sign * 0.21, 0, 1.42), (sign * 0.21, 0, 1.16), "Chest"),
+        f"Forearm.{side}": ((sign * 0.21, 0, 1.16), (sign * 0.21, 0, 0.92), f"UpperArm.{side}"),
+        f"Hand.{side}": ((sign * 0.21, 0, 0.92), (sign * 0.21, 0, 0.80), f"Forearm.{side}"),
+        f"Thigh.{side}": ((sign * 0.11, 0, 0.95), (sign * 0.11, 0, 0.52), "Hips"),
+        f"Shin.{side}": ((sign * 0.11, 0, 0.52), (sign * 0.11, 0, 0.09), f"Thigh.{side}"),
+        f"Foot.{side}": ((sign * 0.11, 0, 0.09), (sign * 0.11, -0.16, 0.04), f"Shin.{side}"),
     })
 
 
@@ -63,31 +64,31 @@ def material(spec):
     return mat
 
 
-MATERIALS = [BODY, JOINT, ACCENT, VISOR]
+MATERIALS = [SUIT, PLATE, ACCENT, VISOR]
 
 
-def prism(bm, centre, bottom, top, radius_bottom, radius_top, depth_scale=1.0, mat=BODY,
-          sides=SIDES):
+def prism(bm, centre, rings, mat=SUIT, sides=SIDES):
+    """A lofted tube through (height, radius, depth) rings, capped at both ends."""
     x, y = centre
-    rings = []
-    for radius, height in ((radius_bottom, bottom), (radius_top, top)):
-        ring = []
+    loops = []
+    for height, radius, depth in rings:
+        loop = []
         for i in range(sides):
             angle = 2 * math.pi * (i + 0.5) / sides
-            ring.append(bm.verts.new((x + radius * math.cos(angle),
-                                      y + radius * math.sin(angle) * depth_scale, height)))
-        rings.append(ring)
-    lower, upper = rings
-    faces = [bm.faces.new(list(reversed(lower))), bm.faces.new(upper)]
-    for i in range(sides):
-        j = (i + 1) % sides
-        faces.append(bm.faces.new((lower[i], lower[j], upper[j], upper[i])))
+            loop.append(bm.verts.new((x + radius * math.cos(angle),
+                                      y + radius * depth * math.sin(angle), height)))
+        loops.append(loop)
+    faces = [bm.faces.new(list(reversed(loops[0]))), bm.faces.new(loops[-1])]
+    for lower, upper in zip(loops, loops[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            faces.append(bm.faces.new((lower[i], lower[j], upper[j], upper[i])))
     for face in faces:
         face.material_index = MATERIALS.index(mat)
-    return lower + upper
+    return [vert for loop in loops for vert in loop]
 
 
-def ball(bm, centre, radius, mat=JOINT):
+def ball(bm, centre, radius, mat=SUIT):
     result = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=radius)
     bmesh.ops.translate(bm, vec=Vector(centre), verts=result["verts"])
     for face in {f for v in result["verts"] for f in v.link_faces}:
@@ -106,29 +107,37 @@ def box(bm, centre, size, mat):
 
 def build_parts(bm):
     parts = {
-        "Hips": prism(bm, (0, 0), 0.84, 1.02, 0.15, 0.16, 0.65),
-        "Spine": prism(bm, (0, 0), 1.02, 1.21, 0.14, 0.17, 0.6)
-                 + ball(bm, (0, 0, 1.02), 0.12),
-        "Chest": prism(bm, (0, 0), 1.21, 1.45, 0.18, 0.23, 0.55)
-                 + box(bm, (0, -0.1, 1.33), (0.12, 0.04, 0.08), ACCENT),
-        "Neck": prism(bm, (0, 0), 1.44, 1.54, 0.045, 0.045, mat=JOINT),
-        "Head": prism(bm, (0, 0), 1.53, 1.72, 0.10, 0.09, 1.0, sides=8)
-                + box(bm, (0, -0.075, 1.645), (0.13, 0.05, 0.05), VISOR),
+        "Hips": prism(bm, (0, 0), [(0.85, 0.160, 0.72), (0.98, 0.168, 0.76), (1.06, 0.150, 0.70)],
+                      PLATE),
+        "Spine": prism(bm, (0, 0), [(1.04, 0.145, 0.68), (1.14, 0.150, 0.66), (1.24, 0.160, 0.66)],
+                       SUIT)
+                 + ball(bm, (0, 0, 1.05), 0.12),
+        "Chest": prism(bm, (0, 0), [(1.22, 0.170, 0.66), (1.34, 0.200, 0.70), (1.45, 0.210, 0.68)],
+                       PLATE)
+                 + box(bm, (0, -0.130, 1.37), (0.10, 0.03, 0.07), ACCENT),
+        "Neck": prism(bm, (0, 0), [(1.43, 0.055, 1.0), (1.53, 0.052, 1.0)]),
+        "Head": prism(bm, (0, 0), [(1.51, 0.078, 0.90), (1.60, 0.096, 1.0), (1.68, 0.090, 0.95),
+                                   (1.72, 0.058, 0.80)])
+                + box(bm, (0, -0.090, 1.625), (0.125, 0.03, 0.05), VISOR),
     }
     for side, sign in (("L", 1), ("R", -1)):
-        x = sign * 0.23
-        leg_x = sign * 0.10
+        x = sign * 0.21
+        leg_x = sign * 0.11
         parts.update({
-            f"UpperArm.{side}": prism(bm, (x, 0), 1.15, 1.39, 0.045, 0.06)
-                                + ball(bm, (x, 0, 1.41), 0.07),
-            f"Forearm.{side}": prism(bm, (x, 0), 0.90, 1.13, 0.035, 0.045)
-                               + ball(bm, (x, 0, 1.14), 0.05),
-            f"Hand.{side}": prism(bm, (x, 0), 0.79, 0.88, 0.035, 0.03, 0.7)
-                            + ball(bm, (x, 0, 0.89), 0.04),
-            f"Thigh.{side}": prism(bm, (leg_x, 0), 0.52, 0.88, 0.06, 0.085),
-            f"Shin.{side}": prism(bm, (leg_x, 0), 0.09, 0.49, 0.045, 0.06)
-                            + ball(bm, (leg_x, 0, 0.50), 0.065),
-            f"Foot.{side}": box(bm, (leg_x, -0.05, 0.04), (0.10, 0.25, 0.08), JOINT),
+            f"UpperArm.{side}": prism(bm, (x, 0), [(1.16, 0.050, 1.0), (1.30, 0.060, 1.0),
+                                                   (1.40, 0.062, 1.0)])
+                                + ball(bm, (x, 0, 1.42), 0.078, PLATE),
+            f"Forearm.{side}": prism(bm, (x, 0), [(0.92, 0.042, 1.0), (1.05, 0.050, 1.0),
+                                                  (1.14, 0.052, 1.0)], PLATE)
+                               + ball(bm, (x, 0, 1.16), 0.055),
+            f"Hand.{side}": prism(bm, (x, 0), [(0.79, 0.034, 0.75), (0.90, 0.044, 0.85)]),
+            f"Thigh.{side}": prism(bm, (leg_x, 0), [(0.54, 0.070, 1.0), (0.72, 0.082, 1.0),
+                                                    (0.90, 0.092, 0.95)], PLATE),
+            f"Shin.{side}": prism(bm, (leg_x, 0), [(0.10, 0.050, 1.0), (0.30, 0.062, 1.0),
+                                                   (0.50, 0.068, 1.0)], PLATE)
+                            + ball(bm, (leg_x, 0, 0.52), 0.066),
+            f"Foot.{side}": box(bm, (leg_x, -0.02, 0.09), (0.10, 0.11, 0.16), SUIT)
+                            + box(bm, (leg_x, -0.09, 0.03), (0.10, 0.17, 0.06), SUIT),
         })
     return parts
 
