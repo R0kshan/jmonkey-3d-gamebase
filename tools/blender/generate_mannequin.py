@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bpy
+import bmesh
 from skimage import measure
 
 import mannequin_body as body
@@ -29,6 +30,8 @@ NAME = "Mannequin"
 FACES = 12000
 REMESH_VOXEL = 0.0025
 QUADRIFLOW_SCALE = 100.0
+QUADRIFLOW_SHORTEST_EDGE = 2e-4
+SEAM_GAP = 0.1
 SKIN_GREY = 0.72
 ROUGHNESS = 0.55
 REACH_TOLERANCE = 0.03
@@ -49,14 +52,25 @@ def scale_mesh(obj, factor):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
 
 
+def merge_close_vertices(obj, distance):
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=distance)
+    mesh.to_mesh(obj.data)
+    mesh.free()
+
+
 def build_surface():
-    """The body's surface, remeshed into even quads with mirrored left and right halves."""
+    """The body's surface, remeshed into even quads with mirrored left and right halves.
+    QuadriFlow refuses edges under 0.1 mm, so the surface is remeshed at a larger scale with
+    such edges merged, and leaves the halves apart at the middle, so they are joined after."""
     values, low = body.distance_field()
     vertices, faces, _, _ = measure.marching_cubes(values, 0.0, spacing=(body.VOXEL,) * 3)
     obj = mesh_object(f"{NAME}Body", (vertices + low).tolist(), faces[:, ::-1].tolist())
     obj.data.remesh_voxel_size = REMESH_VOXEL
     bpy.ops.object.voxel_remesh()
     scale_mesh(obj, QUADRIFLOW_SCALE)
+    merge_close_vertices(obj, QUADRIFLOW_SHORTEST_EDGE)
     obj.data.use_mirror_x = True
     result = bpy.ops.object.quadriflow_remesh(target_faces=FACES, use_mesh_symmetry=True,
                                               use_preserve_sharp=False,
@@ -65,6 +79,7 @@ def build_surface():
     if result != {"FINISHED"}:
         raise RuntimeError("QuadriFlow could not remesh the body")
     obj = bpy.context.view_layer.objects.active
+    merge_close_vertices(obj, SEAM_GAP)
     scale_mesh(obj, 1.0 / QUADRIFLOW_SCALE)
     obj.name = f"{NAME}Body"
     for polygon in obj.data.polygons:

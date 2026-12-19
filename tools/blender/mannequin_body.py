@@ -12,13 +12,13 @@ import numpy as np
 
 HEIGHT = 1.75
 VOXEL = 0.0035
-ARM_DROP = math.radians(40)
+ARM_DROP = math.radians(32)
 UPPER_ARM = 0.29
 FOREARM = 0.255
-FINGERS = (("Index", -0.03, 0.083), ("Middle", -0.01, 0.09), ("Ring", 0.01, 0.086),
-           ("Pinky", 0.029, 0.07))
-FINGER_RADII = (0.0092, 0.0084, 0.0076, 0.0066)
-THUMB_RADII = (0.016, 0.0115, 0.0095, 0.0078)
+FINGERS = (("Index", -0.032, 0.09), ("Middle", -0.011, 0.098), ("Ring", 0.011, 0.093),
+           ("Pinky", 0.031, 0.076))
+FINGER_RADII = (0.0098, 0.009, 0.0081, 0.007)
+THUMB_RADII = (0.017, 0.0125, 0.0102, 0.0084)
 
 
 def vec(*xyz):
@@ -31,7 +31,7 @@ def unit(vector):
 
 def arm(side):
     """Shoulder, elbow and wrist, with the arm's direction and the way its palm faces."""
-    shoulder = vec(side * 0.185, 0.012, 1.415)
+    shoulder = vec(side * 0.19, 0.012, 1.42)
     direction = vec(side * math.cos(ARM_DROP), 0, -math.sin(ARM_DROP))
     palm = vec(-side * math.sin(ARM_DROP), 0, -math.cos(ARM_DROP))
     elbow = shoulder + direction * UPPER_ARM + vec(0, 0.012, 0)
@@ -65,9 +65,9 @@ def hand(side):
 
 def leg(side):
     """Hip, knee, ankle and the foot's heel, ball and toe tip."""
-    return {"hip": vec(side * 0.094, 0.012, 0.9), "knee": vec(side * 0.104, -0.004, 0.49),
-            "ankle": vec(side * 0.112, 0.022, 0.085), "heel": vec(side * 0.112, 0.035, 0.036),
-            "ball": vec(side * 0.125, -0.125, 0.024), "tip": vec(side * 0.13, -0.19, 0.02)}
+    return {"hip": vec(side * 0.1, 0.012, 0.9), "knee": vec(side * 0.115, -0.004, 0.49),
+            "ankle": vec(side * 0.128, 0.022, 0.085), "heel": vec(side * 0.128, 0.04, 0.036),
+            "ball": vec(side * 0.142, -0.13, 0.024), "tip": vec(side * 0.148, -0.205, 0.02)}
 
 
 def round_cone(px, py, pz, a, b, r1, r2):
@@ -91,6 +91,11 @@ def round_cone(px, py, pz, a, b, r1, r2):
                     np.where(np.sign(y) * a2 * y2 < k, start, side))
 
 
+def squashed_cone(px, py, pz, a, b, r1, r2, depth):
+    """A round cone, its cross-sections squashed from front to back by depth (under 1)."""
+    return round_cone(px, a[1] + (py - a[1]) / depth, pz, a, b, r1, r2) * depth
+
+
 def ellipsoid(px, py, pz, centre, radii):
     x = (px - centre[0]) / radii[0]
     y = (py - centre[1]) / radii[1]
@@ -112,35 +117,42 @@ class Shapes:
         high = np.maximum(a + r1, b + r2)
         self.items.append((round_cone, (a, b, r1, r2), blend, low, high))
 
+    def oval(self, a, b, r1, r2, depth, blend):
+        a, b = vec(*a), vec(*b)
+        low = np.minimum(a - r1, b - r2)
+        high = np.maximum(a + r1, b + r2)
+        self.items.append((squashed_cone, (a, b, r1, r2, depth), blend, low, high))
+
     def blob(self, centre, radii, blend):
         centre, radii = vec(*centre), vec(*radii)
         self.items.append((ellipsoid, (centre, radii), blend, centre - radii, centre + radii))
 
 
+TORSO = (((0, 0.014, 0.9), 0.12), ((0, 0.006, 1.08), 0.122), ((0, 0.006, 1.28), 0.152),
+         ((0, 0.014, 1.42), 0.132))
+TORSO_DEPTH = 0.7
+
+
 def torso(shapes):
-    shapes.blob((0, 0.008, 1.3), (0.145, 0.1, 0.15), 0.0)
-    shapes.blob((0, 0.0, 1.11), (0.117, 0.083, 0.13), 0.07)
-    shapes.blob((0, 0.012, 0.95), (0.128, 0.092, 0.1), 0.06)
+    for (a, r1), (b, r2) in zip(TORSO, TORSO[1:]):
+        shapes.oval(a, b, r1, r2, TORSO_DEPTH, 0.0)
     for side in (1, -1):
-        shapes.blob((side * 0.062, 0.052, 0.89), (0.062, 0.05, 0.075), 0.035)
-        shapes.blob((side * 0.072, -0.045, 1.345), (0.08, 0.035, 0.055), 0.07)
-        shapes.blob((side * 0.098, 0.035, 1.27), (0.05, 0.06, 0.11), 0.05)
-        shapes.blob((side * 0.055, 0.07, 1.33), (0.07, 0.035, 0.08), 0.03)
-        shapes.cone((side * 0.03, 0.025, 1.47), (side * 0.17, 0.018, 1.425), 0.052, 0.052, 0.045)
-    shapes.cone((0, 0.022, 1.43), (0, 0.006, 1.58), 0.06, 0.052, 0.035)
-    shapes.blob((0, 0.012, 1.655), (0.077, 0.096, 0.1), 0.02)
-    shapes.blob((0, -0.03, 1.59), (0.058, 0.062, 0.068), 0.03)
+        shapes.blob((side * 0.058, 0.05, 0.9), (0.058, 0.048, 0.072), 0.04)
+        shapes.cone((side * 0.04, 0.026, 1.48), (side * 0.175, 0.018, 1.425), 0.056, 0.052,
+                    0.06)
+    shapes.cone((0, 0.025, 1.4), (0, 0.008, 1.585), 0.068, 0.058, 0.05)
+    shapes.oval((0, -0.014, 1.572), (0, 0.012, 1.664), 0.064, 0.088, 1.16, 0.03)
 
 
 def arm_shapes(shapes, side):
     limb = arm(side)
     shoulder, elbow, wrist = limb["shoulder"], limb["elbow"], limb["wrist"]
     direction = limb["direction"]
-    shapes.blob(shoulder + direction * 0.02 + vec(0, 0, 0.01), (0.058, 0.057, 0.06), 0.03)
-    shapes.cone(shoulder + direction * 0.03, elbow, 0.047, 0.035, 0.03)
-    forearm_bulk = elbow + (wrist - elbow) * 0.35
-    shapes.cone(elbow, forearm_bulk, 0.036, 0.039, 0.015)
-    shapes.cone(forearm_bulk, wrist, 0.039, 0.026, 0.015)
+    shapes.blob(shoulder + direction * 0.025 + vec(0, 0, 0.012), (0.066, 0.064, 0.066), 0.045)
+    shapes.cone(shoulder + direction * 0.03, elbow, 0.056, 0.041, 0.04)
+    forearm_bulk = elbow + (wrist - elbow) * 0.3
+    shapes.cone(elbow, forearm_bulk, 0.042, 0.045, 0.0)
+    shapes.cone(forearm_bulk, wrist, 0.045, 0.03, 0.0)
     points = hand(side)
     thumb_side = vec(0, -1, 0)
     for name, offset, _ in FINGERS:
@@ -149,29 +161,28 @@ def arm_shapes(shapes, side):
                     0.014, 0.0098, 0.012)
         for joint in range(3):
             shapes.cone(chain[joint], chain[joint + 1], FINGER_RADII[joint],
-                        FINGER_RADII[joint + 1], 0.003)
+                        FINGER_RADII[joint + 1], 0.003 if joint == 0 else 0.0)
     thumb = points["fingers"]["Thumb"]
     for joint in range(3):
         shapes.cone(thumb[joint], thumb[joint + 1], THUMB_RADII[joint], THUMB_RADII[joint + 1],
-                    0.008 if joint == 0 else 0.003)
+                    0.008 if joint == 0 else 0.0)
 
 
 def leg_shapes(shapes, side):
     points = leg(side)
     hip, knee, ankle = points["hip"], points["knee"], points["ankle"]
     heel, ball, tip = points["heel"], points["ball"], points["tip"]
-    thigh_middle = vec(side * 0.102, 0.003, 0.68)
-    shapes.cone(hip, thigh_middle, 0.08, 0.066, 0.035)
-    shapes.cone(thigh_middle, knee, 0.066, 0.048, 0.03)
-    shapes.blob(vec(side * 0.106, -0.02, 0.64), (0.054, 0.05, 0.13), 0.03)
-    shapes.blob(knee + vec(0, -0.02, 0.005), (0.04, 0.03, 0.04), 0.02)
-    shapes.cone(knee, ankle, 0.048, 0.03, 0.02)
-    shapes.blob(vec(side * 0.106, 0.03, 0.36), (0.05, 0.048, 0.11), 0.03)
-    shapes.cone(ankle, heel, 0.032, 0.034, 0.015)
-    for inner in (-0.02, 0.02):
+    thigh_middle = (hip + knee) / 2 + vec(0, -0.008, 0)
+    shapes.cone(hip + vec(0, 0, 0.02), thigh_middle, 0.088, 0.071, 0.06)
+    shapes.cone(thigh_middle, knee, 0.07, 0.052, 0.0)
+    calf = vec(side * 0.12, 0.022, 0.36)
+    shapes.cone(knee, calf, 0.051, 0.057, 0.0)
+    shapes.cone(calf, ankle, 0.057, 0.035, 0.0)
+    shapes.cone(ankle, heel, 0.037, 0.038, 0.02)
+    for inner in (-0.022, 0.022):
         shapes.cone(heel + vec(side * inner * 0.5, 0, 0), ball + vec(side * inner, 0, 0),
-                    0.033, 0.024, 0.02)
-    shapes.cone(ball, tip, 0.026, 0.017, 0.012)
+                    0.036, 0.026, 0.025)
+    shapes.cone(ball, tip, 0.029, 0.019, 0.015)
 
 
 def body_shapes():
