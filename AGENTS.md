@@ -105,6 +105,9 @@ Current state:
   delete them (`SaveSlotMenu<T>`); this game's save (`SaveGame`) and its format
   (`SaveGameFormat`).
 - `src/main/java/org/project/r0kshan/audio/`: music and sound effects (`SoundState`, `Sound`).
+- `src/main/java/org/project/r0kshan/benchmark/`: the benchmark mode (`-Dgamebase.benchmark`):
+  a scripted sprint whose measured frame times become a report (`BenchmarkState`,
+  `BenchmarkReport`).
 - `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
   physics debug view.
 - `src/main/java/org/project/r0kshan/player/`: the player's character (`PlayerState`): its

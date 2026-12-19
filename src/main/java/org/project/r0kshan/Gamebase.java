@@ -8,8 +8,10 @@ import com.jme3.asset.plugins.ClasspathLocator;
 import com.jme3.audio.AudioListenerState;
 import com.jme3.system.AppSettings;
 import com.jme3.system.JmeContext;
+import java.util.OptionalDouble;
 import org.lwjgl.system.Configuration;
 import org.project.r0kshan.audio.SoundState;
+import org.project.r0kshan.benchmark.BenchmarkState;
 import org.project.r0kshan.input.ControlBindings;
 import org.project.r0kshan.input.Gamepads;
 import org.project.r0kshan.input.GlfwGamepads;
@@ -25,6 +27,9 @@ public class Gamebase extends SimpleApplication {
   public static final String NAME = "Gamebase";
   private static final String ASSETS_ROOT = "assets";
   private static final String ASYNC_GLFW = "glfw_async";
+  private static final String BENCHMARK = "gamebase.benchmark";
+  private static final String BENCHMARK_SECONDS = "gamebase.benchmark.seconds";
+  private static final double DEFAULT_SECONDS = 30;
   private static final int FULL_STATS = 2;
 
   private final AppSettings liveSettings;
@@ -58,9 +63,23 @@ public class Gamebase extends SimpleApplication {
         new GameControls(bindings, windowed ? new GlfwGamepads() : Gamepads.NONE);
     controls.setDeadZone(() -> Setting.STICK_DEAD_ZONE.deadZone(liveSettings));
     final MenuScreen menu = new MenuScreen();
-    stateManager.attachAll(controls, new SoundState(liveSettings), menu, disabledProfiler());
+    stateManager.attachAll(controls, new SoundState(liveSettings), disabledProfiler());
+    final OptionalDouble benchmark = benchmarkSeconds();
+    if (benchmark.isPresent()) {
+      stateManager.attach(new BenchmarkState(liveSettings, benchmark.getAsDouble()));
+      return;
+    }
+    stateManager.attach(menu);
     new GameFlow(this, liveSettings, SaveSlots.inUserStorage(NAME, new SaveGameFormat()), menu,
         controls).start();
+  }
+
+  /** The length in seconds of the benchmark run, when the benchmark property asks for one. */
+  private static OptionalDouble benchmarkSeconds() {
+    return Boolean.parseBoolean(System.getProperty(BENCHMARK))
+        ? OptionalDouble.of(Double.parseDouble(System.getProperty(BENCHMARK_SECONDS,
+            String.valueOf(DEFAULT_SECONDS))))
+        : OptionalDouble.empty();
   }
 
   @Override

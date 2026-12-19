@@ -14,6 +14,7 @@
             <Class name="org.project.r0kshan.GameFlow"/>
             <Class name="org.project.r0kshan.SceneState"/>
             <Class name="org.project.r0kshan.audio.SoundState"/>
+            <Class name="org.project.r0kshan.benchmark.BenchmarkState"/>
             <Class name="org.project.r0kshan.menu.MenuView"/>
             <Class name="org.project.r0kshan.player.PlayerInput"/>
             <Class name="org.project.r0kshan.player.PlayerState"/>
