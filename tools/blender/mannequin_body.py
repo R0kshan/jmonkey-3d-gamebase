@@ -171,7 +171,7 @@ def arm_shapes(shapes, side):
 
 def leg_shapes(shapes, side):
     points = leg(side)
-    hip, knee, ankle = points["hip"], points["knee"], points["ankle"]
+    knee, ankle = points["knee"], points["ankle"]
     heel, ball, tip = points["heel"], points["ball"], points["tip"]
     thigh_middle = vec(side * 0.1, 0.0, 0.695)
     thigh_top = vec(side * 0.06, 0.02, 0.97)
