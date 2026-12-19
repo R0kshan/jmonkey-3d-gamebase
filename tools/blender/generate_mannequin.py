@@ -32,6 +32,9 @@ REMESH_VOXEL = 0.0025
 QUADRIFLOW_SCALE = 100.0
 QUADRIFLOW_SHORTEST_EDGE = 2e-4
 SEAM_GAP = 0.1
+QUADRIFLOW_SEED = 3
+FOLD_LIMIT = -0.2
+UNFOLD_ROUNDS = 20
 SKIN_GREY = 0.72
 ROUGHNESS = 0.55
 REACH_TOLERANCE = 0.03
@@ -60,6 +63,33 @@ def merge_close_vertices(obj, distance):
     mesh.free()
 
 
+def folded_vertices(mesh):
+    """Vertices around edges where QuadriFlow folded the surface back over itself."""
+    mesh.normal_update()
+    folds = set()
+    for edge in mesh.edges:
+        faces = edge.link_faces
+        if len(faces) == 2 and faces[0].normal.dot(faces[1].normal) < FOLD_LIMIT:
+            for corner in edge.verts:
+                folds.add(corner)
+                folds.update(other for link in corner.link_edges for other in link.verts)
+    return folds
+
+
+def unfold(obj):
+    """Relaxes the few places QuadriFlow folds the surface, leaving the rest untouched."""
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    for _ in range(UNFOLD_ROUNDS):
+        folds = folded_vertices(mesh)
+        if not folds:
+            break
+        bmesh.ops.smooth_vert(mesh, verts=list(folds), factor=0.5, use_axis_x=True,
+                              use_axis_y=True, use_axis_z=True)
+    mesh.to_mesh(obj.data)
+    mesh.free()
+
+
 def build_surface():
     """The body's surface, remeshed into even quads with mirrored left and right halves.
     QuadriFlow refuses edges under 0.1 mm, so the surface is remeshed at a larger scale with
@@ -75,11 +105,12 @@ def build_surface():
     result = bpy.ops.object.quadriflow_remesh(target_faces=FACES, use_mesh_symmetry=True,
                                               use_preserve_sharp=False,
                                               use_preserve_boundary=False,
-                                              smooth_normals=False, seed=0)
+                                              smooth_normals=False, seed=QUADRIFLOW_SEED)
     if result != {"FINISHED"}:
         raise RuntimeError("QuadriFlow could not remesh the body")
     obj = bpy.context.view_layer.objects.active
     merge_close_vertices(obj, SEAM_GAP)
+    unfold(obj)
     scale_mesh(obj, 1.0 / QUADRIFLOW_SCALE)
     obj.name = f"{NAME}Body"
     for polygon in obj.data.polygons:

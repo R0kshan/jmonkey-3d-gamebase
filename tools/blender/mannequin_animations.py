@@ -111,19 +111,19 @@ class Gait:
         return self.speed * self.seconds * self.contact
 
 
-RUN = Gait(speed=RUN_SPEED, seconds=0.7, contact=0.17, touchdown=-0.225,
-           thigh=((0.17, -22), (0.3, -27), (0.55, 15), (0.8, 42), (0.92, 32), (1.0, 25)),
-           knee=((0.17, 22), (0.3, 55), (0.45, 95), (0.55, 105), (0.68, 85), (0.8, 45),
+RUN = Gait(speed=RUN_SPEED, seconds=0.64, contact=0.2, touchdown=-0.225,
+           thigh=((0.2, -22), (0.32, -25), (0.55, 12), (0.8, 38), (0.92, 30), (1.0, 25)),
+           knee=((0.2, 24), (0.32, 55), (0.47, 90), (0.56, 95), (0.68, 80), (0.8, 45),
                  (0.92, 15), (1.0, 15)),
-           strike=-4, push_off=45, lean=8, drop=0.045, bounce=0.03, arm_back=-40, arm_front=28,
-           elbow_back=78, elbow_front=105, fist=0.5)
+           strike=-4, push_off=40, lean=11, drop=0.045, bounce=0.03, arm_back=-38, arm_front=5,
+           elbow_back=75, elbow_front=115, fist=0.5)
 SPRINT = Gait(speed=SPRINT_SPEED, seconds=0.58, contact=0.13, touchdown=-0.15,
               thigh=((0.13, -28), (0.22, -32), (0.45, 20), (0.72, 62), (0.88, 48),
                      (1.0, 22)),
               knee=((0.13, 25), (0.25, 75), (0.4, 125), (0.5, 128), (0.62, 105), (0.75, 60),
                     (0.9, 20), (1.0, 18)),
-              strike=0, push_off=55, lean=14, drop=0.05, bounce=0.03, arm_back=-62,
-              arm_front=52, elbow_back=82, elbow_front=96, fist=0.2, width=0.07)
+              strike=0, push_off=55, lean=15, drop=0.05, bounce=0.03, arm_back=-58,
+              arm_front=30, elbow_back=80, elbow_front=105, fist=0.2, width=0.07)
 PUSH = Gait(speed=1.3, seconds=1.2, contact=0.55, touchdown=-0.3,
             thigh=((0.55, -24), (0.72, 0), (0.88, 22), (1.0, 20)),
             knee=((0.55, 25), (0.7, 58), (0.85, 30), (1.0, 8)),
@@ -174,8 +174,8 @@ def gait_foot(gait, phase):
     ankle = (swing_ankle(gait, phase)
              + (lift - swing_ankle(gait, gait.contact)) * (1 - ease)
              + (land - swing_ankle(gait, 1.0)) * ease)
-    pitch = track(phase, ((gait.contact, gait.push_off), (0.35, gait.push_off + 15),
-                          (0.6, 25.0), (0.85, 0.0), (1.0, gait.strike)))
+    pitch = track(phase, ((gait.contact, gait.push_off), (0.35, gait.push_off + 10),
+                          (0.55, 30.0), (0.75, 0.0), (0.88, -12.0), (1.0, gait.strike)))
     return ankle, pitch, 10.0
 
 
@@ -196,10 +196,10 @@ def gait_pose(gait, phase):
     pose.hips = gait_hips(gait, phase)
     stride = math.cos(2 * math.pi * phase)
     middle = gait.contact * 0.4
-    pose.hips_turn = (gait.lean * 0.5, -4 * math.cos(2 * math.pi * (phase - middle)),
+    pose.hips_turn = (gait.lean * 0.4, -4 * math.cos(2 * math.pi * (phase - middle)),
                       -7 * stride)
-    pose.turn("Spine", x=gait.lean * 0.3, y=6 * stride)
-    pose.turn("Chest", x=gait.lean * 0.2, y=9 * stride)
+    pose.turn("Spine", x=gait.lean * 0.35, y=6 * stride)
+    pose.turn("Chest", x=gait.lean * 0.25, y=9 * stride)
     pose.turn("Neck", x=-gait.lean * 0.4, y=-4 * stride)
     pose.turn("Head", x=-gait.lean * 0.6, y=-4 * stride)
     gait_legs(pose, gait, phase)
@@ -210,8 +210,9 @@ def gait_pose(gait, phase):
         middle_bend = (gait.elbow_front + gait.elbow_back) / 2
         bend_range = (gait.elbow_front - gait.elbow_back) / 2
         pose.limbs[f"Arm.{name}"] = Swing(swing=middle_swing - reach * back,
-                                          spread=9 + 5 * back,
-                                          bend=middle_bend - bend_range * back, twist=6)
+                                          spread=8 + 4 * back,
+                                          bend=middle_bend - bend_range * back,
+                                          twist=10 - 6 * back)
         pose.turn(f"Shoulder.{name}", z=4 * back)
         pose.curl(name, gait.fist, thumb=gait.fist * 0.8)
     return pose

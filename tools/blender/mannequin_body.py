@@ -17,7 +17,7 @@ UPPER_ARM = 0.29
 FOREARM = 0.255
 FINGERS = (("Index", -0.032, 0.09), ("Middle", -0.011, 0.098), ("Ring", 0.011, 0.093),
            ("Pinky", 0.031, 0.076))
-FINGER_RADII = (0.0098, 0.009, 0.0081, 0.007)
+FINGER_RADII = (0.0098, 0.0092, 0.0086, 0.008)
 THUMB_RADII = (0.017, 0.0125, 0.0102, 0.0084)
 
 
@@ -128,7 +128,7 @@ class Shapes:
         self.items.append((ellipsoid, (centre, radii), blend, centre - radii, centre + radii))
 
 
-TORSO = (((0, 0.014, 0.9), 0.12), ((0, 0.006, 1.08), 0.122), ((0, 0.006, 1.28), 0.152),
+TORSO = (((0, 0.014, 0.95), 0.133), ((0, 0.006, 1.08), 0.128), ((0, 0.006, 1.28), 0.152),
          ((0, 0.014, 1.42), 0.132))
 TORSO_DEPTH = 0.7
 
@@ -137,11 +137,12 @@ def torso(shapes):
     for (a, r1), (b, r2) in zip(TORSO, TORSO[1:]):
         shapes.oval(a, b, r1, r2, TORSO_DEPTH, 0.0)
     for side in (1, -1):
-        shapes.blob((side * 0.058, 0.05, 0.9), (0.058, 0.048, 0.072), 0.04)
+        shapes.blob((side * 0.055, 0.05, 0.875), (0.05, 0.042, 0.058), 0.04)
         shapes.cone((side * 0.04, 0.026, 1.48), (side * 0.175, 0.018, 1.425), 0.056, 0.052,
                     0.06)
-    shapes.cone((0, 0.025, 1.4), (0, 0.008, 1.585), 0.068, 0.058, 0.05)
-    shapes.oval((0, -0.014, 1.572), (0, 0.012, 1.664), 0.064, 0.088, 1.16, 0.03)
+    shapes.cone((0, 0.028, 1.4), (0, 0.034, 1.59), 0.068, 0.046, 0.045)
+    shapes.oval((0, -0.012, 1.59), (0, 0.012, 1.664), 0.056, 0.088, 1.16, 0.03)
+    shapes.cone((0, 0.006, 1.59), (0, -0.067, 1.548), 0.05, 0.021, 0.03)
 
 
 def arm_shapes(shapes, side):
@@ -172,9 +173,10 @@ def leg_shapes(shapes, side):
     points = leg(side)
     hip, knee, ankle = points["hip"], points["knee"], points["ankle"]
     heel, ball, tip = points["heel"], points["ball"], points["tip"]
-    thigh_middle = (hip + knee) / 2 + vec(0, -0.008, 0)
-    shapes.cone(hip + vec(0, 0, 0.02), thigh_middle, 0.088, 0.071, 0.06)
-    shapes.cone(thigh_middle, knee, 0.07, 0.052, 0.0)
+    thigh_middle = vec(side * 0.1, 0.0, 0.695)
+    thigh_top = vec(side * 0.06, 0.02, 0.97)
+    shapes.cone(thigh_top, thigh_middle, 0.076, 0.066, 0.06)
+    shapes.cone(thigh_middle, knee, 0.066, 0.052, 0.0)
     calf = vec(side * 0.12, 0.022, 0.36)
     shapes.cone(knee, calf, 0.051, 0.057, 0.0)
     shapes.cone(calf, ankle, 0.057, 0.035, 0.0)
