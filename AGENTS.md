@@ -26,8 +26,10 @@ Current state:
 
 - A grass ground plane, a sun, ambient light, and a fill light for the PBR (glTF) materials,
   which ignore ambient light.
-- A low-poly mannequin character with idle, run, sprint, push, jump, fall, pick-up and
-  climbing animations, chosen from what the character is doing.
+- An anatomical mannequin character, a smooth quad base mesh with fingers and toes, with idle,
+  run, sprint, push, jump, fall, pick-up and climbing animations, chosen from what the
+  character is doing. Its limbs are posed with inverse kinematics, so feet stay planted at the
+  run and sprint speeds and hands hold ledges and wall grips.
 - Tomb Raider-style climbing on interactables marked climbable: grab ledges, hang, shimmy, pull up,
   and climb a rock wall freely.
 - Physics with Minie (Bullet): a solid floor, and a `BetterCharacterControl` capsule on the
@@ -126,7 +128,10 @@ Current state:
 - `tools/audio/generate_sounds.py`: synthesizes the music loop and sound effects in
   `assets/Sounds/` (standard library only).
 - `tools/blender/`: scripts that generate the mannequin and the interactable models, and their
-  preview images.
+  preview images (`pip install bpy scikit-image Pillow`, run from the repository root). The
+  mannequin's body shape is `mannequin_body.py`, its skeleton and pose solver
+  `mannequin_rig.py`, its clips `mannequin_animations.py`; their distances match the game's
+  (run speeds, ledge and wall offsets, the climb-up path), so change both together.
 - `src/test/java/org/project/r0kshan/`: unit tests. `Headless` runs a real app without a window
   or sound card, so app states (game sessions, saves and loads, shadows, sound volumes, the
   performance overlay, the menu buttons) are tested in place.
