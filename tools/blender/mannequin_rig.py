@@ -156,12 +156,14 @@ class Pose:
         self.turns[bone] = (old[0] + x, old[1] + y, old[2] + z)
 
     def curl(self, side_name, amount, thumb=None):
-        """Closes a hand: 0 is open, 1 a fist."""
-        for finger in FINGER_NAMES:
-            reach = thumb if finger == "Thumb" and thumb is not None else amount
-            angles = (25, 30, 20) if finger == "Thumb" else (80, 95, 60)
-            for joint in range(3):
-                self.turn(f"{finger}{joint + 1}.{side_name}", angles[joint] * reach)
+        """Closes a hand: 0 is open, 1 a fist, its thumb tucked along the fist's underside."""
+        thumb = amount if thumb is None else thumb
+        for finger in FINGER_NAMES[1:]:
+            for joint, angle in enumerate((85, 100, 65)):
+                self.turn(f"{finger}{joint + 1}.{side_name}", angle * amount)
+        self.turn(f"Thumb1.{side_name}", 15 * thumb, 0, 40 * thumb)
+        self.turn(f"Thumb2.{side_name}", 40 * thumb)
+        self.turn(f"Thumb3.{side_name}", 35 * thumb)
 
 
 def rotation(degrees):

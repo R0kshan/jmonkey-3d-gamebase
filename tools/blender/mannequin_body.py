@@ -1,9 +1,11 @@
-"""The mannequin's anatomy: where its joints are, and its body as smooth blended shapes.
+"""The mannequin's anatomy: where its joints are, and its body as rigid pieces.
 
-The body is a signed distance field: ellipsoids for muscle masses and tapered capsules for
-limbs, blended together. generate_mannequin.py turns it into a surface and remeshes it into
-even quads. 1 unit = 1 metre; the body stands on the origin in an A-pose, facing -Y, its left
-side towards +X.
+Like an artist's jointed mannequin, the body is made of separate pieces that overlap at the
+joints, each following one bone: head, neck, chest, abdomen, pelvis, and for each limb its
+segments down to every finger joint. Pieces that turn at a joint are centred on it, so they
+rotate in place without opening gaps. Each piece is a signed distance field of ellipsoids and
+tapered capsules blended together; generate_mannequin.py turns them into meshes. 1 unit = 1
+metre; the body stands on the origin in an A-pose, facing -Y, its left side towards +X.
 """
 
 import math
@@ -11,7 +13,8 @@ import math
 import numpy as np
 
 HEIGHT = 1.75
-VOXEL = 0.0035
+VOXEL = 0.003
+FINE_VOXEL = 0.0015
 ARM_DROP = math.radians(32)
 UPPER_ARM = 0.29
 FOREARM = 0.255
@@ -128,72 +131,136 @@ class Shapes:
         self.items.append((ellipsoid, (centre, radii), blend, centre - radii, centre + radii))
 
 
-TORSO = (((0, 0.014, 0.95), 0.133), ((0, 0.006, 1.08), 0.128), ((0, 0.006, 1.28), 0.152),
-         ((0, 0.014, 1.42), 0.132))
-TORSO_DEPTH = 0.7
+SIDES = (("L", 1), ("R", -1))
 
 
-def torso(shapes):
-    for (a, r1), (b, r2) in zip(TORSO, TORSO[1:]):
-        shapes.oval(a, b, r1, r2, TORSO_DEPTH, 0.0)
-    for side in (1, -1):
-        shapes.blob((side * 0.055, 0.05, 0.875), (0.05, 0.042, 0.058), 0.04)
-        shapes.cone((side * 0.04, 0.026, 1.48), (side * 0.175, 0.018, 1.425), 0.056, 0.052,
-                    0.06)
-    shapes.cone((0, 0.028, 1.4), (0, 0.034, 1.59), 0.068, 0.046, 0.045)
-    shapes.oval((0, -0.012, 1.59), (0, 0.012, 1.664), 0.056, 0.088, 1.16, 0.03)
+def head(shapes):
+    shapes.oval((0, -0.012, 1.59), (0, 0.012, 1.664), 0.056, 0.088, 1.16, 0.0)
     shapes.cone((0, 0.006, 1.59), (0, -0.067, 1.548), 0.05, 0.021, 0.03)
+    for side in (1, -1):
+        shapes.blob((side * 0.086, 0.018, 1.635), (0.012, 0.02, 0.028), 0.012)
 
 
-def arm_shapes(shapes, side):
+def neck(shapes):
+    shapes.cone((0, 0.022, 1.43), (0, 0.026, 1.6), 0.058, 0.052, 0.0)
+
+
+def chest(shapes):
+    shapes.oval((0, 0.008, 1.17), (0, 0.006, 1.3), 0.13, 0.168, 0.7, 0.0)
+    shapes.oval((0, 0.006, 1.3), (0, 0.014, 1.42), 0.168, 0.14, 0.7, 0.0)
+    for side in (1, -1):
+        shapes.blob((side * 0.075, -0.055, 1.345), (0.088, 0.042, 0.065), 0.05)
+        shapes.cone((side * 0.04, 0.026, 1.48), (side * 0.155, 0.018, 1.435), 0.058, 0.05, 0.05)
+        shapes.blob((side * 0.115, 0.035, 1.27), (0.06, 0.062, 0.11), 0.04)
+
+
+def abdomen(shapes):
+    shapes.oval((0, 0.008, 1.0), (0, 0.008, 1.17), 0.12, 0.126, 0.76, 0.0)
+
+
+def pelvis(shapes):
+    shapes.oval((0, 0.014, 0.93), (0, 0.01, 1.02), 0.138, 0.13, 0.76, 0.0)
+    for side in (1, -1):
+        shapes.cone((side * 0.05, 0.015, 0.93), (side * 0.09, 0.012, 0.855), 0.1, 0.094, 0.04)
+        shapes.blob((side * 0.058, 0.055, 0.89), (0.062, 0.05, 0.07), 0.04)
+
+
+def upper_arm(shapes, side):
     limb = arm(side)
-    shoulder, elbow, wrist = limb["shoulder"], limb["elbow"], limb["wrist"]
-    direction = limb["direction"]
-    shapes.blob(shoulder + direction * 0.025 + vec(0, 0, 0.012), (0.066, 0.064, 0.066), 0.045)
-    shapes.cone(shoulder + direction * 0.03, elbow, 0.056, 0.041, 0.04)
-    forearm_bulk = elbow + (wrist - elbow) * 0.3
-    shapes.cone(elbow, forearm_bulk, 0.042, 0.045, 0.0)
-    shapes.cone(forearm_bulk, wrist, 0.045, 0.03, 0.0)
+    shoulder, elbow, direction = limb["shoulder"], limb["elbow"], limb["direction"]
+    shapes.blob(shoulder + direction * 0.02 + vec(0, 0, 0.012), (0.074, 0.072, 0.074), 0.0)
+    shapes.cone(shoulder + direction * 0.04, elbow, 0.06, 0.043, 0.04)
+    shapes.blob(shoulder + direction * 0.15 + vec(0, -0.02, 0), (0.06, 0.045, 0.05), 0.03)
+
+
+def forearm(shapes, side):
+    limb = arm(side)
+    elbow, wrist = limb["elbow"], limb["wrist"]
+    bulk = elbow + (wrist - elbow) * 0.3
+    shapes.blob(elbow, (0.044, 0.044, 0.044), 0.0)
+    shapes.cone(elbow, bulk, 0.045, 0.052, 0.0)
+    shapes.cone(bulk, wrist, 0.052, 0.031, 0.0)
+
+
+def palm(shapes, side):
+    limb = arm(side)
+    wrist, direction = limb["wrist"], limb["direction"]
     points = hand(side)
     thumb_side = vec(0, -1, 0)
+    shapes.blob(wrist, (0.028, 0.028, 0.028), 0.0)
     for name, offset, _ in FINGERS:
-        chain = points["fingers"][name]
-        shapes.cone(wrist + direction * 0.008 + thumb_side * offset * 0.6, chain[0],
-                    0.014, 0.0098, 0.012)
-        for joint in range(3):
-            shapes.cone(chain[joint], chain[joint + 1], FINGER_RADII[joint],
-                        FINGER_RADII[joint + 1], 0.003 if joint == 0 else 0.0)
-    thumb = points["fingers"]["Thumb"]
-    for joint in range(3):
-        shapes.cone(thumb[joint], thumb[joint + 1], THUMB_RADII[joint], THUMB_RADII[joint + 1],
-                    0.008 if joint == 0 else 0.0)
+        shapes.cone(wrist + direction * 0.008 + thumb_side * offset * 0.6,
+                    points["fingers"][name][0], 0.014, 0.0098, 0.012)
 
 
-def leg_shapes(shapes, side):
+def finger_joint(shapes, side, finger, joint):
+    chain = hand(side)["fingers"][finger]
+    radii = THUMB_RADII if finger == "Thumb" else FINGER_RADII
+    shapes.cone(chain[joint], chain[joint + 1], radii[joint], radii[joint + 1], 0.0)
+
+
+def thigh(shapes, side):
+    points = leg(side)
+    middle = vec(side * 0.102, 0.0, 0.68)
+    shapes.cone(points["hip"] + vec(0, 0, -0.03), middle, 0.07, 0.075, 0.0)
+    shapes.cone(middle, points["knee"] + vec(0, 0, 0.04), 0.075, 0.05, 0.0)
+    shapes.blob(vec(side * 0.106, -0.025, 0.65), (0.062, 0.05, 0.14), 0.03)
+
+
+def shin(shapes, side):
     points = leg(side)
     knee, ankle = points["knee"], points["ankle"]
-    heel, ball, tip = points["heel"], points["ball"], points["tip"]
-    thigh_middle = vec(side * 0.1, 0.0, 0.695)
-    thigh_top = vec(side * 0.06, 0.02, 0.97)
-    shapes.cone(thigh_top, thigh_middle, 0.076, 0.066, 0.06)
-    shapes.cone(thigh_middle, knee, 0.066, 0.052, 0.0)
     calf = vec(side * 0.12, 0.022, 0.36)
-    shapes.cone(knee, calf, 0.051, 0.057, 0.0)
-    shapes.cone(calf, ankle, 0.057, 0.035, 0.0)
-    shapes.cone(ankle, heel, 0.037, 0.038, 0.02)
+    shapes.blob(knee, (0.05, 0.05, 0.05), 0.0)
+    shapes.blob(knee + vec(0, -0.034, 0.01), (0.032, 0.02, 0.034), 0.01)
+    shapes.cone(knee, calf, 0.048, 0.06, 0.0)
+    shapes.cone(calf, ankle, 0.06, 0.035, 0.0)
+    shapes.blob(vec(side * 0.118, 0.038, 0.37), (0.05, 0.045, 0.095), 0.03)
+
+
+def foot(shapes, side):
+    points = leg(side)
+    ankle, heel, ball = points["ankle"], points["heel"], points["ball"]
+    shapes.blob(ankle, (0.036, 0.036, 0.036), 0.0)
+    shapes.cone(ankle, heel, 0.036, 0.038, 0.02)
     for inner in (-0.022, 0.022):
         shapes.cone(heel + vec(side * inner * 0.5, 0, 0), ball + vec(side * inner, 0, 0),
                     0.036, 0.026, 0.025)
-    shapes.cone(ball, tip, 0.029, 0.019, 0.015)
 
 
-def body_shapes():
-    shapes = Shapes()
-    torso(shapes)
-    for side in (1, -1):
-        arm_shapes(shapes, side)
-        leg_shapes(shapes, side)
-    return shapes.items
+def toes(shapes, side):
+    points = leg(side)
+    shapes.blob(points["ball"], (0.027, 0.027, 0.024), 0.0)
+    shapes.cone(points["ball"], points["tip"], 0.028, 0.019, 0.0)
+
+
+def pieces():
+    """Each rigid piece: the bone it follows, its shapes, and the voxel size it is sampled at."""
+    built = {}
+
+    def piece(bone, build, *args, voxel=VOXEL):
+        shapes = Shapes()
+        build(shapes, *args)
+        built[bone] = (shapes.items, voxel)
+
+    piece("Head", head)
+    piece("Neck", neck)
+    piece("Chest", chest)
+    piece("Spine", abdomen)
+    piece("Hips", pelvis)
+    for name, side in SIDES:
+        piece(f"UpperArm.{name}", upper_arm, side)
+        piece(f"Forearm.{name}", forearm, side)
+        piece(f"Hand.{name}", palm, side, voxel=FINE_VOXEL)
+        for finger in ("Thumb",) + tuple(finger for finger, _, _ in FINGERS):
+            for joint in range(3):
+                piece(f"{finger}{joint + 1}.{name}", finger_joint, side, finger, joint,
+                      voxel=FINE_VOXEL)
+        piece(f"Thigh.{name}", thigh, side)
+        piece(f"Shin.{name}", shin, side)
+        piece(f"Foot.{name}", foot, side)
+        piece(f"Toe.{name}", toes, side)
+    return built
 
 
 def smooth_min(a, b, blend):
@@ -203,20 +270,17 @@ def smooth_min(a, b, blend):
     return b + (a - b) * weight - blend * weight * (1.0 - weight)
 
 
-def distance_field():
-    """The body's signed distance on a grid of VOXEL steps, and the grid's lowest corner."""
-    low = vec(-0.84, -0.26, -0.01)
-    high = vec(0.84, 0.2, HEIGHT + 0.02)
-    axes = [np.arange(low[i], high[i] + VOXEL, VOXEL) for i in range(3)]
+def distance_field(items, voxel):
+    """A piece's signed distance on a grid of voxel steps around it, and the grid's corner."""
+    margin = max(blend for _, _, blend, _, _ in items) + 4 * voxel
+    low = np.min([box_low for *_, box_low, _ in items], axis=0) - margin
+    high = np.max([box_high for *_, box_high in items], axis=0) + margin
+    axes = [np.arange(low[i], high[i] + voxel, voxel) for i in range(3)]
     values = np.full([len(axis) for axis in axes], 1.0, np.float32)
-    for shape, args, blend, box_low, box_high in body_shapes():
-        margin = blend + 3 * VOXEL
-        cells = tuple(slice(max(0, int((box_low[i] - margin - low[i]) / VOXEL)),
-                            min(len(axes[i]), int((box_high[i] + margin - low[i]) / VOXEL) + 2))
-                      for i in range(3))
-        px = axes[0][cells[0]][:, None, None]
-        py = axes[1][cells[1]][None, :, None]
-        pz = axes[2][cells[2]][None, None, :]
-        values[cells] = smooth_min(values[cells], shape(px, py, pz, *args), blend)
-    soles = 0.002 - axes[2][None, None, :]
+    px = axes[0][:, None, None]
+    py = axes[1][None, :, None]
+    pz = axes[2][None, None, :]
+    for shape, args, blend, _, _ in items:
+        values = smooth_min(values, shape(px, py, pz, *args), blend)
+    soles = 0.002 - pz
     return np.maximum(values, soles), low
