@@ -1,11 +1,12 @@
-"""The mannequin's anatomy: where its joints are, and its body as rigid pieces.
+"""The mannequin's anatomy: where its joints are, and its body as one blended shape.
 
-Like an artist's jointed mannequin, the body is made of separate pieces that overlap at the
-joints, each following one bone: head, neck, chest, abdomen, pelvis, and for each limb its
-segments down to every finger joint. Pieces that turn at a joint are centred on it, so they
-rotate in place without opening gaps. Each piece is a signed distance field of ellipsoids and
-tapered capsules blended together; generate_mannequin.py turns them into meshes. 1 unit = 1
-metre; the body stands on the origin in an A-pose, facing -Y, its left side towards +X.
+The body is built from pieces, one for each bone that carries flesh: head, neck, chest,
+abdomen, pelvis, and for each limb its segments down to every finger joint. Each piece is a
+signed distance field of ellipsoids and tapered capsules; the pieces blend into one continuous
+body, softly along the trunk and limbs and only slightly between the fingers and toes so they
+stay apart. generate_mannequin.py turns the body into a mesh and uses the pieces again to tell
+which bones move each part of it. 1 unit = 1 metre; the body stands on the origin in an
+A-pose, facing -Y, its left side towards +X.
 """
 
 import math
@@ -13,8 +14,9 @@ import math
 import numpy as np
 
 HEIGHT = 1.75
-VOXEL = 0.003
-FINE_VOXEL = 0.0015
+VOXEL = 0.0025
+BODY_BLEND = 0.02
+FINGER_BLEND = 0.003
 ARM_DROP = math.radians(32)
 UPPER_ARM = 0.29
 FOREARM = 0.255
@@ -135,9 +137,8 @@ SIDES = (("L", 1), ("R", -1))
 
 
 def head(shapes):
-    shapes.oval((0, -0.006, 1.585), (0, 0.006, 1.655), 0.07, 0.092, 1.08, 0.0)
-    for side in (1, -1):
-        shapes.blob((side * 0.088, 0.01, 1.63), (0.009, 0.015, 0.022), 0.01)
+    shapes.oval((0, -0.012, 1.575), (0, 0.006, 1.66), 0.06, 0.088, 1.12, 0.0)
+    shapes.blob((0, -0.034, 1.545), (0.044, 0.04, 0.034), 0.03)
 
 
 def neck(shapes):
@@ -145,8 +146,8 @@ def neck(shapes):
 
 
 def chest(shapes):
-    shapes.oval((0, 0.008, 1.12), (0, 0.006, 1.31), 0.122, 0.158, 0.72, 0.0)
-    shapes.oval((0, 0.006, 1.31), (0, 0.014, 1.42), 0.158, 0.145, 0.72, 0.0)
+    shapes.oval((0, 0.008, 1.12), (0, 0.006, 1.33), 0.118, 0.165, 0.7, 0.0)
+    shapes.oval((0, 0.006, 1.33), (0, 0.014, 1.42), 0.165, 0.15, 0.7, 0.0)
     for side in (1, -1):
         shapes.blob((side * 0.075, -0.055, 1.345), (0.088, 0.042, 0.065), 0.05)
         shapes.cone((side * 0.04, 0.026, 1.48), (side * 0.155, 0.018, 1.435), 0.058, 0.05, 0.05)
@@ -154,7 +155,7 @@ def chest(shapes):
 
 
 def abdomen(shapes):
-    shapes.oval((0, 0.01, 0.99), (0, 0.008, 1.14), 0.117, 0.12, 0.8, 0.0)
+    shapes.oval((0, 0.01, 0.99), (0, 0.008, 1.14), 0.118, 0.112, 0.8, 0.0)
 
 
 def pelvis(shapes):
@@ -237,13 +238,13 @@ def toes(shapes, side):
 
 
 def pieces():
-    """Each rigid piece: the bone it follows, its shapes, and the voxel size it is sampled at."""
+    """Each piece: the bone it follows, its shapes, and how softly it blends into the body."""
     built = {}
 
-    def piece(bone, build, *args, voxel=VOXEL):
+    def piece(bone, build, *args, blend=BODY_BLEND):
         shapes = Shapes()
         build(shapes, *args)
-        built[bone] = (shapes.items, voxel)
+        built[bone] = (shapes.items, blend)
 
     piece("Head", head)
     piece("Neck", neck)
@@ -253,15 +254,15 @@ def pieces():
     for name, side in SIDES:
         piece(f"UpperArm.{name}", upper_arm, side)
         piece(f"Forearm.{name}", forearm, side)
-        piece(f"Hand.{name}", palm, side, voxel=FINE_VOXEL)
+        piece(f"Hand.{name}", palm, side)
         for finger in ("Thumb",) + tuple(finger for finger, _, _ in FINGERS):
             for joint in range(3):
                 piece(f"{finger}{joint + 1}.{name}", finger_joint, side, finger, joint,
-                      voxel=FINE_VOXEL)
+                      blend=FINGER_BLEND)
         piece(f"Thigh.{name}", thigh, side)
         piece(f"Shin.{name}", shin, side)
         piece(f"Foot.{name}", foot, side)
-        piece(f"Toe.{name}", toes, side)
+        piece(f"Toe.{name}", toes, side, blend=FINGER_BLEND)
     return built
 
 
@@ -272,17 +273,30 @@ def smooth_min(a, b, blend):
     return b + (a - b) * weight - blend * weight * (1.0 - weight)
 
 
-def distance_field(items, voxel):
-    """A piece's signed distance on a grid of voxel steps around it, and the grid's corner."""
-    margin = max(blend for _, _, blend, _, _ in items) + 4 * voxel
-    low = np.min([box_low for *_, box_low, _ in items], axis=0) - margin
-    high = np.max([box_high for *_, box_high in items], axis=0) + margin
-    axes = [np.arange(low[i], high[i] + voxel, voxel) for i in range(3)]
-    values = np.full([len(axis) for axis in axes], 1.0, np.float32)
-    px = axes[0][:, None, None]
-    py = axes[1][None, :, None]
-    pz = axes[2][None, None, :]
+def piece_distance(items, px, py, pz):
+    """A piece's signed distance at the given points."""
+    values = np.full(np.broadcast_shapes(px.shape, py.shape, pz.shape), 1.0, np.float32)
     for shape, args, blend, _, _ in items:
         values = smooth_min(values, shape(px, py, pz, *args), blend)
-    soles = 0.002 - pz
+    return values
+
+
+def distance_field():
+    """The whole body's signed distance on a grid of VOXEL steps, and the grid's corner."""
+    built = pieces().values()
+    margin = BODY_BLEND + 4 * VOXEL
+    low = np.min([box_low for items, _ in built for *_, box_low, _ in items], axis=0) - margin
+    high = np.max([box_high for items, _ in built for *_, box_high in items], axis=0) + margin
+    axes = [np.arange(low[i], high[i] + VOXEL, VOXEL) for i in range(3)]
+    values = np.full([len(axis) for axis in axes], 1.0, np.float32)
+    for items, blend in built:
+        piece_low = np.min([box_low for *_, box_low, _ in items], axis=0) - margin
+        piece_high = np.max([box_high for *_, box_high in items], axis=0) + margin
+        start = np.maximum(((piece_low - low) / VOXEL).astype(int), 0)
+        stop = np.minimum(((piece_high - low) / VOXEL).astype(int) + 1, values.shape)
+        region = tuple(slice(first, last) for first, last in zip(start, stop))
+        piece = piece_distance(items, axes[0][region[0], None, None],
+                               axes[1][None, region[1], None], axes[2][None, None, region[2]])
+        values[region] = smooth_min(values[region], piece, blend)
+    soles = 0.002 - axes[2][None, None, :]
     return np.maximum(values, soles), low

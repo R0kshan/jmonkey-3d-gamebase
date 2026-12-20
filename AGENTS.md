@@ -26,7 +26,7 @@ Current state:
 
 - A grass ground plane, a sun, ambient light, and a fill light for the PBR (glTF) materials,
   which ignore ambient light.
-- A jointed artist's mannequin character, rigid body segments with fingers and toes, with idle,
+- A low-poly faceted mannequin character, one continuous body with fingers and toes, with idle,
   run, sprint, push, jump, fall, pick-up and climbing animations, chosen from what the
   character is doing. Its limbs are posed with inverse kinematics, so feet stay planted at the
   run and sprint speeds and hands hold ledges and wall grips.
