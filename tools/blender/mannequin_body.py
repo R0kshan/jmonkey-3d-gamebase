@@ -20,8 +20,8 @@ UPPER_ARM = 0.29
 FOREARM = 0.255
 FINGERS = (("Index", -0.032, 0.09), ("Middle", -0.011, 0.098), ("Ring", 0.011, 0.093),
            ("Pinky", 0.031, 0.076))
-FINGER_RADII = (0.0098, 0.0092, 0.0086, 0.008)
-THUMB_RADII = (0.017, 0.0125, 0.0102, 0.0084)
+FINGER_RADII = (0.0112, 0.0106, 0.0099, 0.0092)
+THUMB_RADII = (0.015, 0.0135, 0.0118, 0.0105)
 
 
 def vec(*xyz):
@@ -51,16 +51,16 @@ def hand(side):
     fingers = {}
     for name, offset, length in FINGERS:
         knuckle = wrist + direction * 0.088 + thumb_side * offset
-        along = unit(direction + thumb_side * offset * 4.0 + palm * 0.05)
+        along = unit(direction + thumb_side * offset * 1.5 + palm * 0.05)
         points = [knuckle]
         for joint in range(3):
             step = unit(along + palm * 0.08 * (joint + 1))
             points.append(points[-1] + step * length / 3)
         fingers[name] = points
-    base = wrist + direction * 0.012 + thumb_side * 0.016 + palm * 0.006
-    thumb = [base, base + direction * 0.035 + thumb_side * 0.03 + palm * 0.012]
-    thumb.append(thumb[-1] + direction * 0.03 + thumb_side * 0.022 + palm * 0.01)
-    thumb.append(thumb[-1] + direction * 0.026 + thumb_side * 0.012 + palm * 0.008)
+    base = wrist + direction * 0.016 + thumb_side * 0.014 + palm * 0.012
+    thumb = [base, base + direction * 0.038 + thumb_side * 0.022 + palm * 0.014]
+    thumb.append(thumb[-1] + direction * 0.032 + thumb_side * 0.01 + palm * 0.012)
+    thumb.append(thumb[-1] + direction * 0.026 + thumb_side * 0.003 + palm * 0.008)
     fingers["Thumb"] = thumb
     knuckles = wrist + direction * 0.088
     return {"wrist": wrist, "knuckles": knuckles, "fingers": fingers, "palm": palm}
@@ -145,16 +145,16 @@ def neck(shapes):
 
 
 def chest(shapes):
-    shapes.oval((0, 0.008, 1.12), (0, 0.006, 1.31), 0.108, 0.18, 0.7, 0.0)
-    shapes.oval((0, 0.006, 1.31), (0, 0.014, 1.42), 0.18, 0.15, 0.7, 0.0)
+    shapes.oval((0, 0.008, 1.12), (0, 0.006, 1.31), 0.122, 0.158, 0.72, 0.0)
+    shapes.oval((0, 0.006, 1.31), (0, 0.014, 1.42), 0.158, 0.145, 0.72, 0.0)
     for side in (1, -1):
         shapes.blob((side * 0.075, -0.055, 1.345), (0.088, 0.042, 0.065), 0.05)
         shapes.cone((side * 0.04, 0.026, 1.48), (side * 0.155, 0.018, 1.435), 0.058, 0.05, 0.05)
-        shapes.blob((side * 0.115, 0.035, 1.27), (0.06, 0.062, 0.11), 0.04)
+        shapes.blob((side * 0.1, 0.035, 1.27), (0.05, 0.056, 0.1), 0.04)
 
 
 def abdomen(shapes):
-    shapes.oval((0, 0.01, 0.99), (0, 0.008, 1.14), 0.1, 0.098, 0.82, 0.0)
+    shapes.oval((0, 0.01, 0.99), (0, 0.008, 1.14), 0.117, 0.12, 0.8, 0.0)
 
 
 def pelvis(shapes):
@@ -190,7 +190,7 @@ def palm(shapes, side):
     shapes.blob(wrist, (0.028, 0.028, 0.028), 0.0)
     for name, offset, _ in FINGERS:
         shapes.cone(wrist + direction * 0.008 + thumb_side * offset * 0.6,
-                    points["fingers"][name][0], 0.014, 0.0098, 0.012)
+                    points["fingers"][name][0], 0.016, 0.0115, 0.014)
 
 
 def finger_joint(shapes, side, finger, joint):
@@ -223,15 +223,17 @@ def foot(shapes, side):
     ankle, heel, ball = points["ankle"], points["heel"], points["ball"]
     shapes.blob(ankle, (0.036, 0.036, 0.036), 0.0)
     shapes.cone(ankle, heel, 0.036, 0.038, 0.02)
-    for inner in (-0.022, 0.022):
+    shapes.blob(vec(side * 0.135, -0.04, 0.06), (0.036, 0.065, 0.03), 0.03)
+    for inner in (-0.022, 0.0, 0.022):
         shapes.cone(heel + vec(side * inner * 0.5, 0, 0), ball + vec(side * inner, 0, 0),
-                    0.036, 0.026, 0.025)
+                    0.036, 0.03, 0.03)
 
 
 def toes(shapes, side):
     points = leg(side)
-    shapes.blob(points["ball"], (0.027, 0.027, 0.024), 0.0)
-    shapes.cone(points["ball"], points["tip"], 0.028, 0.019, 0.0)
+    for inner in (-0.022, 0.0, 0.022):
+        shapes.cone(points["ball"] + vec(side * inner, 0, 0),
+                    points["tip"] + vec(side * inner * 0.8, 0.025, 0), 0.026, 0.018, 0.02)
 
 
 def pieces():
