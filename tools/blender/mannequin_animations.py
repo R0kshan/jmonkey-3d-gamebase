@@ -107,29 +107,30 @@ class Gait:
     width: float = 0.06
     elbows_out: float = 8.0
     twist: float = 7.0
-    knuckles_forward: float = 0.0
 
     @property
     def stance_length(self):
         return self.speed * self.seconds * self.contact
 
 
-RUN = Gait(speed=RUN_SPEED, seconds=0.64, contact=0.22, touchdown=-0.22,
-           thigh=((0.22, -28), (0.3, -24), (0.45, 10), (0.62, 45), (0.75, 52), (0.88, 40),
-                  (1.0, 26)),
-           knee=((0.22, 15), (0.32, 62), (0.43, 105), (0.52, 118), (0.65, 95), (0.8, 55),
-                 (0.92, 22), (1.0, 16)),
-           strike=-4, push_off=50, lean=16, drop=0.045, bounce=0.03, arm_back=-40,
-           arm_front=58, elbow_back=80, elbow_front=112, fist=1.0, width=0.085,
-           elbows_out=34, twist=12)
-SPRINT = Gait(speed=SPRINT_SPEED, seconds=0.58, contact=0.13, touchdown=-0.15,
-              thigh=((0.13, -28), (0.22, -32), (0.45, 20), (0.72, 62), (0.88, 48),
-                     (1.0, 22)),
-              knee=((0.13, 25), (0.25, 75), (0.4, 125), (0.5, 128), (0.62, 105), (0.75, 60),
-                    (0.9, 20), (1.0, 18)),
-              strike=0, push_off=58, lean=20, drop=0.055, bounce=0.035, arm_back=-50,
-              arm_front=60, elbow_back=80, elbow_front=112, fist=1.0, width=0.08,
-              elbows_out=36, twist=14)
+RUN = Gait(speed=RUN_SPEED, seconds=0.64, contact=0.2, touchdown=-0.34,
+           thigh=((0.2, -32), (0.28, -38), (0.36, -39), (0.44, -33), (0.5, -18), (0.56, 5),
+                  (0.62, 32), (0.69, 54), (0.76, 60), (0.84, 53), (0.92, 44), (1.0, 36)),
+           knee=((0.2, 10), (0.28, 12), (0.36, 18), (0.44, 35), (0.5, 95), (0.56, 128),
+                 (0.62, 120), (0.69, 88), (0.76, 42), (0.82, 18), (0.9, 10), (1.0, 10)),
+           strike=-10, push_off=50, lean=34, drop=0.05, bounce=0.045, arm_back=-50,
+           arm_front=50, elbow_back=90, elbow_front=105, fist=0.85, width=0.05,
+           elbows_out=10, twist=8)
+SPRINT = Gait(speed=SPRINT_SPEED, seconds=0.58, contact=0.15, touchdown=-0.34,
+              thigh=((0.15, -34), (0.23, -40), (0.31, -40), (0.39, -33), (0.45, -16),
+                     (0.51, 8), (0.57, 36), (0.64, 60), (0.71, 66), (0.8, 57), (0.9, 45),
+                     (1.0, 36)),
+              knee=((0.15, 10), (0.23, 14), (0.31, 22), (0.39, 45), (0.45, 105),
+                    (0.51, 135), (0.57, 128), (0.64, 95), (0.71, 50), (0.78, 22), (0.88, 10),
+                    (1.0, 10)),
+              strike=-6, push_off=55, lean=40, drop=0.05, bounce=0.045, arm_back=-60,
+              arm_front=60, elbow_back=90, elbow_front=100, fist=0.85, width=0.05,
+              elbows_out=10, twist=10)
 PUSH = Gait(speed=1.3, seconds=1.2, contact=0.55, touchdown=-0.3,
             thigh=((0.55, -24), (0.72, 0), (0.88, 22), (1.0, 20)),
             knee=((0.55, 25), (0.7, 58), (0.85, 30), (1.0, 8)),
@@ -206,8 +207,8 @@ def gait_pose(gait, phase):
                       -gait.twist * stride)
     pose.turn("Spine", x=gait.lean * 0.35, y=0.8 * gait.twist * stride)
     pose.turn("Chest", x=gait.lean * 0.3, y=0.9 * gait.twist * stride)
-    pose.turn("Neck", x=-gait.lean * 0.3, y=-0.3 * gait.twist * stride)
-    pose.turn("Head", x=-gait.lean * 0.4, y=-0.4 * gait.twist * stride)
+    pose.turn("Neck", x=-gait.lean * 0.15, y=-0.3 * gait.twist * stride)
+    pose.turn("Head", x=-gait.lean * 0.3, y=-0.4 * gait.twist * stride)
     gait_legs(pose, gait, phase)
     for name, side in SIDES:
         back = math.cos(2 * math.pi * (phase + (0.0 if name == "L" else 0.5)))
@@ -217,11 +218,9 @@ def gait_pose(gait, phase):
         bend_range = (gait.elbow_front - gait.elbow_back) / 2
         pose.limbs[f"Arm.{name}"] = Swing(swing=middle_swing - reach * back,
                                           spread=gait.elbows_out - 5 * back,
-                                          bend=middle_bend - bend_range * back,
-                                          twist=gait.elbows_out * 0.5 + 25 * (1 - back) / 2)
+                                          bend=middle_bend - bend_range * back)
         pose.turn(f"Shoulder.{name}", z=4 * back)
-        pose.turn(f"Hand.{name}", y=-gait.knuckles_forward * side)
-        pose.curl(name, gait.fist, thumb=gait.fist)
+        pose.curl(name, gait.fist)
     return pose
 
 
