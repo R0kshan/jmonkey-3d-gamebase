@@ -135,19 +135,18 @@ SIDES = (("L", 1), ("R", -1))
 
 
 def head(shapes):
-    shapes.oval((0, -0.012, 1.59), (0, 0.012, 1.664), 0.056, 0.088, 1.16, 0.0)
-    shapes.cone((0, 0.006, 1.59), (0, -0.067, 1.548), 0.05, 0.021, 0.03)
+    shapes.oval((0, -0.006, 1.585), (0, 0.006, 1.655), 0.07, 0.092, 1.08, 0.0)
     for side in (1, -1):
-        shapes.blob((side * 0.086, 0.018, 1.635), (0.012, 0.02, 0.028), 0.012)
+        shapes.blob((side * 0.088, 0.01, 1.63), (0.009, 0.015, 0.022), 0.01)
 
 
 def neck(shapes):
-    shapes.cone((0, 0.022, 1.43), (0, 0.026, 1.6), 0.058, 0.052, 0.0)
+    shapes.cone((0, 0.02, 1.43), (0, 0.016, 1.58), 0.05, 0.044, 0.0)
 
 
 def chest(shapes):
-    shapes.oval((0, 0.008, 1.17), (0, 0.006, 1.3), 0.13, 0.168, 0.7, 0.0)
-    shapes.oval((0, 0.006, 1.3), (0, 0.014, 1.42), 0.168, 0.14, 0.7, 0.0)
+    shapes.oval((0, 0.008, 1.12), (0, 0.006, 1.31), 0.108, 0.18, 0.7, 0.0)
+    shapes.oval((0, 0.006, 1.31), (0, 0.014, 1.42), 0.18, 0.15, 0.7, 0.0)
     for side in (1, -1):
         shapes.blob((side * 0.075, -0.055, 1.345), (0.088, 0.042, 0.065), 0.05)
         shapes.cone((side * 0.04, 0.026, 1.48), (side * 0.155, 0.018, 1.435), 0.058, 0.05, 0.05)
@@ -155,31 +154,32 @@ def chest(shapes):
 
 
 def abdomen(shapes):
-    shapes.oval((0, 0.008, 1.0), (0, 0.008, 1.17), 0.12, 0.126, 0.76, 0.0)
+    shapes.oval((0, 0.01, 0.99), (0, 0.008, 1.14), 0.1, 0.098, 0.82, 0.0)
 
 
 def pelvis(shapes):
-    shapes.oval((0, 0.014, 0.93), (0, 0.01, 1.02), 0.138, 0.13, 0.76, 0.0)
+    shapes.oval((0, 0.014, 0.94), (0, 0.01, 1.01), 0.12, 0.105, 0.8, 0.0)
     for side in (1, -1):
-        shapes.cone((side * 0.05, 0.015, 0.93), (side * 0.09, 0.012, 0.855), 0.1, 0.094, 0.04)
-        shapes.blob((side * 0.058, 0.055, 0.89), (0.062, 0.05, 0.07), 0.04)
+        shapes.cone((side * 0.045, 0.014, 0.95), (side * 0.082, 0.012, 0.885), 0.084, 0.08,
+                    0.04)
+        shapes.blob((side * 0.054, 0.05, 0.9), (0.05, 0.042, 0.058), 0.04)
 
 
 def upper_arm(shapes, side):
     limb = arm(side)
     shoulder, elbow, direction = limb["shoulder"], limb["elbow"], limb["direction"]
-    shapes.blob(shoulder + direction * 0.02 + vec(0, 0, 0.012), (0.074, 0.072, 0.074), 0.0)
-    shapes.cone(shoulder + direction * 0.04, elbow, 0.06, 0.043, 0.04)
-    shapes.blob(shoulder + direction * 0.15 + vec(0, -0.02, 0), (0.06, 0.045, 0.05), 0.03)
+    shapes.blob(shoulder + direction * 0.03, (0.07, 0.068, 0.07), 0.0)
+    shapes.cone(shoulder + direction * 0.04, elbow, 0.056, 0.042, 0.04)
+    shapes.blob(shoulder + direction * 0.15 + vec(0, -0.016, 0), (0.056, 0.045, 0.05), 0.03)
 
 
 def forearm(shapes, side):
     limb = arm(side)
     elbow, wrist = limb["elbow"], limb["wrist"]
     bulk = elbow + (wrist - elbow) * 0.3
-    shapes.blob(elbow, (0.044, 0.044, 0.044), 0.0)
-    shapes.cone(elbow, bulk, 0.045, 0.052, 0.0)
-    shapes.cone(bulk, wrist, 0.052, 0.031, 0.0)
+    shapes.blob(elbow, (0.042, 0.042, 0.042), 0.0)
+    shapes.cone(elbow, bulk, 0.043, 0.05, 0.0)
+    shapes.cone(bulk, wrist, 0.05, 0.03, 0.0)
 
 
 def palm(shapes, side):
@@ -202,20 +202,20 @@ def finger_joint(shapes, side, finger, joint):
 def thigh(shapes, side):
     points = leg(side)
     middle = vec(side * 0.102, 0.0, 0.68)
-    shapes.cone(points["hip"] + vec(0, 0, -0.03), middle, 0.07, 0.075, 0.0)
-    shapes.cone(middle, points["knee"] + vec(0, 0, 0.04), 0.075, 0.05, 0.0)
-    shapes.blob(vec(side * 0.106, -0.025, 0.65), (0.062, 0.05, 0.14), 0.03)
+    shapes.cone(points["hip"] + vec(0, 0, -0.03), middle, 0.056, 0.066, 0.0)
+    shapes.cone(middle, points["knee"] + vec(0, 0, 0.04), 0.066, 0.045, 0.0)
+    shapes.blob(vec(side * 0.106, -0.022, 0.66), (0.055, 0.045, 0.13), 0.03)
 
 
 def shin(shapes, side):
     points = leg(side)
     knee, ankle = points["knee"], points["ankle"]
     calf = vec(side * 0.12, 0.022, 0.36)
-    shapes.blob(knee, (0.05, 0.05, 0.05), 0.0)
-    shapes.blob(knee + vec(0, -0.034, 0.01), (0.032, 0.02, 0.034), 0.01)
-    shapes.cone(knee, calf, 0.048, 0.06, 0.0)
-    shapes.cone(calf, ankle, 0.06, 0.035, 0.0)
-    shapes.blob(vec(side * 0.118, 0.038, 0.37), (0.05, 0.045, 0.095), 0.03)
+    shapes.blob(knee, (0.046, 0.046, 0.046), 0.0)
+    shapes.blob(knee + vec(0, -0.032, 0.01), (0.03, 0.019, 0.032), 0.01)
+    shapes.cone(knee, calf, 0.044, 0.05, 0.0)
+    shapes.cone(calf, ankle, 0.05, 0.031, 0.0)
+    shapes.blob(vec(side * 0.118, 0.034, 0.37), (0.043, 0.04, 0.09), 0.03)
 
 
 def foot(shapes, side):
