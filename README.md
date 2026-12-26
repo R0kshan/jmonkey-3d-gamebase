@@ -30,3 +30,6 @@ My goal for the initial development of this 3D game base is to implement the bas
 - Controller layouts: [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB),
   shipped unmodified as `src/main/resources/input/gamecontrollerdb.txt` under the zlib license
   (`gamecontrollerdb-LICENSE.txt` beside it).
+- Character and animations: [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
+  by Quaternius, CC0 (`Models/Mannequin/Mannequin-LICENSE.txt` beside the model), fitted to the
+  game by `tools/blender/import_mannequin.py`.

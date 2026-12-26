@@ -61,10 +61,9 @@ public class ClimbControl extends AbstractControl {
    */
   public void jump() {
     final BetterCharacterControl character = body;
-    final boolean hanging = phase == ClimbPhase.HANGING || phase == ClimbPhase.SHIMMYING;
     if (phase.isOnWall()) {
       letGo(spatial.getLocalTranslation().subtract(facing.mult(DROP_CLEARANCE)));
-    } else if (character != null && hanging
+    } else if (character != null && phase.isOnLedge()
         && LedgeFinder.hasRoomOnTop(character.getPhysicsSpace(), ledge)) {
       startClimbUp(ledge);
     }
@@ -145,7 +144,7 @@ public class ClimbControl extends AbstractControl {
         ledge = found;
         spatial.setLocalTranslation(next);
       });
-      phase = along.isPresent() ? ClimbPhase.SHIMMYING : ClimbPhase.HANGING;
+      phase = along.isPresent() ? ClimbPhase.shimmying(controls.sideways()) : ClimbPhase.HANGING;
     }
   }
 
