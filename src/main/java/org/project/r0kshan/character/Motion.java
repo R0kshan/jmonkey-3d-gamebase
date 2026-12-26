@@ -21,7 +21,8 @@ public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolea
     return switch (climb) {
       case NONE -> groundClip();
       case HANGING -> CharacterClip.HANG;
-      case SHIMMYING -> CharacterClip.SHIMMY;
+      case SHIMMYING_LEFT -> CharacterClip.SHIMMY_LEFT;
+      case SHIMMYING_RIGHT -> CharacterClip.SHIMMY_RIGHT;
       case CLIMBING_UP -> CharacterClip.CLIMB_UP;
       case WALL_HOLDING -> CharacterClip.CLIMB_WALL_IDLE;
       case WALL_CLIMBING -> CharacterClip.CLIMB_WALL_UP;

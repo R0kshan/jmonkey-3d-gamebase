@@ -26,8 +26,10 @@ Current state:
 
 - A grass ground plane, a sun, ambient light, and a fill light for the PBR (glTF) materials,
   which ignore ambient light.
-- A low-poly mannequin character with idle, run, sprint, push, jump, fall, pick-up and
-  climbing animations, chosen from what the character is doing.
+- A wooden mannequin character with idle, run, sprint, push, jump, fall, pick-up and climbing
+  animations, chosen from what the character is doing: Quaternius's Universal Animation Library
+  (CC0), retimed so the feet keep pace with the game's speeds and placed where the game holds
+  the body on ledges and walls.
 - Tomb Raider-style climbing on interactables marked climbable: grab ledges, hang, shimmy, pull up,
   and climb a rock wall freely.
 - Physics with Minie (Bullet): a solid floor, and a `BetterCharacterControl` capsule on the
@@ -125,8 +127,12 @@ Current state:
   `Models/Interactables/*.glb`, and the previous `Models/Humanoid/*.glb`), materials and textures.
 - `tools/audio/generate_sounds.py`: synthesizes the music loop and sound effects in
   `assets/Sounds/` (standard library only).
-- `tools/blender/`: scripts that generate the mannequin and the interactable models, and their
-  preview images.
+- `tools/blender/`: scripts that build the mannequin and generate the interactable models, and
+  their preview images (`pip install bpy Pillow`, run from the repository root).
+  `import_mannequin.py` builds `Mannequin.glb` from the library's `UAL1_RM.glb`, kept in the
+  separate R0kshan/quaternius-universal-animation-library repository (clone it next to this one).
+  It picks the library clip for each `CharacterClip` and fits it to the game's run, sprint,
+  shimmy and wall-climb speeds and its ledge and wall distances, so change both together.
 - `src/test/java/org/project/r0kshan/`: unit tests. `Headless` runs a real app without a window
   or sound card, so app states (game sessions, saves and loads, shadows, sound volumes, the
   performance overlay, the menu buttons) are tested in place.

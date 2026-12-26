@@ -17,7 +17,7 @@ import java.util.function.Supplier;
  */
 public class CharacterAnimationControl extends AbstractControl {
   private static final String UPPER_BODY = "UpperBody";
-  private static final String UPPER_BODY_ROOT = "Spine";
+  private static final String UPPER_BODY_ROOT = "spine_01";
 
   private final Supplier<Motion> motion;
   private AnimComposer composer;

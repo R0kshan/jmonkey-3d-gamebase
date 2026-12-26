@@ -1,7 +1,7 @@
 """Renders each mannequin animation as a strip of frames into mannequin.png
 in the current directory.
 
-Run from the repository root after generate_mannequin.py, with python3 (bpy and Pillow
+Run from the repository root after import_mannequin.py, with python3 (bpy and Pillow
 installed). It imports the exported .glb, so the sheet shows what the game will load.
 """
 

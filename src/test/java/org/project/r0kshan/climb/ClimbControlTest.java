@@ -115,6 +115,13 @@ public class ClimbControlTest {
   }
 
   @Test
+  public void testShimmyingFollowsTheSideHeld() {
+    assertEquals(ClimbPhase.SHIMMYING_LEFT, ClimbPhase.shimmying(1f));
+    assertEquals(ClimbPhase.SHIMMYING_RIGHT, ClimbPhase.shimmying(-1f));
+    assertTrue(ClimbPhase.SHIMMYING_RIGHT.isOnLedge());
+  }
+
+  @Test
   public void testJumpGrabShimmyAndDrop() {
     standBefore(InteractableType.LEDGE_WALL, 1f);
     input.set(FORWARD);
@@ -126,7 +133,7 @@ public class ClimbControlTest {
 
     input.set(new ClimbInput(false, 0f, 1f, false));
     run(1f);
-    assertEquals(ClimbPhase.SHIMMYING, climb.getPhase());
+    assertEquals(ClimbPhase.SHIMMYING_LEFT, climb.getPhase());
     assertEquals(-1.2f, feet().x, 0.1f);
     run(5f);
     assertEquals(ClimbPhase.HANGING, climb.getPhase());

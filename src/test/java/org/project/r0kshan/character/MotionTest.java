@@ -41,8 +41,10 @@ public class MotionTest {
   @Test
   public void testClimbingClipsWinOverEverythingElse() {
     assertEquals(CharacterClip.HANG, new Motion(ClimbPhase.HANGING, true, true, true, 1f).clip());
-    assertEquals(CharacterClip.SHIMMY,
-        new Motion(ClimbPhase.SHIMMYING, true, false, false, 0f).clip());
+    assertEquals(CharacterClip.SHIMMY_LEFT,
+        new Motion(ClimbPhase.SHIMMYING_LEFT, true, false, false, 0f).clip());
+    assertEquals(CharacterClip.SHIMMY_RIGHT,
+        new Motion(ClimbPhase.SHIMMYING_RIGHT, true, false, false, 0f).clip());
     assertEquals(CharacterClip.CLIMB_UP,
         new Motion(ClimbPhase.CLIMBING_UP, false, false, false, 0f).clip());
     assertEquals(CharacterClip.CLIMB_WALL_UP,
