@@ -1,5 +1,7 @@
 package org.project.r0kshan.landscape;
 
+import org.project.r0kshan.GameConfig;
+
 /**
  * Everything that decides a landscape: its seed, how wide the square it fits in is, how far apart
  * its height samples are, the radius of the flat clearing around the start, its relief and its
@@ -7,8 +9,9 @@ package org.project.r0kshan.landscape;
  */
 public record LandscapeShape(long seed, float size, float cellSize, float clearingRadius,
     Relief relief, Boundary boundary) {
+  private static final int DEFAULT_CELLS = GameConfig.number("landscape.cells", 200);
   private static final float DEFAULT_SIZE = 400f;
-  private static final float DEFAULT_CELL = 2f;
+  private static final float DEFAULT_CELL = DEFAULT_SIZE / DEFAULT_CELLS;
   private static final float DEFAULT_CLEARING = 40f;
   private static final Relief DEFAULT_RELIEF = new Relief(10f, 90f, 40f, 78f);
   private static final Boundary DEFAULT_BOUNDARY =

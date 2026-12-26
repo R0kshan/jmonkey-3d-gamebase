@@ -134,6 +134,9 @@ Current state:
   and bodies (`InteractableType`), where they go (`InteractableLayout`), how they are built
   (`InteractableFactory`), pickups (`CollectibleControl`) and the app state that places them
   (`InteractablesState`).
+- `src/main/resources/game.properties`: the game's developer configuration, read through
+  `GameConfig` when the game starts and not changed by the player; it holds how many cells the
+  land is cut into (`landscape.cells`).
 - `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`,
   `Models/Interactables/*.glb`, `Models/Nature/*.gltf`, and the previous `Models/Humanoid/*.glb`)
   and sounds.
@@ -187,4 +190,5 @@ Current state:
 - Tuning values are named constants at the top of the class that uses them: speeds in
   `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`, the land in `LandscapeShape` and `Landforming`, the
   scenery in `Scenery`.
-  Change them there rather than adding inline numbers.
+  Change them there rather than adding inline numbers. A few developer knobs that are easier to
+  find in one place live in `src/main/resources/game.properties`, read through `GameConfig`.
