@@ -5,9 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Shapes a landscape's land: rolling hills with mountains rising out of them at random places,
- * eased until no slope is steeper than a walkable one, flat in a clearing around the start, and
- * turning into the world's edge near its outline.
+ * Shapes a landscape's land at any point from its seed and position alone, so any part of the
+ * world can be shaped on its own: rolling hills, mountains rising out of them at random places,
+ * each no steeper than the land around it, flat in a clearing around the start, and turning into
+ * the world's edge near its outline.
  */
 final class Landforming {
   private static final long HILL_STREAM = 1;
@@ -23,15 +24,15 @@ final class Landforming {
   private static final float FARTHEST_MOUNTAIN = 0.6f;
   private static final float WIDTH_VARIATION = 0.25f;
   private static final float HEIGHT_VARIATION = 0.3f;
+  private static final float MOUNTAIN_SLOPE = 27f;
+  private static final float SMOOTH_STEP_RISE = 1.5f;
   private static final int EDGE_OCTAVES = 3;
   private static final float EDGE_SIZE = 40f;
   private static final float EDGE_VARIATION = 0.6f;
-  private static final float CLEARING_BLEND = 30f;
   private static final float HALF = 0.5f;
-  private static final float WALKABLE_SLOPE = 24f;
-  private static final float WALKABLE_GRADIENT =
-      FastMath.tan(WALKABLE_SLOPE * FastMath.DEG_TO_RAD);
-  private static final int EASING_PASSES = 240;
+  private static final float CLEARING_SLOPE = 24f;
+  private static final float CLEARING_GRADIENT =
+      FastMath.tan(CLEARING_SLOPE * FastMath.DEG_TO_RAD);
 
   private final Heightmap map;
   private final LandscapeShape shape;
@@ -56,10 +57,8 @@ final class Landforming {
 
   /** The heights of every sample, row by row from the north west corner. */
   /* default */ float[] form() {
-    forEachSample((index, east, south) -> heights[index] = inland(east, south));
-    easeSlopes();
     forEachSample((index, east, south) -> heights[index] =
-        atEdge(clearedAround(heights[index], east, south), east, south));
+        atEdge(clearedAround(inland(east, south), east, south), east, south));
     return heights.clone();
   }
 
@@ -71,45 +70,16 @@ final class Landforming {
     }
   }
 
-  private void easeSlopes() {
-    final float steepest = WALKABLE_GRADIENT * shape.cellSize();
-    for (int pass = 0; pass < EASING_PASSES; pass++) {
-      for (int row = 0; row < samples; row++) {
-        for (int column = 0; column < samples; column++) {
-          easeTowards(column, row, column + 1, row, steepest);
-          easeTowards(column, row, column, row + 1, steepest);
-        }
-      }
-    }
-  }
-
-  private void easeTowards(final int column, final int row, final int nextColumn,
-      final int nextRow, final float steepest) {
-    if (nextColumn >= samples || nextRow >= samples) {
-      return;
-    }
-    final int here = row * samples + column;
-    final int next = nextRow * samples + nextColumn;
-    final float excess = Math.abs(heights[here] - heights[next]) - steepest;
-    if (excess > 0) {
-      final float shift = Math.copySign(excess * HALF, heights[here] - heights[next]);
-      heights[here] -= shift;
-      heights[next] += shift;
-    }
-  }
-
   private float clearedAround(final float height, final float east, final float south) {
     final float beyond = FastMath.sqrt(east * east + south * south) - shape.clearingRadius();
-    return Math.min(height, Math.max(0f, beyond) * WALKABLE_GRADIENT);
+    return Math.min(height, Math.max(0f, beyond) * CLEARING_GRADIENT);
   }
 
   private float inland(final float east, final float south) {
     final Relief relief = shape.relief();
     final float rolling = relief.hillHeight() * (HALF + HALF * hills.fractal(
         east / relief.hillSize(), south / relief.hillSize(), HILL_OCTAVES));
-    final float distance = FastMath.sqrt(east * east + south * south);
-    final float cleared = (distance - shape.clearingRadius()) / CLEARING_BLEND;
-    return (rolling + mountainAt(east, south)) * Heightmap.smoothStep(cleared);
+    return Math.max(rolling, mountainAt(east, south));
   }
 
   /** The highest mountain over a point, and so the height of the land there. */
@@ -124,7 +94,10 @@ final class Landforming {
     return rise;
   }
 
-  /** One mountain, at a random place inside the world's outline, of a random size. */
+  /**
+   * One mountain, at a random place inside the world's outline, of a random size, its height
+   * held to what its width can carry without a slope steeper than {@link #MOUNTAIN_SLOPE}.
+   */
   private Mountain mountain(final long stream, final int index) {
     final Relief relief = shape.relief();
     final float angle = (float) Seeds.unit(stream, index, MOUNTAIN_ANGLE) * FastMath.TWO_PI;
@@ -133,10 +106,13 @@ final class Landforming {
         * (float) Seeds.unit(stream, index, MOUNTAIN_REACH);
     final float wide = 1 + WIDTH_VARIATION * (2f * (float) Seeds.unit(stream, index,
         MOUNTAIN_WIDTH) - 1);
+    final float width = relief.mountainSize() * wide;
     final float tall = 1 + HEIGHT_VARIATION * (2f * (float) Seeds.unit(stream, index,
         MOUNTAIN_HEIGHT) - 1);
+    final float carried = width * FastMath.tan(MOUNTAIN_SLOPE * FastMath.DEG_TO_RAD)
+        / SMOOTH_STEP_RISE;
     return new Mountain(reach * out * FastMath.cos(angle), reach * out * FastMath.sin(angle),
-        relief.mountainSize() * wide, relief.mountainHeight() * tall);
+        width, Math.min(relief.mountainHeight() * tall, carried));
   }
 
   private float atEdge(final float inland, final float east, final float south) {

@@ -74,6 +74,24 @@ public class HeightmapTest {
   }
 
   @Test
+  public void testTheLandHasNoCliffsBetweenTheSamples() {
+    final float margin = map.getShape().boundary().width();
+    final float step = 0.9f;
+    final float limit = FastMath.tan(38f * FastMath.DEG_TO_RAD) * step;
+    for (float east = -150f; east <= 150f; east += 3.7f) {
+      for (float south = -150f; south <= 150f; south += 3.7f) {
+        if (map.isInside(east, south, margin)) {
+          final float height = map.heightAt(east, south);
+          assertTrue(Math.abs(map.heightAt(east + step, south) - height) < limit,
+              "cliff at " + east + "," + south);
+          assertTrue(Math.abs(map.heightAt(east, south + step) - height) < limit,
+              "cliff at " + east + "," + south);
+        }
+      }
+    }
+  }
+
+  @Test
   public void testHeightsBetweenSamplesLieOnTheTriangles() {
     final float east = map.eastOf(120);
     final float south = map.southOf(70);
