@@ -7,7 +7,8 @@ import java.util.List;
 /**
  * Spreads a kind of scenery over the land, the same way for the same landscape: one chance per
  * square of its spacing, at a random spot in the square, more often inside its clumps, only where
- * the ground suits it, inside the world and outside the clearing around the start.
+ * the ground suits it, inside the world, and outside the clearing around the start unless the kind
+ * fills it.
  */
 public final class Scatter {
   private static final float EDGE_MARGIN = 6f;
@@ -54,8 +55,9 @@ public final class Scatter {
 
   private static boolean fits(final Heightmap map, final Scenery kind, final float east,
       final float south) {
-    final float clear = map.getShape().clearingRadius() + CLEARING_MARGIN;
-    return east * east + south * south > clear * clear
+    final float clearing = kind.fillsClearing() ? 0f
+        : map.getShape().clearingRadius() + CLEARING_MARGIN;
+    return east * east + south * south > clearing * clearing
         && map.isInside(east, south, EDGE_MARGIN)
         && kind.canStandOn(map.heightAt(east, south), map.slopeAt(east, south));
   }

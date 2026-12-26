@@ -30,12 +30,23 @@ public class ScatterTest {
     for (final Scenery kind : Scenery.values()) {
       for (final Prop prop : Scatter.place(map, kind)) {
         assertTrue(map.isInside(prop.east(), prop.south(), 0f));
-        assertTrue(prop.base().length() > clearing);
+        if (!kind.fillsClearing()) {
+          assertTrue(prop.base().length() > clearing);
+        }
         assertEquals(map.heightAt(prop.east(), prop.south()), prop.height());
         assertTrue(kind.canStandOn(prop.height(), map.slopeAt(prop.east(), prop.south())));
         assertNotNull(ScatterTest.class.getResource("/assets/" + prop.model()), prop.model());
       }
     }
+  }
+
+  @Test
+  public void testGrassCoversTheWholeLand() {
+    final List<Prop> grass = Scatter.place(map, Scenery.GRASS);
+    final float clearing = map.getShape().clearingRadius();
+    assertTrue(grass.size() > 1000, grass.size() + " tufts");
+    assertTrue(grass.stream().anyMatch(prop -> prop.base().length() < clearing),
+        "none in the clearing");
   }
 
   @Test

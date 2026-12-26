@@ -10,9 +10,9 @@ public record LandscapeShape(long seed, float size, float cellSize, float cleari
   private static final float DEFAULT_SIZE = 400f;
   private static final float DEFAULT_CELL = 2f;
   private static final float DEFAULT_CLEARING = 40f;
-  private static final Relief DEFAULT_RELIEF = new Relief(10f, 90f, 32f, 170f);
+  private static final Relief DEFAULT_RELIEF = new Relief(10f, 90f, 40f, 78f);
   private static final Boundary DEFAULT_BOUNDARY =
-      new Boundary(WorldEdge.MOUNTAINS, 45f, 55f, 0.3f);
+      new Boundary(WorldEdge.PLAINS, 45f, 0f, 0.3f);
   private static final int FEWEST_CELLS = 2;
 
   /** Checks that the landscape makes sense. */

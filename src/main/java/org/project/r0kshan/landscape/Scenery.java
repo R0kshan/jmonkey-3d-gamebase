@@ -32,8 +32,8 @@ public enum Scenery {
   FLOWERS(List.of("Flower_3_Group", "Flower_4_Group"), 0.4f, new Spread(6f, 0.25f, 0.9f, 0.3f),
       new Footing(20f, 0f, 40f), Obstacle.NONE, 0f),
   GRASS(List.of("Grass_Common_Short", "Grass_Common_Tall", "Grass_Wispy_Short",
-      "Grass_Wispy_Tall"), 0.5f, new Spread(3.5f, 0.35f, 0.7f, 0.3f), new Footing(26f, 0f, 55f),
-      Obstacle.NONE, 0f),
+      "Grass_Wispy_Tall"), 0.6f, new Spread(2.5f, 0.75f, 0.15f, 0.35f), new Footing(26f, 0f, 55f),
+      Obstacle.NONE, 0f, true),
   MUSHROOMS(List.of("Mushroom_Common", "Mushroom_Laetiporus"), 0.7f,
       new Spread(14f, 0.2f, 0.8f, 0.3f), new Footing(20f, 0f, 40f), Obstacle.NONE, 0f);
 
@@ -46,15 +46,23 @@ public enum Scenery {
   private final Footing footing;
   private final Obstacle obstacle;
   private final float trunkRadius;
+  private final boolean inClearing;
 
   Scenery(final List<String> names, final float modelScale, final Spread spread,
       final Footing footing, final Obstacle obstacle, final float trunkRadius) {
+    this(names, modelScale, spread, footing, obstacle, trunkRadius, false);
+  }
+
+  Scenery(final List<String> names, final float modelScale, final Spread spread,
+      final Footing footing, final Obstacle obstacle, final float trunkRadius,
+      final boolean inClearing) {
     this.models = names.stream().map(name -> FOLDER + name + FORMAT).toList();
     this.modelScale = modelScale;
     this.spread = spread;
     this.footing = footing;
     this.obstacle = obstacle;
     this.trunkRadius = trunkRadius;
+    this.inClearing = inClearing;
   }
 
   /** One of its models, picked by a number between 0 included and 1 excluded. */
@@ -80,6 +88,11 @@ public enum Scenery {
   /** What it blocks the player with. */
   public Obstacle getObstacle() {
     return obstacle;
+  }
+
+  /** Whether it stands in the clearing around the start too, where nothing else does. */
+  public boolean fillsClearing() {
+    return inClearing;
   }
 
   /** The radius of its trunk at its model's size, for trees. */

@@ -5,13 +5,6 @@ package org.project.r0kshan.landscape;
  * player.
  */
 public enum WorldEdge {
-  /** The land rises into steep mountains that close the world in. */
-  MOUNTAINS {
-    @Override
-    public float shape(final float height, final float edge, final float edgeHeight) {
-      return height + edgeHeight * edge * edge;
-    }
-  },
   /** The relief flattens out into a plain. */
   PLAINS {
     @Override

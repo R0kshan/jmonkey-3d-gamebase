@@ -13,15 +13,17 @@ public class HeightmapTest {
   private static final long SEED = 42L;
   private static final float WALKABLE = 35f;
   private static final float TOLERANCE = 1e-4f;
+  private static final float RIM = 0.1f;
+  private static final float DROP_HEIGHT = 55f;
   private static final int DIRECTIONS = 64;
 
   private final Heightmap map = Heightmap.generate(LandscapeShape.defaults(SEED));
 
-  private static Heightmap withEdge(final WorldEdge edge) {
+  private static Heightmap withEdge(final WorldEdge edge, final float height) {
     final LandscapeShape shape = LandscapeShape.defaults(SEED);
     final Boundary boundary = shape.boundary();
     return Heightmap.generate(shape.withBoundary(
-        new Boundary(edge, boundary.width(), boundary.height(), boundary.variation())));
+        new Boundary(edge, boundary.width(), height, boundary.variation())));
   }
 
   @Test
@@ -102,22 +104,33 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testMountainsRiseAtTheEdge() {
-    final Heightmap mountains = withEdge(WorldEdge.MOUNTAINS);
-    final float radius = mountains.outlineRadius(0f);
-    assertTrue(mountains.heightAt(radius, 0f) > mountains.getShape().boundary().height() / 2);
+  public void testMountainsRiseAwayFromTheEdge() {
+    final float margin = map.getShape().boundary().width();
+    float highest = 0;
+    for (float east = -200f; east <= 200f; east += 4f) {
+      for (float south = -200f; south <= 200f; south += 4f) {
+        if (map.isInside(east, south, margin)) {
+          highest = Math.max(highest, map.heightAt(east, south));
+        }
+      }
+    }
+    assertTrue(highest > map.getShape().relief().mountainHeight() / 2, "highest " + highest);
   }
 
   @Test
-  public void testPlainsFlattenAtTheEdge() {
-    final Heightmap plains = withEdge(WorldEdge.PLAINS);
-    assertEquals(0f, plains.heightAt(plains.outlineRadius(0f) + 1f, 0f), TOLERANCE);
+  public void testTheEdgeIsFlat() {
+    for (int direction = 0; direction < DIRECTIONS; direction++) {
+      final float angle = direction * FastMath.TWO_PI / DIRECTIONS;
+      final float radius = map.outlineRadius(angle);
+      final float east = radius * FastMath.cos(angle);
+      final float south = radius * FastMath.sin(angle);
+      assertEquals(0f, map.heightAt(east, south), RIM);
+    }
   }
 
   @Test
   public void testTheLandDropsAwayAtTheEdge() {
-    final Heightmap drop = withEdge(WorldEdge.DROP);
-    assertTrue(drop.heightAt(drop.outlineRadius(0f) + 1f, 0f)
-        < -drop.getShape().boundary().height() / 2);
+    final Heightmap drop = withEdge(WorldEdge.DROP, DROP_HEIGHT);
+    assertTrue(drop.heightAt(drop.outlineRadius(0f) + 1f, 0f) < -DROP_HEIGHT / 2);
   }
 }

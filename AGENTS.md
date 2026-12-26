@@ -24,12 +24,13 @@ The current goals (see [README.md](README.md)) are:
 
 Current state:
 
-- A random landscape from a world seed (saved with each game): rolling hills and walkable
-  mountains, a flat clearing around the start for the test course, and an edge along a wandering
-  outline that turns into mountains, plains or a drop (`LandscapeShape.defaults(seed)`, change it
-  with `withBoundary`), walled in by an invisible wall. Trees, rocks, bushes, plants, flowers,
-  grass and mushrooms from Quaternius's Stylized Nature MegaKit (CC0) are spread over it; trees
-  and boulders are solid.
+- A random landscape from a world seed (saved with each game): rolling hills, a few walkable
+  mountains at random places inside the world, a flat clearing around the start for the test
+  course, and an edge along a wandering outline that turns into a plain or a drop
+  (`LandscapeShape.defaults(seed)`, change it with `withBoundary`), walled in by an invisible wall.
+  Trees, rocks, bushes, plants, flowers and mushrooms from Quaternius's Stylized Nature MegaKit
+  (CC0) are spread over it, and grass covers all of it, the clearing included; trees and boulders
+  are solid.
 - A sky, a sun, ambient light, and a fill light for the PBR (glTF) materials, which ignore
   ambient light.
 - A wooden mannequin character with idle, run, sprint, push, jump, fall, pick-up and climbing
