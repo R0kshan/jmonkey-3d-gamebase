@@ -20,7 +20,7 @@ import org.project.r0kshan.menu.MenuScreen;
 public class SettingsPages {
   private static final List<Setting> GRAPHICS = List.of(Setting.RESOLUTION,
       Setting.DISPLAY_MODE, Setting.VSYNC, Setting.FRAME_LIMIT, Setting.ANTI_ALIASING,
-      Setting.SHADOWS, Setting.OVERLAY);
+      Setting.SHADOWS, Setting.DRAW_DISTANCE, Setting.OVERLAY);
   private static final List<Setting> AUDIO = List.of(Setting.MASTER_VOLUME,
       Setting.MUSIC_VOLUME, Setting.EFFECTS_VOLUME);
   private static final String BACK = "Back";

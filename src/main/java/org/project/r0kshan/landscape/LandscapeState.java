@@ -11,17 +11,23 @@ import com.jme3.scene.Geometry;
 import com.jme3.scene.Mesh;
 import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
+import com.jme3.scene.Spatial.CullHint;
+import com.jme3.system.AppSettings;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import jme3tools.optimize.GeometryBatchFactory;
 import lombok.extern.log4j.Log4j2;
+import org.project.r0kshan.settings.Setting;
 import org.project.r0kshan.state.GameAppState;
 
 /**
  * The land of one landscape: its terrain in square patches, solid underfoot, its scenery spread
- * over it, trees and rocks solid too, and an invisible wall along the world's outline.
+ * over it, trees and rocks solid too, and an invisible wall along the world's outline. Each patch
+ * is drawn or hidden as a whole by its distance from the camera, so the draw distance keeps the
+ * number of drawn triangles low wherever the player wanders; the land stays solid underneath
+ * hidden patches.
  */
 @Log4j2
 public class LandscapeState extends GameAppState {
@@ -30,39 +36,52 @@ public class LandscapeState extends GameAppState {
   private static final float SINK = 0.15f;
 
   private final LandscapeShape shape;
+  private final AppSettings settings;
   private final Node node = new Node("Landscape");
+  private final List<Patch> patches = new ArrayList<>();
   private final List<PhysicsRigidBody> bodies = new ArrayList<>();
   private final Map<String, Spatial> models = new HashMap<>();
   private Heightmap heightmap;
 
-  /** Creates the state for a landscape. */
-  public LandscapeState(final LandscapeShape shape) {
+  /** Creates the state for a landscape, drawn as far as the draw distance setting allows. */
+  public LandscapeState(final LandscapeShape shape, final AppSettings settings) {
     super();
     this.shape = shape;
+    this.settings = settings;
   }
 
   @Override
   protected void initialize(final Application app) {
     heightmap = Heightmap.generate(shape);
-    final int patches = (heightmap.getSamples() - 2) / PATCH_CELLS + 1;
-    final Node[] scenery = new Node[patches * patches];
-    final Material ground = groundMaterial(app.getAssetManager());
-    for (int row = 0; row < patches; row++) {
-      for (int column = 0; column < patches; column++) {
-        addTerrain(ground, column, row);
-        scenery[row * patches + column] = new Node("Scenery");
+    final int across = (heightmap.getSamples() - 2) / PATCH_CELLS + 1;
+    final int middle = PATCH_CELLS / 2;
+    final Node[] scenery = new Node[across * across];
+    final Material ground = new Material(app.getAssetManager(), GROUND_MATERIAL);
+    ground.setBoolean("UseVertexColor", true);
+    ground.setBoolean("UseMaterialColors", true);
+    ground.setColor("Diffuse", ColorRGBA.White);
+    ground.setColor("Ambient", ColorRGBA.White);
+    ground.setColor("Specular", ColorRGBA.Black);
+    for (int row = 0; row < across; row++) {
+      for (int column = 0; column < across; column++) {
+        final Node patch = new Node("Patch");
+        addTerrain(ground, patch, column, row);
+        scenery[row * across + column] = new Node("Scenery");
+        patch.attachChild(scenery[row * across + column]);
+        node.attachChild(patch);
+        patches.add(new Patch(patch, new Vector3f(heightmap.eastOf(column * PATCH_CELLS + middle),
+            0, heightmap.southOf(row * PATCH_CELLS + middle))));
       }
     }
     int count = 0;
     for (final Scenery kind : Scenery.values()) {
       for (final Prop prop : Scatter.place(heightmap, kind)) {
-        scenery[patchOf(prop, patches)].attachChild(place(app.getAssetManager(), prop));
+        scenery[patchOf(prop, across)].attachChild(place(app.getAssetManager(), prop));
         count++;
       }
     }
     for (final Node patch : scenery) {
       GeometryBatchFactory.optimize(patch);
-      node.attachChild(patch);
     }
     bodies.add(Solids.wall(heightmap));
     models.clear();
@@ -74,30 +93,28 @@ public class LandscapeState extends GameAppState {
     return heightmap;
   }
 
-  private static Material groundMaterial(final AssetManager assets) {
-    final Material material = new Material(assets, GROUND_MATERIAL);
-    material.setBoolean("UseVertexColor", true);
-    material.setBoolean("UseMaterialColors", true);
-    material.setColor("Diffuse", ColorRGBA.White);
-    material.setColor("Ambient", ColorRGBA.White);
-    material.setColor("Specular", ColorRGBA.Black);
-    return material;
+  @Override
+  public void update(final float tpf) {
+    final Vector3f from = getApplication().getCamera().getLocation();
+    final float distance = Setting.DRAW_DISTANCE.meters(settings);
+    patches.forEach(patch -> patch.cull(from, distance));
   }
 
-  private void addTerrain(final Material ground, final int column, final int row) {
+  private void addTerrain(final Material ground, final Node patch, final int column,
+      final int row) {
     final Mesh mesh = TerrainMesh.patch(heightmap, column * PATCH_CELLS, row * PATCH_CELLS,
         PATCH_CELLS);
     final Geometry terrain = new Geometry("Terrain", mesh);
     terrain.setMaterial(ground);
-    node.attachChild(terrain);
+    patch.attachChild(terrain);
     bodies.add(Solids.ground(mesh));
   }
 
-  private int patchOf(final Prop prop, final int patches) {
+  private int patchOf(final Prop prop, final int across) {
     final float patchSize = PATCH_CELLS * heightmap.getCellSize();
     final int column = (int) ((prop.east() - heightmap.eastOf(0)) / patchSize);
     final int row = (int) ((prop.south() - heightmap.southOf(0)) / patchSize);
-    return Math.clamp(row, 0, patches - 1) * patches + Math.clamp(column, 0, patches - 1);
+    return Math.clamp(row, 0, across - 1) * across + Math.clamp(column, 0, across - 1);
   }
 
   private Spatial place(final AssetManager assets, final Prop prop) {
@@ -127,5 +144,15 @@ public class LandscapeState extends GameAppState {
   protected void onDisable() {
     physicsSpace().ifPresent(space -> bodies.forEach(space::removeCollisionObject));
     node.removeFromParent();
+  }
+
+  /**
+   * One square of the land, its terrain and scenery together, drawn or hidden as a whole by its
+   * distance from the camera.
+   */
+  /* default */ record Patch(Node node, Vector3f center) {
+    /* default */ void cull(final Vector3f from, final float distance) {
+      node.setCullHint(center.distance(from) <= distance ? CullHint.Inherit : CullHint.Always);
+    }
   }
 }

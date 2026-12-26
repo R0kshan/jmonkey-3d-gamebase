@@ -30,7 +30,8 @@ Current state:
   (`LandscapeShape.defaults(seed)`, change it with `withBoundary`), walled in by an invisible wall.
   Trees, rocks, bushes, plants, flowers and mushrooms from Quaternius's Stylized Nature MegaKit
   (CC0) are spread over it, and grass covers all of it, the clearing included; trees and boulders
-  are solid.
+  are solid. Each square patch is drawn or hidden as a whole by its distance from the camera, so
+  the Draw distance setting bounds the drawn triangles; the land stays solid under hidden patches.
 - A sky, a sun, ambient light, and a fill light for the PBR (glTF) materials, which ignore
   ambient light.
 - A wooden mannequin character with idle, run, sprint, push, jump, fall, pick-up and climbing
@@ -64,7 +65,7 @@ Current state:
   or Delete, and deleting asks first. A game saves back into the slot it was loaded from; a new
   game gets a new slot the first time it is saved.
 - Graphics settings (resolution, display mode, v-sync, frame rate limit, anti-aliasing, shadows,
-  performance overlay), applied with Apply, and audio settings (master, music and effects
+  draw distance, performance overlay), applied with Apply, and audio settings (master, music and effects
   volume), heard at once. They are kept in the Java preferences between runs. Music plays
   throughout; clicks, jumps and pickups have sound effects.
 - In-game profiling: F6 toggles the detailed profiler, F5 the stats overlay.

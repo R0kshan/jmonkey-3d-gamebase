@@ -28,6 +28,10 @@ final class DisplayValues {
       .mapToObj(index -> Math.round(DEAD_ZONES[index] * 100) + "%").toList();
   /* default */ static final List<String> PERCENTS =
       IntStream.rangeClosed(0, 10).mapToObj(step -> step * 10 + "%").toList();
+  /* default */ static final float[] DISTANCES = {150f, 300f, 600f,
+      Float.POSITIVE_INFINITY};
+  /* default */ static final List<String> DISTANCE_NAMES =
+      List.of("150 m", "300 m", "600 m", "Unlimited");
 
   private DisplayValues() {
   }

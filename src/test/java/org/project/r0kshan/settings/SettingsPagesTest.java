@@ -209,6 +209,6 @@ public class SettingsPagesTest {
 
   @Test
   public void testGraphicsListsEveryGraphicsOptionThenApplyAndBack() {
-    assertEquals(9, pages.graphicsPage().items().size());
+    assertEquals(10, pages.graphicsPage().items().size());
   }
 }
