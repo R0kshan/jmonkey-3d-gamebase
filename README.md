@@ -33,3 +33,6 @@ My goal for the initial development of this 3D game base is to implement the bas
 - Character and animations: [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
   by Quaternius, CC0 (`Models/Mannequin/Mannequin-LICENSE.txt` beside the model), fitted to the
   game by `tools/blender/import_mannequin.py`.
+- Scenery: [Stylized Nature MegaKit](https://quaternius.itch.io/stylized-nature-megakit) by
+  Quaternius, CC0 (`Models/Nature/Nature-LICENSE.txt` beside the models), copied by
+  `tools/assets/import_nature_kit.py`.

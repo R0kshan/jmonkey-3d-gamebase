@@ -8,6 +8,7 @@ import com.jme3.bullet.control.PhysicsControl;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.control.AbstractControl;
 import com.jme3.system.AppSettings;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -17,20 +18,25 @@ import org.project.r0kshan.input.Subscription;
 import org.project.r0kshan.interactables.InteractableLayout;
 import org.project.r0kshan.interactables.InteractablesState;
 import org.project.r0kshan.interaction.InteractionState;
+import org.project.r0kshan.landscape.LandscapeShape;
+import org.project.r0kshan.landscape.LandscapeState;
 import org.project.r0kshan.player.PlayerState;
 import org.project.r0kshan.save.SaveGame;
 import org.project.r0kshan.state.GameAppState;
 
 /**
- * One game being played: the world, the player, the interactables and what the player can
- * interact with. Needs the game's controls. Disabling it pauses the game where it stands;
- * detaching it ends the game.
+ * One game being played: the world and its landscape, the player, the interactables and what the
+ * player can interact with. Needs the game's controls. Disabling it pauses the game where it
+ * stands; detaching it ends the game.
  */
 public final class GameSession extends GameAppState {
+  private static final SecureRandom WORLDS = new SecureRandom();
+
   private final AppSettings settings;
   private final Vector3f startFeet;
   private final Vector3f startFacing;
   private final Set<Integer> startCollected;
+  private final long world;
   private final List<AbstractControl> frozen = new ArrayList<>();
   private List<AppState> parts = List.of();
   private BulletAppState physics;
@@ -45,11 +51,18 @@ public final class GameSession extends GameAppState {
     this.startFeet = start.feet();
     this.startFacing = start.facing();
     this.startCollected = start.collected();
+    this.world = start.world();
   }
 
-  /** A game from the beginning. */
+  /** A game from the beginning, in a new world. */
   public static GameSession newGame(final AppSettings settings) {
-    return new GameSession(settings, SaveGame.from(Vector3f.ZERO, Vector3f.UNIT_Z, Set.of()));
+    return newGame(settings, WORLDS.nextLong());
+  }
+
+  /** A game from the beginning, in the world of this seed. */
+  public static GameSession newGame(final AppSettings settings, final long world) {
+    return new GameSession(settings,
+        SaveGame.from(Vector3f.ZERO, Vector3f.UNIT_Z, Set.of(), world));
   }
 
   /** A game carrying on from a save. */
@@ -59,7 +72,8 @@ public final class GameSession extends GameAppState {
 
   /** The game as it stands, to save. */
   public SaveGame snapshot() {
-    return SaveGame.from(player.getFeet(), player.getFacing(), interactables.getCollected());
+    return SaveGame.from(player.getFeet(), player.getFacing(), interactables.getCollected(),
+        world);
   }
 
   @Override
@@ -73,7 +87,8 @@ public final class GameSession extends GameAppState {
         () -> controls.getBindings().describe(GameAction.INTERACT,
             app.getInputManager()::getKeyName));
     interacting = controls.onPress(GameAction.INTERACT, interactions::interact);
-    parts = List.of(physics, new PhysicsWorldState(), new SceneState(settings), player,
+    parts = List.of(physics, new PhysicsWorldState(),
+        new LandscapeState(LandscapeShape.defaults(world)), new SceneState(settings), player,
         interactables, interactions);
     parts.forEach(getStateManager()::attach);
   }

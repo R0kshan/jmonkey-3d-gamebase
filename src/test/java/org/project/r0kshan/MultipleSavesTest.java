@@ -43,9 +43,10 @@ public class MultipleSavesTest {
           && LAYOUT.get(index).baseHeight() < 1f)
       .findFirst().orElseThrow();
   private static final List<SaveGame> GAMES = List.of(
-      new SaveGame(-6f, 0f, 2f, 1f, 0f, Set.of(COLLECTIBLES.get(0))),
-      new SaveGame(10f, 0f, 10f, 0f, -1f, Set.of(COLLECTIBLES.get(1), COLLECTIBLES.get(2))),
-      new SaveGame(-3f, 0f, -12f, -1f, 0f, Set.of()));
+      new SaveGame(-6f, 0f, 2f, 1f, 0f, Set.of(COLLECTIBLES.get(0)), 7L),
+      new SaveGame(10f, 0f, 10f, 0f, -1f, Set.of(COLLECTIBLES.get(1), COLLECTIBLES.get(2)),
+          8L),
+      new SaveGame(-3f, 0f, -12f, -1f, 0f, Set.of(), 9L));
 
   private Headless<Headless.EmptyApp> game;
   private TempSaves temp;
@@ -121,7 +122,7 @@ public class MultipleSavesTest {
   private static SaveGame standingOnTheGroundGem(final SaveGame saved) {
     final Placement gem = LAYOUT.get(GROUND_GEM);
     return new SaveGame(gem.positionX(), 0f, gem.positionZ(), saved.facingX(), saved.facingZ(),
-        saved.collected());
+        saved.collected(), saved.world());
   }
 
   @Test
@@ -144,7 +145,7 @@ public class MultipleSavesTest {
     final int notCollectible = IntStream.range(0, LAYOUT.size())
         .filter(index -> !COLLECTIBLES.contains(index)).findFirst().orElseThrow();
     saves.saveNew(new SaveGame(0f, 0f, 0f, 0f, 1f,
-        Set.of(COLLECTIBLES.get(0), notCollectible, 9999)));
+        Set.of(COLLECTIBLES.get(0), notCollectible, 9999), 7L));
     final String detail = loadPage().items().get(0).value();
     assertEquals("1 / " + COLLECTIBLES.size(), detail.substring(0, detail.indexOf(" collected")));
   }

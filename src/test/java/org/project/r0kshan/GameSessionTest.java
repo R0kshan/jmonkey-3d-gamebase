@@ -32,9 +32,10 @@ import org.project.r0kshan.settings.Setting;
 
 /** Plays real games without a window: what a save records, and what loading one restores. */
 public class GameSessionTest {
+  private static final float STANDING_STILL = 0.01f;
   private static final int SETTLE_FRAMES = 5;
   private static final float CLOSE = 0.05f;
-  private static final SaveGame SAVED = new SaveGame(3f, 0f, -2f, -1f, 0f, Set.of());
+  private static final SaveGame SAVED = new SaveGame(3f, 0f, -2f, -1f, 0f, Set.of(), 7L);
 
   private Headless<Headless.EmptyApp> game;
   private Headless.EmptyApp app;
@@ -70,7 +71,7 @@ public class GameSessionTest {
 
   private SaveGame savedWithCollected(final Set<Integer> collected) {
     return new SaveGame(SAVED.feetX(), SAVED.feetY(), SAVED.feetZ(), SAVED.facingX(),
-        SAVED.facingZ(), collected);
+        SAVED.facingZ(), collected, SAVED.world());
   }
 
   private List<CollectibleControl> collectiblesInWorld() {
@@ -169,7 +170,7 @@ public class GameSessionTest {
       final SaveGame loaded = temp.slots().load(slot).orElseThrow().game();
       game.run(() -> app.getStateManager().detach(session));
       play(GameSession.fromSave(Setting.defaults(), loaded));
-      assertEquals(loaded, snapshot());
+      assertSameGame(loaded, snapshot());
     } finally {
       temp.delete();
     }
@@ -235,7 +236,8 @@ public class GameSessionTest {
   private void standInFrontOfTheBall() {
     final Placement ball = ballAt(8.2f, 3f);
     play(GameSession.fromSave(Setting.defaults(),
-        new SaveGame(ball.positionX(), 0f, ball.positionZ() - 1.6f, 0f, 1f, Set.of())));
+        new SaveGame(ball.positionX(), 0f, ball.positionZ() - 1.6f, 0f, 1f, Set.of(),
+            SAVED.world())));
   }
 
   @Test
@@ -300,5 +302,12 @@ public class GameSessionTest {
     game.run(() -> app.getStateManager().detach(session));
     game.frames(SETTLE_FRAMES);
     assertEquals(0, (int) game.call(() -> app.getRootNode().getQuantity()));
+  }
+
+  private static void assertSameGame(final SaveGame expected, final SaveGame actual) {
+    assertEquals(expected.world(), actual.world());
+    assertEquals(expected.collected(), actual.collected());
+    assertEquals(expected.facing(), actual.facing());
+    assertTrue(expected.feet().distance(actual.feet()) < STANDING_STILL, actual.toString());
   }
 }

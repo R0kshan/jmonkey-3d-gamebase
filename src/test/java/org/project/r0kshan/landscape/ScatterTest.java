@@ -1,0 +1,46 @@
+package org.project.r0kshan.landscape;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** Scenery stands where it should, the same way every time, and plenty of it. */
+public class ScatterTest {
+  private final Heightmap map = Heightmap.generate(LandscapeShape.defaults(11L));
+
+  @Test
+  public void testTheSameLandGetsTheSameScenery() {
+    assertEquals(Scatter.place(map, Scenery.BOULDERS), Scatter.place(map, Scenery.BOULDERS));
+  }
+
+  @Test
+  public void testEveryKindOfSceneryAppears() {
+    for (final Scenery kind : Scenery.values()) {
+      assertFalse(Scatter.place(map, kind).isEmpty(), kind.name());
+    }
+  }
+
+  @Test
+  public void testSceneryStandsOnGroundThatSuitsIt() {
+    final float clearing = map.getShape().clearingRadius();
+    for (final Scenery kind : Scenery.values()) {
+      for (final Prop prop : Scatter.place(map, kind)) {
+        assertTrue(map.isInside(prop.east(), prop.south(), 0f));
+        assertTrue(prop.base().length() > clearing);
+        assertEquals(map.heightAt(prop.east(), prop.south()), prop.height());
+        assertTrue(kind.canStandOn(prop.height(), map.slopeAt(prop.east(), prop.south())));
+        assertNotNull(ScatterTest.class.getResource("/assets/" + prop.model()), prop.model());
+      }
+    }
+  }
+
+  @Test
+  public void testTreesMakeWoods() {
+    final List<Prop> trees = Scatter.place(map, Scenery.BROADLEAF_TREES);
+    assertTrue(trees.size() > 40, trees.size() + " trees");
+  }
+}

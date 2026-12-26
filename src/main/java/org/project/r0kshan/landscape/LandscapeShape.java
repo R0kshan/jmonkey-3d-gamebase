@@ -1,0 +1,37 @@
+package org.project.r0kshan.landscape;
+
+/**
+ * Everything that decides a landscape: its seed, how wide the square it fits in is, how far apart
+ * its height samples are, the radius of the flat clearing around the start, its relief and its
+ * edge. Distances in metres.
+ */
+public record LandscapeShape(long seed, float size, float cellSize, float clearingRadius,
+    Relief relief, Boundary boundary) {
+  private static final float DEFAULT_SIZE = 400f;
+  private static final float DEFAULT_CELL = 2f;
+  private static final float DEFAULT_CLEARING = 40f;
+  private static final Relief DEFAULT_RELIEF = new Relief(10f, 90f, 32f, 170f);
+  private static final Boundary DEFAULT_BOUNDARY =
+      new Boundary(WorldEdge.MOUNTAINS, 45f, 55f, 0.3f);
+  private static final int FEWEST_CELLS = 2;
+
+  /** Checks that the landscape makes sense. */
+  public LandscapeShape {
+    if (cellSize <= 0 || size < cellSize * FEWEST_CELLS || clearingRadius < 0 || relief == null
+        || boundary == null) {
+      throw new IllegalArgumentException("needs a size of a few cells, a clearing radius not"
+          + " below 0, a relief and a boundary");
+    }
+  }
+
+  /** The game's landscape for a seed. */
+  public static LandscapeShape defaults(final long seed) {
+    return new LandscapeShape(seed, DEFAULT_SIZE, DEFAULT_CELL, DEFAULT_CLEARING,
+        DEFAULT_RELIEF, DEFAULT_BOUNDARY);
+  }
+
+  /** The same landscape with another edge. */
+  public LandscapeShape withBoundary(final Boundary other) {
+    return new LandscapeShape(seed, size, cellSize, clearingRadius, relief, other);
+  }
+}
