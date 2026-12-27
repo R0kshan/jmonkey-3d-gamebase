@@ -138,8 +138,10 @@ Current state:
   (`InteractableFactory`), pickups (`CollectibleControl`) and the app state that places them
   (`InteractablesState`).
 - `src/main/resources/game.properties`: the game's developer configuration, read through
-  `GameConfig` when the game starts and not changed by the player; it holds how many cells the
-  land is cut into (`landscape.cells`).
+  `GameConfig` when the game starts and not changed by the player; it holds how wide the land is
+  (`landscape.size`, in metres) and how many cells that width is cut into (`landscape.cells`), so
+  the samples are `size / cells` metres apart. Raise both together for a wider world at the same
+  detail; the cells alone only make the same world finer, at the square of the cost.
 - `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`,
   `Models/Interactables/*.glb`, `Models/Nature/*.gltf`, and the previous `Models/Humanoid/*.glb`)
   and sounds.

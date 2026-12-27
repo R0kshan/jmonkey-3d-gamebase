@@ -1,17 +1,22 @@
 package org.project.r0kshan.landscape;
 
+import lombok.extern.log4j.Log4j2;
 import org.project.r0kshan.GameConfig;
 
 /**
  * Everything that decides a landscape: its seed, how wide the square it fits in is, how far apart
  * its height samples are, the radius of the flat clearing around the start, its relief and its
- * edge. Distances in metres.
+ * edge. Distances in metres. The width and the number of cells come from {@code game.properties},
+ * so the cell size is their quotient: raising the cells makes the land finer over the same width,
+ * at the square of the cost.
  */
+@Log4j2
 public record LandscapeShape(long seed, float size, float cellSize, float clearingRadius,
     Relief relief, Boundary boundary) {
   private static final int DEFAULT_CELLS = GameConfig.number("landscape.cells", 200);
-  private static final float DEFAULT_SIZE = 400f;
-  private static final float DEFAULT_CELL = DEFAULT_SIZE / DEFAULT_CELLS;
+  private static final int DEFAULT_SIZE = GameConfig.number("landscape.size", 400);
+  private static final float DEFAULT_CELL = DEFAULT_SIZE / (float) DEFAULT_CELLS;
+  private static final int FINEST_CELLS = 2000;
   private static final float DEFAULT_CLEARING = 40f;
   private static final Relief DEFAULT_RELIEF = new Relief(10f, 90f, 40f, 78f);
   private static final Boundary DEFAULT_BOUNDARY =
@@ -29,6 +34,12 @@ public record LandscapeShape(long seed, float size, float cellSize, float cleari
 
   /** The game's landscape for a seed. */
   public static LandscapeShape defaults(final long seed) {
+    if (DEFAULT_CELLS > FINEST_CELLS) {
+      log.warn("landscape.cells is {}, which cuts the {} m land into {} million samples: the "
+          + "world takes minutes to generate and thousands of patches to stream. Raise "
+          + "landscape.size for a wider world instead.", DEFAULT_CELLS, DEFAULT_SIZE,
+          (long) DEFAULT_CELLS * DEFAULT_CELLS / 1_000_000);
+    }
     return new LandscapeShape(seed, DEFAULT_SIZE, DEFAULT_CELL, DEFAULT_CLEARING,
         DEFAULT_RELIEF, DEFAULT_BOUNDARY);
   }
