@@ -7,6 +7,7 @@ import com.jme3.bullet.objects.PhysicsRigidBody;
 import com.jme3.material.Material;
 import com.jme3.math.ColorRGBA;
 import com.jme3.math.Vector3f;
+import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Mesh;
 import com.jme3.scene.Node;
@@ -15,8 +16,10 @@ import com.jme3.scene.Spatial.CullHint;
 import com.jme3.system.AppSettings;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import jme3tools.optimize.GeometryBatchFactory;
 import lombok.extern.log4j.Log4j2;
 import org.project.r0kshan.settings.Setting;
@@ -65,7 +68,12 @@ public class LandscapeState extends GameAppState {
     for (int row = 0; row < across; row++) {
       for (int column = 0; column < across; column++) {
         final Node patch = new Node("Patch");
-        addTerrain(ground, patch, column, row);
+        final Mesh mesh = TerrainMesh.patch(heightmap, column * PATCH_CELLS,
+            row * PATCH_CELLS, PATCH_CELLS);
+        final Geometry terrain = new Geometry("Terrain", mesh);
+        terrain.setMaterial(ground);
+        patch.attachChild(terrain);
+        bodies.add(Solids.ground(mesh));
         scenery[row * across + column] = new Node("Scenery");
         patch.attachChild(scenery[row * across + column]);
         node.attachChild(patch);
@@ -73,16 +81,7 @@ public class LandscapeState extends GameAppState {
             0, heightmap.southOf(row * PATCH_CELLS + middle))));
       }
     }
-    int count = 0;
-    for (final Scenery kind : Scenery.values()) {
-      for (final Prop prop : Scatter.place(heightmap, kind)) {
-        scenery[patchOf(prop, across)].attachChild(place(app.getAssetManager(), prop));
-        count++;
-      }
-    }
-    for (final Node patch : scenery) {
-      GeometryBatchFactory.optimize(patch);
-    }
+    final int count = spread(app.getAssetManager(), scenery, across);
     bodies.add(Solids.wall(heightmap));
     models.clear();
     log.info("Landscape {}: {} props", shape.seed(), count);
@@ -100,21 +99,45 @@ public class LandscapeState extends GameAppState {
     patches.forEach(patch -> patch.cull(from, distance));
   }
 
-  private void addTerrain(final Material ground, final Node patch, final int column,
-      final int row) {
-    final Mesh mesh = TerrainMesh.patch(heightmap, column * PATCH_CELLS, row * PATCH_CELLS,
-        PATCH_CELLS);
-    final Geometry terrain = new Geometry("Terrain", mesh);
-    terrain.setMaterial(ground);
-    patch.attachChild(terrain);
-    bodies.add(Solids.ground(mesh));
+  /** Stands every piece of scenery on its patch, batches each patch, and counts the pieces. */
+  private int spread(final AssetManager assets, final Node[] scenery, final int across) {
+    final Set<Material> grassMaterials = new HashSet<>();
+    final float patchSize = PATCH_CELLS * heightmap.getCellSize();
+    int count = 0;
+    for (final Scenery kind : Scenery.values()) {
+      for (final Prop prop : Scatter.place(heightmap, kind)) {
+        final Spatial spatial = place(assets, prop);
+        final int column = Math
+            .clamp((int) ((prop.east() - heightmap.eastOf(0)) / patchSize), 0, across - 1);
+        final int row = Math
+            .clamp((int) ((prop.south() - heightmap.southOf(0)) / patchSize), 0, across - 1);
+        scenery[row * across + column].attachChild(spatial);
+        if (kind == Scenery.GRASS) {
+          spatial.depthFirstTraversal(part -> {
+            if (part instanceof Geometry geometry) {
+              grassMaterials.add(geometry.getMaterial());
+            }
+          });
+        }
+        count++;
+      }
+    }
+    batch(scenery, grassMaterials);
+    return count;
   }
 
-  private int patchOf(final Prop prop, final int across) {
-    final float patchSize = PATCH_CELLS * heightmap.getCellSize();
-    final int column = (int) ((prop.east() - heightmap.eastOf(0)) / patchSize);
-    final int row = (int) ((prop.south() - heightmap.southOf(0)) / patchSize);
-    return Math.clamp(row, 0, across - 1) * across + Math.clamp(column, 0, across - 1);
+  /** Merges each patch's geometries into batches, and lets the grass receive but not cast. */
+  private void batch(final Node[] scenery, final Set<Material> grassMaterials) {
+    for (final Node patch : scenery) {
+      GeometryBatchFactory.optimize(patch);
+      // Grass casts no shadow: its tufts are too small to see and too many to afford.
+      patch.getChildren().forEach(child -> {
+        if (child instanceof Geometry geometry
+            && grassMaterials.contains(geometry.getMaterial())) {
+          geometry.setShadowMode(RenderQueue.ShadowMode.Receive);
+        }
+      });
+    }
   }
 
   private Spatial place(final AssetManager assets, final Prop prop) {

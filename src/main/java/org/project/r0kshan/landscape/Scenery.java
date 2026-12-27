@@ -70,6 +70,11 @@ public enum Scenery {
     return models.get((int) (pick * models.size()));
   }
 
+  /** All of its models. */
+  public List<String> getModels() {
+    return List.copyOf(models);
+  }
+
   /** The scale of one of its models, varied by a number between 0 included and 1 excluded. */
   public float scale(final float variation) {
     return modelScale * (1 + spread.sizeVariation() * (2 * variation - 1));

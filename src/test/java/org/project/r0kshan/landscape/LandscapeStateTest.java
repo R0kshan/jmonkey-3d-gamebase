@@ -6,12 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.jme3.bullet.BulletAppState;
 import com.jme3.bullet.PhysicsSpace;
 import com.jme3.bullet.collision.PhysicsRayTestResult;
+import com.jme3.material.Material;
 import com.jme3.math.Vector3f;
+import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.scene.Spatial.CullHint;
 import com.jme3.system.AppSettings;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -98,6 +102,40 @@ public class LandscapeStateTest {
     game.run(() -> game.app().getCamera().setLocation(new Vector3f(10_000f, 0, 0)));
     game.frames(1);
     assertEquals(patchCount(), hiddenPatches());
+  }
+
+  @Test
+  public void testGrassCastsNoShadowWhileTheRestCasts() {
+    final Set<Material> grass = grassMaterials();
+    final int[] checked = {0};
+    final int[] wrong = {0};
+    game.run(() -> landscapeNode().depthFirstTraversal(part -> {
+      if (part instanceof Geometry geometry) {
+        checked[0]++;
+        final boolean quiet = geometry.getLocalShadowMode() == RenderQueue.ShadowMode.Receive;
+        final boolean tuft = grass.stream()
+            .anyMatch(material -> material.contentEquals(geometry.getMaterial()));
+        if (quiet != tuft) {
+          wrong[0]++;
+        }
+      }
+    }));
+    assertEquals(0, wrong[0], wrong[0] + " of " + checked[0] + " geometries shadowed wrongly");
+    assertTrue(checked[0] > 20, checked[0] + " geometries");
+  }
+
+  private Set<Material> grassMaterials() {
+    return game.call(() -> {
+      final Set<Material> materials = new HashSet<>();
+      for (final String model : Scenery.GRASS.getModels()) {
+        game.app().getAssetManager().loadModel(model).depthFirstTraversal(part -> {
+          if (part instanceof Geometry geometry) {
+            materials.add(geometry.getMaterial());
+          }
+        });
+      }
+      return materials;
+    });
   }
 
   private long patchCount() {
