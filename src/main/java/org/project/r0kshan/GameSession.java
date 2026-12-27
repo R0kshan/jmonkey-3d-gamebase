@@ -88,7 +88,8 @@ public final class GameSession extends GameAppState {
             app.getInputManager()::getKeyName));
     interacting = controls.onPress(GameAction.INTERACT, interactions::interact);
     parts = List.of(physics, new PhysicsWorldState(),
-        new LandscapeState(LandscapeShape.defaults(world), settings), new SceneState(settings),
+        new LandscapeState(LandscapeShape.defaults(world), settings, startFeet),
+        new SceneState(settings),
         player,
         interactables, interactions);
     parts.forEach(getStateManager()::attach);

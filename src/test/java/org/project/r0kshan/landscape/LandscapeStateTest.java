@@ -1,6 +1,7 @@
 package org.project.r0kshan.landscape;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.jme3.bullet.BulletAppState;
@@ -33,7 +34,7 @@ public class LandscapeStateTest {
   @BeforeEach
   protected void setUp() {
     game = Headless.launch();
-    landscape = new LandscapeState(LandscapeShape.defaults(21L), settings);
+    landscape = new LandscapeState(LandscapeShape.defaults(21L), settings, Vector3f.ZERO);
     game.run(() -> game.app().getStateManager().attach(new BulletAppState()));
     game.frames(1);
     game.run(() -> game.app().getStateManager().attach(landscape));
@@ -93,15 +94,25 @@ public class LandscapeStateTest {
   }
 
   @Test
-  public void testPatchesBeyondTheDrawDistanceAreHidden() {
+  public void testTheLandStreamsAroundTheCamera() {
+    assertEquals(patchCount(), builtPatches());
     Setting.DRAW_DISTANCE.select(settings, 0);
     game.frames(1);
-    final long hiddenNear = hiddenPatches();
-    assertTrue(hiddenNear > 0 && hiddenNear < patchCount(),
-        hiddenNear + " of " + patchCount() + " hidden at 150 m");
-    game.run(() -> game.app().getCamera().setLocation(new Vector3f(10_000f, 0, 0)));
+    final long hidden = hiddenPatches();
+    assertTrue(hidden > 0 && hidden < patchCount(),
+        hidden + " of " + patchCount() + " hidden at 150 m");
+    game.run(() -> game.app().getCamera().setLocation(new Vector3f(900f, 0f, 0f)));
     game.frames(1);
-    assertEquals(patchCount(), hiddenPatches());
+    assertEquals(0, builtPatches());
+    assertFalse(solidAt(50f, 50f), "the land far away is dropped, not solid");
+    game.run(() -> game.app().getCamera().setLocation(new Vector3f(0f, 0f, 0f)));
+    Setting.DRAW_DISTANCE.select(settings, 1);
+    game.frames(1);
+    final long built = builtPatches();
+    assertTrue(built > 0 && built < patchCount(),
+        built + " of " + patchCount() + " built after one frame");
+    game.frames((int) patchCount());
+    assertEquals(patchCount(), builtPatches());
   }
 
   @Test
@@ -142,10 +153,21 @@ public class LandscapeStateTest {
     return game.call(() -> landscapeNode().getChildren().size());
   }
 
+  private long builtPatches() {
+    return game.call(() -> landscapeNode().getChildren().stream()
+        .filter(patch -> patch instanceof Node patchNode && !patchNode.getChildren().isEmpty())
+        .count());
+  }
+
   private long hiddenPatches() {
     return game.call(() -> landscapeNode().getChildren().stream()
         .filter(patch -> patch.getCullHint() == CullHint.Always)
         .count());
+  }
+
+  private boolean solidAt(final float east, final float south) {
+    return game.call(() -> !space().rayTest(new Vector3f(east, ABOVE, south),
+        new Vector3f(east, -ABOVE, south)).isEmpty());
   }
 
   private Node landscapeNode() {

@@ -30,8 +30,10 @@ Current state:
   (`LandscapeShape.defaults(seed)`, change it with `withBoundary`), walled in by an invisible wall.
   Trees, rocks, bushes, plants, flowers and mushrooms from Quaternius's Stylized Nature MegaKit
   (CC0) are spread over it, and grass covers all of it, the clearing included; trees and boulders
-  are solid. Each square patch is drawn or hidden as a whole by its distance from the camera, so
-  the Draw distance setting bounds the drawn triangles; the land stays solid under hidden patches.
+  are solid. The land is streamed in square patches: each is built as the camera nears it (at most
+  one per frame) and dropped once it is well beyond the Draw distance setting, so that setting
+  bounds the drawn triangles and the memory; within the setting plus a margin the land stays solid
+  under patches that are merely hidden.
 - A sky, a sun, ambient light, and a fill light for the PBR (glTF) materials, which ignore
   ambient light.
 - A wooden mannequin character with idle, run, sprint, push, jump, fall, pick-up and climbing
