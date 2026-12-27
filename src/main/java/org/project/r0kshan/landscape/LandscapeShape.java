@@ -35,9 +35,9 @@ public record LandscapeShape(long seed, float size, float cellSize, float cleari
   /** The game's landscape for a seed. */
   public static LandscapeShape defaults(final long seed) {
     if (DEFAULT_CELLS > FINEST_CELLS) {
-      log.warn("landscape.cells is {}, which cuts the {} m land into {} million samples: the "
-          + "world takes minutes to generate and thousands of patches to stream. Raise "
-          + "landscape.size for a wider world instead.", DEFAULT_CELLS, DEFAULT_SIZE,
+      log.warn("landscape.cells is {}, so the land has about {} million height samples however "
+          + "wide it is, and generating them takes minutes. Lower it, or raise landscape.size "
+          + "with it to keep the same detail over a wider world.", DEFAULT_CELLS,
           (long) DEFAULT_CELLS * DEFAULT_CELLS / 1_000_000);
     }
     return new LandscapeShape(seed, DEFAULT_SIZE, DEFAULT_CELL, DEFAULT_CLEARING,
@@ -47,5 +47,10 @@ public record LandscapeShape(long seed, float size, float cellSize, float cleari
   /** The same landscape with another edge. */
   public LandscapeShape withBoundary(final Boundary other) {
     return new LandscapeShape(seed, size, cellSize, clearingRadius, relief, other);
+  }
+
+  /** The same landscape, as wide as given and cut into cells that far apart. */
+  public LandscapeShape withSize(final float width, final float cellSize) {
+    return new LandscapeShape(seed, width, cellSize, clearingRadius, relief, boundary);
   }
 }

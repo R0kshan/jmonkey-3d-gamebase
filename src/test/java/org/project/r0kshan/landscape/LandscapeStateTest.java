@@ -34,7 +34,8 @@ public class LandscapeStateTest {
   @BeforeEach
   protected void setUp() {
     game = Headless.launch();
-    landscape = new LandscapeState(LandscapeShape.defaults(21L), settings, Vector3f.ZERO);
+    landscape = new LandscapeState(LandscapeShape.defaults(21L).withSize(400f, 2f), settings,
+        Vector3f.ZERO);
     game.run(() -> game.app().getStateManager().attach(new BulletAppState()));
     game.frames(1);
     game.run(() -> game.app().getStateManager().attach(landscape));
@@ -113,6 +114,14 @@ public class LandscapeStateTest {
         built + " of " + patchCount() + " built after one frame");
     game.frames((int) patchCount());
     assertEquals(patchCount(), builtPatches());
+  }
+
+  @Test
+  public void testAPatchStaysAboutTheSameWidthWhateverTheCells() {
+    for (final float cell : new float[] {0.5f, 2f, 50f}) {
+      final float width = LandscapeState.cellsPerPatch(cell) * cell;
+      assertTrue(width > 32f && width < 128f, cell + " m cells give a " + width + " m patch");
+    }
   }
 
   @Test

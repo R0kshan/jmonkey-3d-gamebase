@@ -17,10 +17,12 @@ public class HeightmapTest {
   private static final float DROP_HEIGHT = 55f;
   private static final int DIRECTIONS = 64;
 
-  private final Heightmap map = Heightmap.generate(LandscapeShape.defaults(SEED));
+  private static final LandscapeShape LAND = LandscapeShape.defaults(SEED).withSize(400f, 2f);
+
+  private final Heightmap map = Heightmap.generate(LAND);
 
   private static Heightmap withEdge(final WorldEdge edge, final float height) {
-    final LandscapeShape shape = LandscapeShape.defaults(SEED);
+    final LandscapeShape shape = LAND;
     final Boundary boundary = shape.boundary();
     return Heightmap.generate(shape.withBoundary(
         new Boundary(edge, boundary.width(), height, boundary.variation())));
@@ -28,7 +30,7 @@ public class HeightmapTest {
 
   @Test
   public void testTheSameSeedMakesTheSameLand() {
-    final Heightmap again = Heightmap.generate(LandscapeShape.defaults(SEED));
+    final Heightmap again = Heightmap.generate(LAND);
     for (int index = 0; index < map.getSamples(); index++) {
       assertEquals(map.sample(index, index), again.sample(index, index));
     }
@@ -36,7 +38,8 @@ public class HeightmapTest {
 
   @Test
   public void testAnotherSeedMakesOtherLand() {
-    final Heightmap other = Heightmap.generate(LandscapeShape.defaults(SEED + 1));
+    final Heightmap other =
+        Heightmap.generate(LandscapeShape.defaults(SEED + 1).withSize(400f, 2f));
     assertNotEquals(map.heightAt(80f, 60f), other.heightAt(80f, 60f));
   }
 

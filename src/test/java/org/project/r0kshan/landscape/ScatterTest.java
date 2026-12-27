@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test;
 public class ScatterTest {
   private static final int PATCH_CELLS = 32;
 
-  private final Heightmap map = Heightmap.generate(LandscapeShape.defaults(11L));
+  private final Heightmap map =
+      Heightmap.generate(LandscapeShape.defaults(11L).withSize(400f, 2f));
 
   @Test
   public void testTheSameLandGetsTheSameScenery() {

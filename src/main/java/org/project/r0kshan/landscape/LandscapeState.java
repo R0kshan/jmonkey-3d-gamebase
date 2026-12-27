@@ -35,7 +35,7 @@ import org.project.r0kshan.state.GameAppState;
 @Log4j2
 public class LandscapeState extends GameAppState {
   private static final String GROUND_MATERIAL = "Common/MatDefs/Light/Lighting.j3md";
-  private static final int PATCH_CELLS = 32;
+  private static final float PATCH_METRES = 64f;
   private static final float SINK = 0.15f;
   private static final int LOAD_MARGIN = 1;
   private static final int UNLOAD_MARGIN = 2;
@@ -49,6 +49,7 @@ public class LandscapeState extends GameAppState {
   private Heightmap heightmap;
   private Material ground;
   private PhysicsRigidBody wall;
+  private int patchCells;
   private float patchSize;
 
   /**
@@ -66,7 +67,8 @@ public class LandscapeState extends GameAppState {
   @Override
   protected void initialize(final Application app) {
     heightmap = Heightmap.generate(shape);
-    patchSize = PATCH_CELLS * heightmap.getCellSize();
+    patchCells = cellsPerPatch(heightmap.getCellSize());
+    patchSize = patchCells * heightmap.getCellSize();
     ground = new Material(app.getAssetManager(), GROUND_MATERIAL);
     ground.setBoolean("UseVertexColor", true);
     ground.setBoolean("UseMaterialColors", true);
@@ -74,7 +76,7 @@ public class LandscapeState extends GameAppState {
     ground.setColor("Ambient", ColorRGBA.White);
     ground.setColor("Specular", ColorRGBA.Black);
     wall = Solids.wall(heightmap);
-    final int across = (heightmap.getSamples() - 2) / PATCH_CELLS + 1;
+    final int across = (heightmap.getSamples() - 2) / patchCells + 1;
     for (int row = 0; row < across; row++) {
       for (int column = 0; column < across; column++) {
         final Patch patch = new Patch(column, row);
@@ -89,6 +91,15 @@ public class LandscapeState extends GameAppState {
   /** The land's heights. */
   public Heightmap getHeightmap() {
     return heightmap;
+  }
+
+  /**
+   * How many cells a patch holds, so a patch is about PATCH_METRES metres across whatever the cell
+   * size is: a fixed cell count would make the patches as wide as the cells are coarse, and one
+   * patch of a coarse land holds a whole region's scenery at once.
+   */
+  /* default */ static int cellsPerPatch(final float cellSize) {
+    return Math.max(1, Math.round(PATCH_METRES / cellSize));
   }
 
   @Override
@@ -160,14 +171,14 @@ public class LandscapeState extends GameAppState {
     private boolean built;
 
     /* default */ Patch(final int column, final int row) {
-      firstColumn = column * PATCH_CELLS;
-      firstRow = row * PATCH_CELLS;
+      firstColumn = column * patchCells;
+      firstRow = row * patchCells;
       eastFrom = heightmap.eastOf(firstColumn);
       southFrom = heightmap.southOf(firstRow);
-      eastTo = heightmap.eastOf(firstColumn + PATCH_CELLS);
-      southTo = heightmap.southOf(firstRow + PATCH_CELLS);
-      center = new Vector3f(heightmap.eastOf(firstColumn + PATCH_CELLS / 2), 0,
-          heightmap.southOf(firstRow + PATCH_CELLS / 2));
+      eastTo = heightmap.eastOf(firstColumn + patchCells);
+      southTo = heightmap.southOf(firstRow + patchCells);
+      center = new Vector3f(heightmap.eastOf(firstColumn + patchCells / 2), 0,
+          heightmap.southOf(firstRow + patchCells / 2));
     }
 
     /* default */ void build(final PhysicsSpace space) {
@@ -175,7 +186,7 @@ public class LandscapeState extends GameAppState {
         return;
       }
       built = true;
-      final Mesh mesh = TerrainMesh.patch(heightmap, firstColumn, firstRow, PATCH_CELLS);
+      final Mesh mesh = TerrainMesh.patch(heightmap, firstColumn, firstRow, patchCells);
       final Geometry terrain = new Geometry("Terrain", mesh);
       terrain.setMaterial(ground);
       node.attachChild(terrain);

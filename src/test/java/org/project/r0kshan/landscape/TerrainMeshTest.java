@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test;
 public class TerrainMeshTest {
   private static final int CELLS = 8;
 
-  private final Heightmap map = Heightmap.generate(LandscapeShape.defaults(3L));
+  private final Heightmap map =
+      Heightmap.generate(LandscapeShape.defaults(3L).withSize(400f, 2f));
   private final Mesh mesh = TerrainMesh.patch(map, 140, 20, CELLS);
 
   @Test
