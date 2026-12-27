@@ -40,12 +40,18 @@ public final class GameConfig {
 
   private static Properties shipped() {
     final Properties values = new Properties();
-    try (InputStream stream = GameConfig.class.getResourceAsStream(SHIPPED_FILE)) {
+    try (InputStream stream = GameConfig.class.getResourceAsStream("/test-game.properties")) {
       if (stream != null) {
         values.load(stream);
+      } else {
+        try (InputStream main = GameConfig.class.getResourceAsStream(SHIPPED_FILE)) {
+          if (main != null) {
+            values.load(main);
+          }
+        }
       }
     } catch (IOException e) {
-      log.warn("Reading {} failed, using the defaults: {}", SHIPPED_FILE, e.getMessage());
+      log.warn("Reading game properties failed, using the defaults: {}", e.getMessage());
     }
     return values;
   }
