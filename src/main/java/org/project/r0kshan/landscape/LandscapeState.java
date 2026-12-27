@@ -39,6 +39,7 @@ public class LandscapeState extends GameAppState {
   private static final float SINK = 0.15f;
   private static final int LOAD_MARGIN = 1;
   private static final int UNLOAD_MARGIN = 2;
+  private static final float MAX_INITIAL_BUILD_METRES = 600f;
 
   private final LandscapeShape shape;
   private final AppSettings settings;
@@ -136,9 +137,10 @@ public class LandscapeState extends GameAppState {
     final PhysicsSpace space = physicsSpace().orElseThrow();
     space.addCollisionObject(wall);
     final float load = Setting.DRAW_DISTANCE.meters(settings) + LOAD_MARGIN * patchSize;
+    final float initialLoad = Math.min(load, MAX_INITIAL_BUILD_METRES);
     patches.forEach(patch -> {
       patch.resume(space);
-      if (!patch.built && patch.center.distance(start) <= load) {
+      if (!patch.built && patch.center.distance(start) <= initialLoad) {
         patch.build(space);
       }
     });
