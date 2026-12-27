@@ -13,7 +13,6 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public final class GameConfig {
   private static final String SHIPPED_FILE = "/game.properties";
-  private static final Properties VALUES = shipped();
 
   private GameConfig() {
     // Intentionally empty
@@ -21,7 +20,7 @@ public final class GameConfig {
 
   /** The whole number behind a key of the shipped file, or the fallback. */
   public static int number(final String key, final int fallback) {
-    return number(VALUES, key, fallback);
+    return number(shipped(), key, fallback);
   }
 
   /* default */ static int number(final Properties values, final String key,
