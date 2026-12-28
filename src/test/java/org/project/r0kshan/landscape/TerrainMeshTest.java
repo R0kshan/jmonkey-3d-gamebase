@@ -17,12 +17,12 @@ public class TerrainMeshTest {
   private final Mesh mesh = TerrainMesh.patch(map, 140, 20, CELLS);
 
   @Test
-  public void testThePatchHasTwoTrianglesPerCell() {
+  void testThePatchHasTwoTrianglesPerCell() {
     assertEquals(CELLS * CELLS * 2, mesh.getTriangleCount());
   }
 
   @Test
-  public void testEveryTriangleFacesUpAndLiesOnTheLand() {
+  void testEveryTriangleFacesUpAndLiesOnTheLand() {
     final Triangle triangle = new Triangle();
     for (int index = 0; index < mesh.getTriangleCount(); index++) {
       mesh.getTriangle(index, triangle);
@@ -33,7 +33,7 @@ public class TerrainMeshTest {
   }
 
   @Test
-  public void testSteepGroundIsRockAndHighGroundIsSnow() {
+  void testSteepGroundIsRockAndHighGroundIsSnow() {
     final ColorRGBA meadow = TerrainMesh.colour(5f, 0f, 0f);
     final ColorRGBA cliff = TerrainMesh.colour(5f, 50f, 0f);
     final ColorRGBA peak = TerrainMesh.colour(120f, 0f, 0f);

@@ -18,19 +18,19 @@ public class ScatterTest {
       Heightmap.generate(LandscapeShape.defaults(11L).withSize(400f, 2f));
 
   @Test
-  public void testTheSameLandGetsTheSameScenery() {
+  void testTheSameLandGetsTheSameScenery() {
     assertEquals(Scatter.place(map, Scenery.BOULDERS), Scatter.place(map, Scenery.BOULDERS));
   }
 
   @Test
-  public void testEveryKindOfSceneryAppears() {
+  void testEveryKindOfSceneryAppears() {
     for (final Scenery kind : Scenery.values()) {
       assertFalse(Scatter.place(map, kind).isEmpty(), kind.name());
     }
   }
 
   @Test
-  public void testSceneryStandsOnGroundThatSuitsIt() {
+  void testSceneryStandsOnGroundThatSuitsIt() {
     final float clearing = map.getShape().clearingRadius();
     for (final Scenery kind : Scenery.values()) {
       for (final Prop prop : Scatter.place(map, kind)) {
@@ -46,7 +46,7 @@ public class ScatterTest {
   }
 
   @Test
-  public void testGrassCoversTheWholeLand() {
+  void testGrassCoversTheWholeLand() {
     final List<Prop> grass = Scatter.place(map, Scenery.GRASS);
     final float clearing = map.getShape().clearingRadius();
     assertTrue(grass.size() > 1000, grass.size() + " tufts");
@@ -55,13 +55,13 @@ public class ScatterTest {
   }
 
   @Test
-  public void testTreesMakeWoods() {
+  void testTreesMakeWoods() {
     final List<Prop> trees = Scatter.place(map, Scenery.BROADLEAF_TREES);
     assertTrue(trees.size() > 40, trees.size() + " trees");
   }
 
   @Test
-  public void testBoxesHoldExactlyThePropsOfTheWholeLand() {
+  void testBoxesHoldExactlyThePropsOfTheWholeLand() {
     final int across = (map.getSamples() - 2) / PATCH_CELLS + 1;
     for (final Scenery kind : Scenery.values()) {
       final List<Prop> whole = Scatter.place(map, kind);

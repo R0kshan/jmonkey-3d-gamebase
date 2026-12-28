@@ -40,7 +40,7 @@ public record LandscapeShape(long seed, float size, float cellSize, float cleari
           (long) cells * cells / 1_000_000);
     }
     final float cell = size / (float) cells;
-    return new LandscapeShape(seed, size, cell, DEFAULT_CLEARING,
+    return new LandscapeShape(seed, (float) size, cell, DEFAULT_CLEARING,
         DEFAULT_RELIEF, DEFAULT_BOUNDARY);
   }
 

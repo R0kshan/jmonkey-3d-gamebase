@@ -81,7 +81,7 @@ public class LandscapeState extends GameAppState {
     for (int row = 0; row < across; row++) {
       for (int column = 0; column < across; column++) {
         final Patch patch = new Patch(column, row);
-        node.attachChild(patch.node);
+        node.attachChild(patch.patchNode);
         patches.add(patch);
       }
     }
@@ -168,7 +168,7 @@ public class LandscapeState extends GameAppState {
     private final float eastTo;
     private final float southTo;
     private final Vector3f center;
-    private final Node node = new Node("Patch");
+    private final Node patchNode = new Node("Patch");
     private final List<PhysicsRigidBody> bodies = new ArrayList<>();
     private boolean built;
 
@@ -191,10 +191,10 @@ public class LandscapeState extends GameAppState {
       final Mesh mesh = TerrainMesh.patch(heightmap, firstColumn, firstRow, patchCells);
       final Geometry terrain = new Geometry("Terrain", mesh);
       terrain.setMaterial(ground);
-      node.attachChild(terrain);
+      patchNode.attachChild(terrain);
       bodies.add(Solids.ground(mesh));
       final Node scenery = new Node("Scenery");
-      node.attachChild(scenery);
+      patchNode.attachChild(scenery);
       final Set<Material> grass = new HashSet<>();
       for (final Scenery kind : Scenery.values()) {
         spread(scenery, kind, grass);
@@ -210,7 +210,7 @@ public class LandscapeState extends GameAppState {
       built = false;
       bodies.forEach(space::removeCollisionObject);
       bodies.clear();
-      node.detachAllChildren();
+      patchNode.detachAllChildren();
     }
 
     /* default */ void suspend(final PhysicsSpace space) {
@@ -226,7 +226,7 @@ public class LandscapeState extends GameAppState {
     }
 
     /* default */ void cull(final Vector3f from, final float distance) {
-      node.setCullHint(built && center.distance(from) <= distance
+      patchNode.setCullHint(built && center.distance(from) <= distance
           ? CullHint.Inherit : CullHint.Always);
     }
 

@@ -9,17 +9,17 @@ import org.junit.jupiter.api.Test;
 /** The developer configuration: the shipped file is read, and anything else falls back. */
 public class GameConfigTest {
   @Test
-  public void testTheShippedFileSetsTheLandscapeCells() {
+  void testTheShippedFileSetsTheLandscapeCells() {
     assertTrue(GameConfig.number("landscape.cells", 0) > 0);
   }
 
   @Test
-  public void AMissingKeyFallsBack() {
+  void AMissingKeyFallsBack() {
     assertEquals(7, GameConfig.number(new Properties(), "no.such.key", 7));
   }
 
   @Test
-  public void AValueThatIsNotANumberFallsBack() {
+  void AValueThatIsNotANumberFallsBack() {
     final Properties values = new Properties();
     values.setProperty("broken", "seven");
     assertEquals(7, GameConfig.number(values, "broken", 7));

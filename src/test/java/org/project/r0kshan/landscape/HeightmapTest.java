@@ -29,7 +29,7 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testTheSameSeedMakesTheSameLand() {
+  void testTheSameSeedMakesTheSameLand() {
     final Heightmap again = Heightmap.generate(LAND);
     for (int index = 0; index < map.getSamples(); index++) {
       assertEquals(map.sample(index, index), again.sample(index, index));
@@ -37,14 +37,14 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testAnotherSeedMakesOtherLand() {
+  void testAnotherSeedMakesOtherLand() {
     final Heightmap other =
         Heightmap.generate(LandscapeShape.defaults(SEED + 1).withSize(400f, 2f));
     assertNotEquals(map.heightAt(80f, 60f), other.heightAt(80f, 60f));
   }
 
   @Test
-  public void testTheClearingAroundTheStartIsFlat() {
+  void testTheClearingAroundTheStartIsFlat() {
     final float radius = map.getShape().clearingRadius() - map.getCellSize() * 1.5f;
     for (float east = -radius; east <= radius; east += 1.7f) {
       for (float south = -radius; south <= radius; south += 1.7f) {
@@ -56,7 +56,7 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testTheLandHasRelief() {
+  void testTheLandHasRelief() {
     float highest = 0;
     for (float east = -100f; east <= 100f; east += 5f) {
       highest = Math.max(highest, map.heightAt(east, 90f));
@@ -65,7 +65,7 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testTheLandInsideIsWalkable() {
+  void testTheLandInsideIsWalkable() {
     final float margin = map.getShape().boundary().width();
     for (float east = -200f; east <= 200f; east += 1.3f) {
       for (float south = -200f; south <= 200f; south += 1.3f) {
@@ -77,7 +77,7 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testTheLandHasNoCliffsBetweenTheSamples() {
+  void testTheLandHasNoCliffsBetweenTheSamples() {
     final float margin = map.getShape().boundary().width();
     final float step = 0.9f;
     final float limit = FastMath.tan(38f * FastMath.DEG_TO_RAD) * step;
@@ -95,7 +95,7 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testHeightsBetweenSamplesLieOnTheTriangles() {
+  void testHeightsBetweenSamplesLieOnTheTriangles() {
     final float east = map.eastOf(120);
     final float south = map.southOf(70);
     final float cell = map.getCellSize();
@@ -105,7 +105,7 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testTheOutlineWandersInAndOut() {
+  void testTheOutlineWandersInAndOut() {
     float nearest = Float.MAX_VALUE;
     float farthest = 0;
     for (int direction = 0; direction < DIRECTIONS; direction++) {
@@ -118,14 +118,14 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testBeyondTheOutlineIsOutside() {
+  void testBeyondTheOutlineIsOutside() {
     final float radius = map.outlineRadius(0f);
     assertTrue(map.isInside(radius - 1f, 0f, 0f));
     assertFalse(map.isInside(radius + 1f, 0f, 0f));
   }
 
   @Test
-  public void testMountainsRiseAwayFromTheEdge() {
+  void testMountainsRiseAwayFromTheEdge() {
     final float margin = map.getShape().boundary().width();
     float highest = 0;
     for (float east = -200f; east <= 200f; east += 4f) {
@@ -139,7 +139,7 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testTheEdgeIsFlat() {
+  void testTheEdgeIsFlat() {
     for (int direction = 0; direction < DIRECTIONS; direction++) {
       final float angle = direction * FastMath.TWO_PI / DIRECTIONS;
       final float radius = map.outlineRadius(angle);
@@ -150,7 +150,7 @@ public class HeightmapTest {
   }
 
   @Test
-  public void testTheLandDropsAwayAtTheEdge() {
+  void testTheLandDropsAwayAtTheEdge() {
     final Heightmap drop = withEdge(WorldEdge.DROP, DROP_HEIGHT);
     assertTrue(drop.heightAt(drop.outlineRadius(0f) + 1f, 0f) < -DROP_HEIGHT / 2);
   }

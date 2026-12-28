@@ -32,7 +32,7 @@ public class LandscapeStateTest {
   private LandscapeState landscape;
 
   @BeforeEach
-  protected void setUp() {
+  void setUp() {
     game = Headless.launch();
     landscape = new LandscapeState(LandscapeShape.defaults(21L).withSize(400f, 2f), settings,
         Vector3f.ZERO);
@@ -43,7 +43,7 @@ public class LandscapeStateTest {
   }
 
   @AfterEach
-  protected void tearDown() {
+  void tearDown() {
     game.close();
   }
 
@@ -63,7 +63,7 @@ public class LandscapeStateTest {
   }
 
   @Test
-  public void testTheGroundIsSolidWhereTheLandIs() {
+  void testTheGroundIsSolidWhereTheLandIs() {
     final Heightmap map = landscape.getHeightmap();
     assertEquals(0f, groundBelow(3f, -4f), 0.01f);
     final float east = 70.3f;
@@ -72,7 +72,7 @@ public class LandscapeStateTest {
   }
 
   @Test
-  public void testAWallStandsAtTheOutline() {
+  void testAWallStandsAtTheOutline() {
     final float radius = landscape.getHeightmap().outlineRadius(0f);
     final int hits = game.call(() -> space().rayTest(new Vector3f(radius - 3f, ABOVE / 2, 0.1f),
         new Vector3f(radius + 3f, ABOVE / 2, 0.1f)).size());
@@ -80,7 +80,7 @@ public class LandscapeStateTest {
   }
 
   @Test
-  public void testSceneryCoversTheLand() {
+  void testSceneryCoversTheLand() {
     final int geometries = game.call(() -> {
       final Node root = game.app().getRootNode();
       final int[] count = {0};
@@ -95,7 +95,7 @@ public class LandscapeStateTest {
   }
 
   @Test
-  public void testTheLandStreamsAroundTheCamera() {
+  void testTheLandStreamsAroundTheCamera() {
     assertEquals(patchCount(), builtPatches());
     Setting.DRAW_DISTANCE.select(settings, 0);
     game.frames(1);
@@ -117,7 +117,7 @@ public class LandscapeStateTest {
   }
 
   @Test
-  public void testAPatchStaysAboutTheSameWidthWhateverTheCells() {
+  void testAPatchStaysAboutTheSameWidthWhateverTheCells() {
     for (final float cell : new float[] {0.5f, 2f, 50f}) {
       final float width = LandscapeState.cellsPerPatch(cell) * cell;
       assertTrue(width > 32f && width < 128f, cell + " m cells give a " + width + " m patch");
@@ -125,7 +125,7 @@ public class LandscapeStateTest {
   }
 
   @Test
-  public void testGrassCastsNoShadowWhileTheRestCasts() {
+  void testGrassCastsNoShadowWhileTheRestCasts() {
     final Set<Material> grass = grassMaterials();
     final int[] checked = {0};
     final int[] wrong = {0};
