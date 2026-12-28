@@ -53,6 +53,7 @@ public class CharacterAnimationControl extends AbstractControl {
       final String current = anim.getLayer(AnimComposer.DEFAULT_LAYER).getCurrentActionName();
       if (!clip.equals(current) && anim.hasAnimClip(clip)) {
         anim.setCurrentAction(clip);
+        anim.getLayer(AnimComposer.DEFAULT_LAYER).setLooping(!clip.equals(CharacterClip.JUMP.getClipName()));
       }
     }
   }
@@ -68,6 +69,7 @@ public class CharacterAnimationControl extends AbstractControl {
     final String jump = CharacterClip.JUMP.getClipName();
     if (anim != null && anim.hasAnimClip(jump)) {
       anim.setCurrentAction(jump, AnimComposer.DEFAULT_LAYER, false);
+      anim.getLayer(AnimComposer.DEFAULT_LAYER).setLooping(false);
       jumpTimeLeft = (float) anim.getAnimClip(jump).getLength();
     }
   }
