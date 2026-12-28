@@ -1,8 +1,10 @@
 package org.project.r0kshan;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.jme3.math.ColorRGBA;
 import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.shadow.DirectionalLightShadowRenderer;
 import com.jme3.system.AppSettings;
@@ -88,10 +90,18 @@ public class SceneStateTest {
   }
 
   @Test
-  public void testWorldCastsShadowsOnTheGround() {
+  public void testWorldCastsShadowsUnderASky() {
     showScene(HIGH);
-    assertEquals("CastAndReceive Receive", game.call(() -> app.getRootNode().getShadowMode()
-        + " " + app.getRootNode().getChild("GrassGround").getShadowMode()));
+    assertEquals(RenderQueue.ShadowMode.CastAndReceive,
+        game.call(() -> app.getRootNode().getShadowMode()));
+    assertNotEquals(ColorRGBA.Black, game.call(() -> app.getViewPort().getBackgroundColor()));
+  }
+
+  @Test
+  public void testLeavingTheSceneTakesTheSkyAway() {
+    showScene(HIGH);
+    leaveScene();
+    assertEquals(ColorRGBA.Black, game.call(() -> app.getViewPort().getBackgroundColor()));
   }
 
   private void leaveScene() {

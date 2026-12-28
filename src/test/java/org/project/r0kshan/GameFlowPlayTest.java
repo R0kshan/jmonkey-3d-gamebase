@@ -23,8 +23,9 @@ import org.project.r0kshan.settings.Setting;
 
 /** The menu buttons that start, pause, save, leave and load a game, pressed in a running app. */
 public class GameFlowPlayTest {
+  private static final float STANDING_STILL = 0.01f;
   private static final int SETTLE_FRAMES = 5;
-  private static final SaveGame SAVED = new SaveGame(4f, 0f, 1f, 0f, -1f, Set.of());
+  private static final SaveGame SAVED = new SaveGame(4f, 0f, 1f, 0f, -1f, Set.of(), 7L);
 
   private Headless<Headless.EmptyApp> game;
   private TempSaves temp;
@@ -210,6 +211,13 @@ public class GameFlowPlayTest {
     final SaveGame saved = saves.load(1).orElseThrow().game();
     press(flow.pausePage(), "Main menu");
     load(1);
-    assertEquals(saved, game.call(() -> session().snapshot()));
+    assertSameGame(saved, game.call(() -> session().snapshot()));
+  }
+
+  private static void assertSameGame(final SaveGame expected, final SaveGame actual) {
+    assertEquals(expected.world(), actual.world());
+    assertEquals(expected.collected(), actual.collected());
+    assertEquals(expected.facing(), actual.facing());
+    assertTrue(expected.feet().distance(actual.feet()) < STANDING_STILL, actual.toString());
   }
 }

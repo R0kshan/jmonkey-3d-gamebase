@@ -10,6 +10,8 @@ public class SaveGameFormat implements SaveFormat<SaveGame> {
   private static final String FEET = "feet";
   private static final String FACING = "facing";
   private static final String COLLECTED = "collected";
+  private static final String WORLD = "world";
+  private static final String FIRST_WORLD = "0";
   private static final String SEPARATOR = ",";
   private static final int AXES = 3;
   private static final int LEVEL_AXES = 2;
@@ -27,6 +29,7 @@ public class SaveGameFormat implements SaveFormat<SaveGame> {
     properties.setProperty(FACING, game.facingX() + SEPARATOR + game.facingZ());
     properties.setProperty(COLLECTED, game.collected().stream().sorted().map(String::valueOf)
         .collect(Collectors.joining(SEPARATOR)));
+    properties.setProperty(WORLD, Long.toString(game.world()));
   }
 
   @Override
@@ -34,7 +37,8 @@ public class SaveGameFormat implements SaveFormat<SaveGame> {
     final float[] feet = numbers(properties.getProperty(FEET), AXES);
     final float[] facing = numbers(properties.getProperty(FACING), LEVEL_AXES);
     return new SaveGame(feet[0], feet[1], feet[2], facing[0], facing[1],
-        indices(properties.getProperty(COLLECTED, "")));
+        indices(properties.getProperty(COLLECTED, "")),
+        seedOf(properties.getProperty(WORLD, FIRST_WORLD)));
   }
 
   private static float[] numbers(final String text, final int count) {
@@ -53,6 +57,10 @@ public class SaveGameFormat implements SaveFormat<SaveGame> {
       }
     }
     return values;
+  }
+
+  private static long seedOf(final String text) {
+    return Long.parseLong(text.trim());
   }
 
   private static Set<Integer> indices(final String text) {

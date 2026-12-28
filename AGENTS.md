@@ -24,15 +24,25 @@ The current goals (see [README.md](README.md)) are:
 
 Current state:
 
-- A grass ground plane, a sun, ambient light, and a fill light for the PBR (glTF) materials,
-  which ignore ambient light.
+- A random landscape from a world seed (saved with each game): rolling hills, a few walkable
+  mountains at random places inside the world, a flat clearing around the start for the test
+  course, and an edge along a wandering outline that turns into a plain or a drop
+  (`LandscapeShape.defaults(seed)`, change it with `withBoundary`), walled in by an invisible wall.
+  Trees, rocks, bushes, plants, flowers and mushrooms from Quaternius's Stylized Nature MegaKit
+  (CC0) are spread over it, and grass covers all of it, the clearing included; trees and boulders
+  are solid. The land is streamed in square patches: each is built as the camera nears it (at most
+  one per frame) and dropped once it is well beyond the Draw distance setting, so that setting
+  bounds the drawn triangles and the memory; within the setting plus a margin the land stays solid
+  under patches that are merely hidden.
+- A sky, a sun, ambient light, and a fill light for the PBR (glTF) materials, which ignore
+  ambient light.
 - A wooden mannequin character with idle, run, sprint, push, jump, fall, pick-up and climbing
   animations, chosen from what the character is doing: Quaternius's Universal Animation Library
   (CC0), retimed so the feet keep pace with the game's speeds and placed where the game holds
   the body on ledges and walls.
 - Tomb Raider-style climbing on interactables marked climbable: grab ledges, hang, shimmy, pull up,
   and climb a rock wall freely.
-- Physics with Minie (Bullet): a solid floor, and a `BetterCharacterControl` capsule on the
+- Physics with Minie (Bullet): solid ground, and a `BetterCharacterControl` capsule on the
   character, so it collides with the world, pushes interactables and jumps for real.
 - Action-game controls in the style of Elden Ring or Skyrim: the mouse always turns the camera,
   WASD moves relative to the camera, the character turns to face where it runs, Left Shift
@@ -57,7 +67,7 @@ Current state:
   or Delete, and deleting asks first. A game saves back into the slot it was loaded from; a new
   game gets a new slot the first time it is saved.
 - Graphics settings (resolution, display mode, v-sync, frame rate limit, anti-aliasing, shadows,
-  performance overlay), applied with Apply, and audio settings (master, music and effects
+  draw distance, performance overlay), applied with Apply, and audio settings (master, music and effects
   volume), heard at once. They are kept in the Java preferences between runs. Music plays
   throughout; clicks, jumps and pickups have sound effects.
 - In-game profiling: F6 toggles the detailed profiler, F5 the stats overlay.
@@ -84,8 +94,13 @@ Current state:
 - `src/main/java/org/project/r0kshan/state/GameAppState.java`: the base of the game's app
   states, with the root and GUI nodes and the physics space; extend it rather than
   `BaseAppState`. It depends only on jME, so any package can use it.
-- `src/main/java/org/project/r0kshan/SceneState.java`: the grass ground, the lights and the
-  sun's shadows.
+- `src/main/java/org/project/r0kshan/SceneState.java`: the sky, the lights and the sun's
+  shadows.
+- `src/main/java/org/project/r0kshan/landscape/`: the random landscape: what shapes it
+  (`LandscapeShape`, `Relief`, `Boundary`, `WorldEdge`), seeded noise (`Noise`, `Seeds`), its
+  heights (`Heightmap`, shaped by `Landforming`), the terrain mesh (`TerrainMesh`), the scenery
+  kinds and how they are spread (`Scenery`, `Spread`, `Footing`, `Obstacle`, `Scatter`, `Prop`),
+  its bodies (`Solids`) and the app state that builds it (`LandscapeState`).
 - `src/main/java/org/project/r0kshan/GameFlow.java` and `GameSession.java`: moving between the
   menus and the game, and one game being played (pausing freezes it in place).
 - `src/main/java/org/project/r0kshan/input/`: input for any game: bindings (`Binding`: key, mouse
@@ -107,8 +122,7 @@ Current state:
   delete them (`SaveSlotMenu<T>`); this game's save (`SaveGame`) and its format
   (`SaveGameFormat`).
 - `src/main/java/org/project/r0kshan/audio/`: music and sound effects (`SoundState`, `Sound`).
-- `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the floor body and the F7
-  physics debug view.
+- `src/main/java/org/project/r0kshan/PhysicsWorldState.java`: the F7 physics debug view.
 - `src/main/java/org/project/r0kshan/player/`: the player's character (`PlayerState`): its
   actions read for movement and look (`PlayerInput`), running relative to the camera
   (`Steering`) and the camera that follows it (`ThirdPersonCamera`).
@@ -123,8 +137,17 @@ Current state:
   and bodies (`InteractableType`), where they go (`InteractableLayout`), how they are built
   (`InteractableFactory`), pickups (`CollectibleControl`) and the app state that places them
   (`InteractablesState`).
+- `src/main/resources/game.properties`: the game's developer configuration, read through
+  `GameConfig` when the game starts and not changed by the player; it holds how wide the land is
+  (`landscape.size`, in metres) and how many cells that width is cut into (`landscape.cells`), so
+  the samples are `size / cells` metres apart. Raise both together for a wider world at the same
+  detail; the cells alone only make the same world finer, at the square of the cost.
 - `src/main/resources/assets/`: models (`Models/Mannequin/Mannequin.glb`,
-  `Models/Interactables/*.glb`, and the previous `Models/Humanoid/*.glb`), materials and textures.
+  `Models/Interactables/*.glb`, `Models/Nature/*.gltf`, and the previous `Models/Humanoid/*.glb`)
+  and sounds.
+- `tools/assets/import_nature_kit.py`: copies the scenery models `Scenery` uses into
+  `Models/Nature/` from the Stylized Nature MegaKit, kept in the separate R0kshan/3d-model-assets
+  repository (clone it next to this one), shrinking their textures (`pip install Pillow`).
 - `tools/audio/generate_sounds.py`: synthesizes the music loop and sound effects in
   `assets/Sounds/` (standard library only).
 - `tools/blender/`: scripts that build the mannequin and generate the interactable models, and
@@ -170,5 +193,7 @@ Current state:
 - The game's name is `Gamebase.NAME`: the window title, and the folder of its settings and
   saves. The README lists every place a new game changes; keep that list up to date.
 - Tuning values are named constants at the top of the class that uses them: speeds in
-  `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`.
-  Change them there rather than adding inline numbers.
+  `PlayerState`, camera sensitivity and tilt in `ThirdPersonCamera`, lights in `SceneState`, the land in `LandscapeShape` and `Landforming`, the
+  scenery in `Scenery`.
+  Change them there rather than adding inline numbers. A few developer knobs that are easier to
+  find in one place live in `src/main/resources/game.properties`, read through `GameConfig`.

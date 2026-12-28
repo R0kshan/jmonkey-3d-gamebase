@@ -67,6 +67,13 @@ public class SettingTest {
   }
 
   @Test
+  public void testDrawDistanceIsInMeters() {
+    assertEquals(300f, Setting.DRAW_DISTANCE.meters(settings), 1e-6f);
+    Setting.DRAW_DISTANCE.select(settings, 3);
+    assertEquals(Float.POSITIVE_INFINITY, Setting.DRAW_DISTANCE.meters(settings), 1e-6f);
+  }
+
+  @Test
   public void testOnlyWindowOptionsNeedARestart() {
     assertTrue(Setting.ANTI_ALIASING.isDisplay() && !Setting.SHADOWS.isDisplay());
   }

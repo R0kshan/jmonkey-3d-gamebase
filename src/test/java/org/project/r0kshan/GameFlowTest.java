@@ -55,7 +55,7 @@ public class GameFlowTest {
 
   @Test
   public void testLoadIsAvailableOnceSaved() throws IOException {
-    saves.saveNew(SaveGame.from(Vector3f.ZERO, Vector3f.UNIT_Z, Set.of()));
+    saves.saveNew(SaveGame.from(Vector3f.ZERO, Vector3f.UNIT_Z, Set.of(), 7L));
     assertTrue(loadGame().isEnabled());
   }
 

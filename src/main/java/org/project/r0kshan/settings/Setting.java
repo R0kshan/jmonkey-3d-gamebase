@@ -24,6 +24,7 @@ public enum Setting {
   ANTI_ALIASING("Anti-aliasing", DisplayValues.SAMPLE_NAMES, 2, DisplayValues::samplesIndex,
       (settings, index) -> settings.setSamples(DisplayValues.SAMPLES[index])),
   SHADOWS("Shadows", List.of("Off", "Low", "High"), 2),
+  DRAW_DISTANCE("Draw distance", DisplayValues.DISTANCE_NAMES, 1),
   OVERLAY("Performance overlay", List.of("Off", "FPS", "Full stats"), 1),
   MASTER_VOLUME("Master volume", DisplayValues.PERCENTS, 8),
   MUSIC_VOLUME("Music volume", DisplayValues.PERCENTS, 6),
@@ -113,5 +114,10 @@ public enum Setting {
   /** The value of a percentage setting, from 0 to 1. */
   public float fraction(final AppSettings settings) {
     return selected(settings) / PERCENT_STEPS;
+  }
+
+  /** How far the land is drawn, in meters, for the draw distance setting. */
+  public float meters(final AppSettings settings) {
+    return DisplayValues.DISTANCES[selected(settings)];
   }
 }

@@ -33,7 +33,7 @@ public class SaveGameFormatTest {
   @Test
   public void testGameReadsBackWhatWasWritten() {
     final SaveGame game = SaveGame.from(new Vector3f(1.5f, 2f, -3f), new Vector3f(0, 0, -1),
-        Set.of(4, 33));
+        Set.of(4, 33), -1234567890123L);
     final Properties properties = new Properties();
     format.write(game, properties);
     assertEquals(game, format.read(properties));
@@ -41,7 +41,7 @@ public class SaveGameFormatTest {
 
   @Test
   public void testNothingCollectedReadsBack() {
-    final SaveGame game = SaveGame.from(Vector3f.ZERO, Vector3f.UNIT_Z, Set.of());
+    final SaveGame game = SaveGame.from(Vector3f.ZERO, Vector3f.UNIT_Z, Set.of(), 0L);
     final Properties properties = new Properties();
     format.write(game, properties);
     assertEquals(Set.of(), format.read(properties).collected());
@@ -73,8 +73,18 @@ public class SaveGameFormatTest {
   }
 
   @Test
+  public void testSaveFromBeforeLandscapesIsInTheFirstWorld() throws IOException {
+    assertEquals(0L, format.read(properties("feet=0,0,0\nfacing=0,1\n")).world());
+  }
+
+  @Test
+  public void testGarbageWorldIsRejected() throws IOException {
+    assertRejected("feet=0,0,0\nfacing=0,1\nworld=hills\n");
+  }
+
+  @Test
   public void testFacingIsLevel() {
-    assertEquals(0f, SaveGame.from(Vector3f.ZERO, new Vector3f(0, 1, 1), Set.of()).facing().y,
+    assertEquals(0f, SaveGame.from(Vector3f.ZERO, new Vector3f(0, 1, 1), Set.of(), 0L).facing().y,
         0f);
   }
 }

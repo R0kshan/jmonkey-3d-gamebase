@@ -4,29 +4,21 @@ import com.jme3.app.Application;
 import com.jme3.light.AmbientLight;
 import com.jme3.light.DirectionalLight;
 import com.jme3.light.Light;
-import com.jme3.material.Material;
 import com.jme3.math.ColorRGBA;
-import com.jme3.math.FastMath;
-import com.jme3.math.Vector2f;
 import com.jme3.math.Vector3f;
 import com.jme3.renderer.ViewPort;
 import com.jme3.renderer.queue.RenderQueue;
-import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
-import com.jme3.scene.shape.Quad;
 import com.jme3.shadow.DirectionalLightShadowRenderer;
 import com.jme3.shadow.EdgeFilteringMode;
 import com.jme3.system.AppSettings;
-import com.jme3.texture.Texture;
 import java.util.List;
 import org.project.r0kshan.settings.Setting;
 import org.project.r0kshan.state.GameAppState;
 
-/** The grass ground, the lights, and the sun's shadows at the quality chosen in the settings. */
+/** The sky, the lights, and the sun's shadows at the quality chosen in the settings. */
 public class SceneState extends GameAppState {
-  private static final float GROUND_SIZE = 100f;
-  private static final float GRASS_REPEATS = 10f;
-  private static final String GRASS_MATERIAL = "Materials/GrassGround.j3m";
+  private static final ColorRGBA SKY = new ColorRGBA(0.55f, 0.75f, 0.95f, 1f);
   private static final float SUN_LEVEL = 1.2f;
   private static final float AMBIENT_LEVEL = 0.3f;
   private static final float PBR_FILL_LEVEL = 0.45f;
@@ -37,7 +29,6 @@ public class SceneState extends GameAppState {
   private static final int[] SHADOW_SPLITS = {0, 2, 3};
 
   private final AppSettings settings;
-  private Geometry ground;
   private DirectionalLight sun;
   private List<Light> lights;
   private final DirectionalLightShadowRenderer[] shadowRenderers =
@@ -52,23 +43,9 @@ public class SceneState extends GameAppState {
 
   @Override
   protected void initialize(final Application app) {
-    ground = createGround(app);
-    ground.setShadowMode(RenderQueue.ShadowMode.Receive);
     sun = directional(SUN_FROM, SUN_LEVEL);
     lights = List.of(sun, new AmbientLight(ColorRGBA.White.mult(AMBIENT_LEVEL)),
         directional(PBR_FILL_FROM, PBR_FILL_LEVEL));
-  }
-
-  private static Geometry createGround(final Application app) {
-    final Quad quad = new Quad(GROUND_SIZE, GROUND_SIZE);
-    quad.scaleTextureCoordinates(new Vector2f(GRASS_REPEATS, GRASS_REPEATS));
-    final Material grass = app.getAssetManager().loadMaterial(GRASS_MATERIAL);
-    grass.getTextureParam("DiffuseMap").getTextureValue().setWrap(Texture.WrapMode.Repeat);
-    final Geometry geometry = new Geometry("GrassGround", quad);
-    geometry.setMaterial(grass);
-    geometry.rotate(-FastMath.HALF_PI, 0, 0);
-    geometry.setLocalTranslation(-GROUND_SIZE / 2, 0, GROUND_SIZE / 2);
-    return geometry;
   }
 
   private static DirectionalLight directional(final Vector3f direction, final float brightness) {
@@ -83,17 +60,17 @@ public class SceneState extends GameAppState {
   @Override
   protected void onEnable() {
     final Node root = rootNode();
-    root.attachChild(ground);
     lights.forEach(root::addLight);
     root.setShadowMode(RenderQueue.ShadowMode.CastAndReceive);
+    getApplication().getViewPort().setBackgroundColor(SKY);
   }
 
   @Override
   protected void onDisable() {
     final Node root = rootNode();
-    ground.removeFromParent();
     lights.forEach(root::removeLight);
     root.setShadowMode(RenderQueue.ShadowMode.Inherit);
+    getApplication().getViewPort().setBackgroundColor(ColorRGBA.Black);
     useShadows(0);
   }
 
