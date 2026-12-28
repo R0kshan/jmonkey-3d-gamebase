@@ -13,9 +13,6 @@ import org.project.r0kshan.GameConfig;
 @Log4j2
 public record LandscapeShape(long seed, float size, float cellSize, float clearingRadius,
     Relief relief, Boundary boundary) {
-  private static final int DEFAULT_CELLS = GameConfig.number("landscape.cells", 200);
-  private static final int DEFAULT_SIZE = GameConfig.number("landscape.size", 400);
-  private static final float DEFAULT_CELL = DEFAULT_SIZE / (float) DEFAULT_CELLS;
   private static final int FINEST_CELLS = 2000;
   private static final float DEFAULT_CLEARING = 40f;
   private static final Relief DEFAULT_RELIEF = new Relief(10f, 90f, 40f, 78f);
@@ -34,13 +31,16 @@ public record LandscapeShape(long seed, float size, float cellSize, float cleari
 
   /** The game's landscape for a seed. */
   public static LandscapeShape defaults(final long seed) {
-    if (DEFAULT_CELLS > FINEST_CELLS) {
+    final int cells = GameConfig.number("landscape.cells", 200);
+    final int size = GameConfig.number("landscape.size", 400);
+    if (cells > FINEST_CELLS) {
       log.warn("landscape.cells is {}, so the land has about {} million height samples however "
           + "wide it is, and generating them takes minutes. Lower it, or raise landscape.size "
-          + "with it to keep the same detail over a wider world.", DEFAULT_CELLS,
-          (long) DEFAULT_CELLS * DEFAULT_CELLS / 1_000_000);
+          + "with it to keep the same detail over a wider world.", cells,
+          (long) cells * cells / 1_000_000);
     }
-    return new LandscapeShape(seed, DEFAULT_SIZE, DEFAULT_CELL, DEFAULT_CLEARING,
+    final float cell = size / (float) cells;
+    return new LandscapeShape(seed, size, cell, DEFAULT_CLEARING,
         DEFAULT_RELIEF, DEFAULT_BOUNDARY);
   }
 
