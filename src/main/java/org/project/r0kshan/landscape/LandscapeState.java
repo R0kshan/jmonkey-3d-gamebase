@@ -35,7 +35,7 @@ import org.project.r0kshan.state.GameAppState;
 @Log4j2
 public class LandscapeState extends GameAppState {
   private static final String GROUND_MATERIAL = "Common/MatDefs/Light/Lighting.j3md";
-  private static final float PATCH_METRES = 64f;
+  private static final float PATCH_METRES = 256f;
   private static final float SINK = 0.15f;
   private static final int LOAD_MARGIN = 1;
   private static final int UNLOAD_MARGIN = 2;
