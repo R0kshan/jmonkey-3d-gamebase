@@ -55,8 +55,8 @@ class Clip:
 
 CLIPS = {
     "Idle": Clip("Idle_Loop"),
-    "Run": Clip("Jog_Fwd_Loop", speed=RUN_SPEED),
-    "Sprint": Clip("Jog_Fwd_Loop", speed=SPRINT_SPEED),
+    "Run": Clip("Jog_Fwd_Loop"),
+    "Sprint": Clip("Jog_Fwd_Loop"),
     "Push": Clip("Push_Loop"),
     "Jump": Clip("Jump_Start"),
     "Fall": Clip("Jump_Loop"),
