@@ -46,8 +46,6 @@ public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolea
     final CharacterClip clip;
     if (pushing) {
       clip = CharacterClip.PUSH;
-    } else if (sprinting) {
-      clip = CharacterClip.SPRINT;
     } else {
       clip = CharacterClip.RUN;
     }
