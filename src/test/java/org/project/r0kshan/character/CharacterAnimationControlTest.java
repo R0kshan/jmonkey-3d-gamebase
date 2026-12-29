@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.jme3.anim.AnimComposer;
+import com.jme3.anim.tween.action.Action;
 import com.jme3.scene.Spatial;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
@@ -87,5 +88,21 @@ public class CharacterAnimationControlTest {
     assertEquals("Run", playing(AnimComposer.DEFAULT_LAYER), "legs keep running");
     advance(1f);
     assertNull(playing("UpperBody"), "upper body released");
+  }
+
+  @Test
+  public void testSprintScalesAnimationSpeed() {
+    motion.set(new Motion(ClimbPhase.NONE, true, true, false, 0f));
+    advance(FRAME);
+    Action action = composer.getCurrentAction();
+    assertEquals(1.6, action.getSpeed(), 1e-6);
+  }
+
+  @Test
+  public void testRunUsesNormalSpeed() {
+    motion.set(RUNNING);
+    advance(FRAME);
+    Action action = composer.getCurrentAction();
+    assertEquals(1.0, action.getSpeed(), 1e-6);
   }
 }
