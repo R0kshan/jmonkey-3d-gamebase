@@ -25,7 +25,7 @@ import org.project.r0kshan.state.GameAppState;
  */
 public class PlayerState extends GameAppState {
   private static final String MODEL = "Models/Mannequin/Mannequin.glb";
-  private static final float RUN_SPEED = 6f;
+  private static final float RUN_SPEED = 7f;
   private static final float SPRINT_FACTOR = 1.6f;
   private static final float CAPSULE_RADIUS = 0.4f;
   private static final float CAPSULE_HEIGHT = 1.7f;
