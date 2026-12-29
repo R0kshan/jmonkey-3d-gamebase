@@ -54,8 +54,9 @@ public class CharacterAnimationControl extends AbstractControl {
       final String current = anim.getLayer(AnimComposer.DEFAULT_LAYER).getCurrentActionName();
       if (!clip.equals(current) && anim.hasAnimClip(clip)) {
         anim.setCurrentAction(clip);
-        anim.getLayer(AnimComposer.DEFAULT_LAYER).setLooping(!clip.equals(CharacterClip.JUMP.getClipName()));
       }
+      final boolean isJump = clip.equals(CharacterClip.JUMP.getClipName()) && jumpTimeLeft > 0f;
+      anim.getLayer(AnimComposer.DEFAULT_LAYER).setLooping(!isJump);
       final boolean sprinting = now.moving() && now.sprinting() && !now.isClimbing() && jumpTimeLeft <= 0f;
       final com.jme3.anim.tween.action.Action action = anim.getCurrentAction();
       if (action != null) {
