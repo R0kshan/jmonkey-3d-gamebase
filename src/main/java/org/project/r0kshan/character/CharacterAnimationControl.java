@@ -47,22 +47,29 @@ public class CharacterAnimationControl extends AbstractControl {
   @Override
   protected void controlUpdate(final float tpf) {
     final AnimComposer anim = composer;
-    if (anim != null) {
-      final Motion now = motion.get();
-      jumpTimeLeft = now.isClimbing() ? 0f : Math.max(0f, jumpTimeLeft - tpf);
-      final String clip = (jumpTimeLeft > 0 ? CharacterClip.JUMP : now.clip()).getClipName();
-      final String current = anim.getLayer(AnimComposer.DEFAULT_LAYER).getCurrentActionName();
-      if (!clip.equals(current) && anim.hasAnimClip(clip)) {
-        anim.setCurrentAction(clip);
-      }
-      final boolean isJump = clip.equals(CharacterClip.JUMP.getClipName()) && jumpTimeLeft > 0f;
-      anim.getLayer(AnimComposer.DEFAULT_LAYER).setLooping(!isJump);
-      final boolean sprinting = now.moving() && now.sprinting() && !now.isClimbing() && jumpTimeLeft <= 0f;
-      final com.jme3.anim.tween.action.Action action = anim.getCurrentAction();
-      if (action != null) {
-        action.setSpeed(sprinting ? SPRINT_ANIM_SPEED : 1.0);
-      }
+    if (anim == null) {
+      return;
     }
+    final Motion now = motion.get();
+    jumpTimeLeft = now.isClimbing() ? 0f : Math.max(0f, jumpTimeLeft - tpf);
+    final String clip = jumpTimeLeft > 0f
+        ? CharacterClip.JUMP.getClipName()
+        : now.clip().getClipName();
+    final String current = anim.getLayer(AnimComposer.DEFAULT_LAYER).getCurrentActionName();
+    if (!clip.equals(current) && anim.hasAnimClip(clip)) {
+      anim.setCurrentAction(clip);
+    }
+    final boolean isJump = clip.equals(CharacterClip.JUMP.getClipName()) && jumpTimeLeft > 0f;
+    anim.getLayer(AnimComposer.DEFAULT_LAYER).setLooping(!isJump);
+    final boolean sprinting = isSprinting(now);
+    final com.jme3.anim.tween.action.Action action = anim.getCurrentAction();
+    if (action != null) {
+      action.setSpeed(sprinting ? SPRINT_ANIM_SPEED : 1.0f);
+    }
+  }
+
+  private boolean isSprinting(final Motion now) {
+    return now.moving() && now.sprinting() && !now.isClimbing() && jumpTimeLeft <= 0f;
   }
 
   @Override
