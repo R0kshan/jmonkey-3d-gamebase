@@ -55,8 +55,8 @@ class Clip:
 
 CLIPS = {
     "Idle": Clip("Idle_Loop"),
-    "Run": Clip("Jog_Fwd_Loop", speed=RUN_SPEED),
-    "Sprint": Clip("Sprint_Loop", speed=SPRINT_SPEED),
+    "Run": Clip("Jog_Fwd_Loop"),
+    "Sprint": Clip("Jog_Fwd_Loop"),
     "Push": Clip("Push_Loop"),
     "Jump": Clip("Jump_Start"),
     "Fall": Clip("Jump_Loop"),
@@ -195,7 +195,10 @@ def speed_factor(clip, motion):
     fps = bpy.context.scene.render.fps
     seconds = (len(motion) - 1) / fps
     if clip.speed:
-        return clip.speed / ((motion[-1] - motion[0]).length / seconds)
+        # Total path length for looping clips, not net displacement
+        total = sum((motion[i+1] - motion[i]).length for i in range(len(motion)-1))
+        avg_speed = total / seconds if seconds > 0 else 0
+        return clip.speed / avg_speed if avg_speed > 0 else 1.0
     return seconds / clip.seconds if clip.seconds else 1.0
 
 

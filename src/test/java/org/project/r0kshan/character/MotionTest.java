@@ -23,7 +23,7 @@ public class MotionTest {
   @Test
   public void testMovingRunsOrSprints() {
     assertEquals(CharacterClip.RUN, motion(true, false, false, 0f).clip());
-    assertEquals(CharacterClip.SPRINT, motion(true, true, false, 0f).clip());
+    assertEquals(CharacterClip.RUN, motion(true, true, false, 0f).clip());
   }
 
   @Test
@@ -34,8 +34,8 @@ public class MotionTest {
   @Test
   public void testShortDropsDoNotLookLikeFalls() {
     assertEquals(CharacterClip.RUN, motion(true, false, false, 0.1f).clip());
-    assertEquals(CharacterClip.FALL, motion(true, false, false, 0.5f).clip());
-    assertEquals(CharacterClip.FALL, motion(false, false, false, 0.5f).clip());
+    assertEquals(CharacterClip.FALL, motion(true, false, false, 0.6f).clip());
+    assertEquals(CharacterClip.FALL, motion(false, false, false, 0.6f).clip());
   }
 
   @Test

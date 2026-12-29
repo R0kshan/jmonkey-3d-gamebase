@@ -9,7 +9,7 @@ import org.project.r0kshan.climb.ClimbPhase;
  */
 public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolean pushing,
     float airTime) {
-  private static final float FALL_DELAY = 0.25f;
+  private static final float FALL_DELAY = 0.5f;
 
   /** Whether the character is on a ledge; climbing animations then win over jumping. */
   public boolean isClimbing() {
@@ -46,8 +46,6 @@ public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolea
     final CharacterClip clip;
     if (pushing) {
       clip = CharacterClip.PUSH;
-    } else if (sprinting) {
-      clip = CharacterClip.SPRINT;
     } else {
       clip = CharacterClip.RUN;
     }
