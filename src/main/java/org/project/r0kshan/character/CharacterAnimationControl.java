@@ -18,6 +18,7 @@ import java.util.function.Supplier;
 public class CharacterAnimationControl extends AbstractControl {
   private static final String UPPER_BODY = "UpperBody";
   private static final String UPPER_BODY_ROOT = "spine_01";
+  private static final float SPRINT_ANIM_SPEED = 1.6f;
 
   private final Supplier<Motion> motion;
   private AnimComposer composer;
@@ -55,6 +56,8 @@ public class CharacterAnimationControl extends AbstractControl {
         anim.setCurrentAction(clip);
         anim.getLayer(AnimComposer.DEFAULT_LAYER).setLooping(!clip.equals(CharacterClip.JUMP.getClipName()));
       }
+      final boolean sprinting = now.moving() && now.sprinting() && !now.isClimbing() && jumpTimeLeft <= 0f;
+      anim.getLayer(AnimComposer.DEFAULT_LAYER).setSpeed(sprinting ? SPRINT_ANIM_SPEED : 1f);
     }
   }
 
