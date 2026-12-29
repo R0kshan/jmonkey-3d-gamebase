@@ -35,7 +35,7 @@ import org.project.r0kshan.state.GameAppState;
 @Log4j2
 public class LandscapeState extends GameAppState {
   private static final String GROUND_MATERIAL = "Common/MatDefs/Light/Lighting.j3md";
-  private static final float PATCH_METRES = 256f;
+  private static final float PATCH_METRES = 64f;
   private static final float SINK = 0.15f;
   private static final int LOAD_MARGIN = 1;
   private static final int UNLOAD_MARGIN = 2;
@@ -109,17 +109,21 @@ public class LandscapeState extends GameAppState {
     final float distance = Setting.DRAW_DISTANCE.meters(settings);
     final float load = distance + LOAD_MARGIN * patchSize;
     final float unload = distance + UNLOAD_MARGIN * patchSize;
+    final float loadSq = load * load;
+    final float unloadSq = unload * unload;
+    final float distanceSq = distance * distance;
     final PhysicsSpace space = physicsSpace().orElseThrow();
     Patch nearest = null;
+    float nearestDistSq = Float.MAX_VALUE;
     for (final Patch patch : patches) {
-      final float reach = patch.center.distance(from);
-      if (patch.built && reach > unload) {
+      final float distSq = patch.center.distanceSquared(from);
+      if (patch.built && distSq > unloadSq) {
         patch.drop(space);
-      } else if (!patch.built && reach <= load && (nearest == null
-          || reach < nearest.center.distance(from))) {
+      } else if (!patch.built && distSq <= loadSq && distSq < nearestDistSq) {
         nearest = patch;
+        nearestDistSq = distSq;
       }
-      patch.cull(from, distance);
+      patch.cull(from, distanceSq);
     }
     if (nearest != null) {
       nearest.build(space);
@@ -225,8 +229,8 @@ public class LandscapeState extends GameAppState {
       }
     }
 
-    /* default */ void cull(final Vector3f from, final float distance) {
-      patchNode.setCullHint(built && center.distance(from) <= distance
+    /* default */ void cull(final Vector3f from, final float distanceSq) {
+      patchNode.setCullHint(built && center.distanceSquared(from) <= distanceSq
           ? CullHint.Inherit : CullHint.Always);
     }
 
