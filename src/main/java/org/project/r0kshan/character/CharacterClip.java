@@ -15,7 +15,8 @@ public enum CharacterClip {
   CLIMB_UP("ClimbUp"),
   CLIMB_WALL_IDLE("ClimbWallIdle"),
   CLIMB_WALL_UP("ClimbWallUp"),
-  CLIMB_WALL_DOWN("ClimbWallDown");
+  CLIMB_WALL_DOWN("ClimbWallDown"),
+  BACKWARD("WalkBack");
 
   private final String clipName;
 

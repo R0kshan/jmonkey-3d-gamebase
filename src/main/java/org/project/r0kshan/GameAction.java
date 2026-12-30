@@ -17,7 +17,7 @@ import org.project.r0kshan.input.PadButton;
 public enum GameAction implements ControlAction {
   FORWARD("Move forward", Group.PLAY, key(KeyInput.KEY_W), axis(PadAxis.LEFT_Y, false)),
   BACKWARD("Move back", Group.PLAY, key(KeyInput.KEY_S), axis(PadAxis.LEFT_Y, true)),
-  LEFT("Move left", Group.PLAY, key(KeyInput.KEY_A), axis(PadAxis.LEFT_X, false)),
+  LEFT("Move left", Group.PLAY, key(KeyInput.KEY_Q), axis(PadAxis.LEFT_X, false)),
   RIGHT("Move right", Group.PLAY, key(KeyInput.KEY_D), axis(PadAxis.LEFT_X, true)),
   SPRINT("Sprint", Group.PLAY, key(KeyInput.KEY_LSHIFT), pad(PadButton.LEFT_STICK)),
   JUMP("Jump", Group.PLAY, key(KeyInput.KEY_SPACE), pad(PadButton.SOUTH)),

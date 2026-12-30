@@ -64,7 +64,8 @@ public class PlayerState extends GameAppState {
     jumping = controls.onPress(GameAction.JUMP, this::jump);
     character = app.getAssetManager().loadModel(MODEL);
     animation = new CharacterAnimationControl(() -> new Motion(climb.getPhase(),
-        input.isMoving(), input.isSprinting(), isPushing(), secondsInAir));
+        input.isMoving(), input.isSprinting(), isPushing(), secondsInAir,
+        input.isMovingBackwards(), input.isStrafeLeft(), input.isStrafeRight()));
     body = new BetterCharacterControl(CAPSULE_RADIUS, CAPSULE_HEIGHT, MASS);
     groundFriction = body.getRigidBody().getFriction();
     climb = new ClimbControl(input::climbInput);

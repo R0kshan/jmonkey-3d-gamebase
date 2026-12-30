@@ -62,12 +62,13 @@ CLIPS = {
     "Fall": Clip("Jump_Loop"),
     "PickUp": Clip("PickUp_Table"),
     "Hang": Clip("Climb_Idle_Loop", place=LEDGE),
-    "ShimmyLeft": Clip("Climb_Left_Loop", speed=SHIMMY_SPEED, place=LEDGE),
-    "ShimmyRight": Clip("Climb_Right_Loop", speed=SHIMMY_SPEED, place=LEDGE),
+    "ShimmyLeft": Clip("Jog_Left_Loop"),
+    "ShimmyRight": Clip("Jog_Right_Loop"),
     "ClimbUp": Clip("ClimbLedge", seconds=CLIMB_SECONDS, place=CLIMB_UP),
     "ClimbWallIdle": Clip("Climb_Idle_Loop", place=WALL),
     "ClimbWallUp": Clip("Climb_Up_Loop", speed=WALL_CLIMB_SPEED, place=WALL),
     "ClimbWallDown": Clip("Climb_Down_Loop", speed=WALL_CLIMB_SPEED, place=WALL),
+    "WalkBack": Clip("Jog_Bwd_Loop"),
 }
 
 
@@ -240,7 +241,7 @@ def export(rig):
 
 
 def main():
-    library = Path(sys.argv[1]) if len(sys.argv) > 1 else LIBRARY
+    library = Path(sys.argv[-1]) if len(sys.argv) > 1 else LIBRARY
     rig = build(library)
     export(rig)
     mesh = rig.children[0].data

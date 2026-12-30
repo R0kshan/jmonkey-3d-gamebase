@@ -8,7 +8,7 @@ import org.project.r0kshan.climb.ClimbPhase;
  * seconds since it last stood on something (0 on the ground).
  */
 public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolean pushing,
-    float airTime) {
+    float airTime, boolean backwards, boolean strafeLeft, boolean strafeRight) {
   private static final float FALL_DELAY = 0.5f;
 
   /** Whether the character is on a ledge; climbing animations then win over jumping. */
@@ -46,6 +46,12 @@ public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolea
     final CharacterClip clip;
     if (pushing) {
       clip = CharacterClip.PUSH;
+    } else if (strafeLeft) {
+      clip = CharacterClip.SHIMMY_LEFT;
+    } else if (strafeRight) {
+      clip = CharacterClip.SHIMMY_RIGHT;
+    } else if (backwards) {
+      clip = CharacterClip.BACKWARD;
     } else {
       clip = CharacterClip.RUN;
     }
