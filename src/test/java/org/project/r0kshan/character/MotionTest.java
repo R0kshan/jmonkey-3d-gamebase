@@ -33,13 +33,13 @@ public class MotionTest {
 
   @Test
   public void testShimmyLeftWinsOverRun() {
-    assertEquals(CharacterClip.SHIMMY_LEFT,
+    assertEquals(CharacterClip.STRAFE_LEFT,
         new Motion(ClimbPhase.NONE, true, false, false, 0f, false, true, false).clip());
   }
 
   @Test
   public void testShimmyRightWinsOverRun() {
-    assertEquals(CharacterClip.SHIMMY_RIGHT,
+    assertEquals(CharacterClip.STRAFE_RIGHT,
         new Motion(ClimbPhase.NONE, true, false, false, 0f, false, false, true).clip());
   }
 
@@ -51,7 +51,7 @@ public class MotionTest {
 
   @Test
   public void testStrafeWinsOverBackwards() {
-    assertEquals(CharacterClip.SHIMMY_LEFT,
+    assertEquals(CharacterClip.STRAFE_LEFT,
         new Motion(ClimbPhase.NONE, true, false, false, 0f, true, true, false).clip());
   }
 

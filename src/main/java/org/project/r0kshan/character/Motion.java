@@ -47,9 +47,9 @@ public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolea
     if (pushing) {
       clip = CharacterClip.PUSH;
     } else if (strafeLeft) {
-      clip = CharacterClip.SHIMMY_LEFT;
+      clip = CharacterClip.STRAFE_LEFT;
     } else if (strafeRight) {
-      clip = CharacterClip.SHIMMY_RIGHT;
+      clip = CharacterClip.STRAFE_RIGHT;
     } else if (backwards) {
       clip = CharacterClip.BACKWARD;
     } else {

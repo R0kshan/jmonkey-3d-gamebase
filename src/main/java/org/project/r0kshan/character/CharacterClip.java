@@ -12,6 +12,8 @@ public enum CharacterClip {
   HANG("Hang"),
   SHIMMY_LEFT("ShimmyLeft"),
   SHIMMY_RIGHT("ShimmyRight"),
+  STRAFE_LEFT("StrafeLeft"),
+  STRAFE_RIGHT("StrafeRight"),
   CLIMB_UP("ClimbUp"),
   CLIMB_WALL_IDLE("ClimbWallIdle"),
   CLIMB_WALL_UP("ClimbWallUp"),
