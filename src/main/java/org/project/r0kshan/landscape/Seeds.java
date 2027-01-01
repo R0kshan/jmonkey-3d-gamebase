@@ -13,6 +13,8 @@ public final class Seeds {
   private static final int LAST_SHIFT = 31;
   private static final int MANTISSA_SHIFT = 11;
   private static final double MANTISSA_UNIT = 0x1.0p-53;
+  private static final int FLOAT_SHIFT = 40;
+  private static final float FLOAT_UNIT = 0x1.0p-24f;
 
   private Seeds() {
     // Intentionally empty
@@ -21,6 +23,14 @@ public final class Seeds {
   /** A number between 0 included and 1 excluded for this seed and these indices. */
   public static double unit(final long seed, final long first, final long second) {
     return (mix(mix(mix(seed) ^ first) ^ second) >>> MANTISSA_SHIFT) * MANTISSA_UNIT;
+  }
+
+  /**
+   * A float between 0 included and 1 excluded for this seed and these indices. Casting
+   * {@link #unit} to a float would round the numbers closest to 1 up to 1.
+   */
+  public static float fraction(final long seed, final long first, final long second) {
+    return (mix(mix(mix(seed) ^ first) ^ second) >>> FLOAT_SHIFT) * FLOAT_UNIT;
   }
 
   /** Another seed derived from this one, for a separate stream of random numbers. */

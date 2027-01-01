@@ -40,4 +40,13 @@ public class NoiseTest {
       assertTrue(value >= 0 && value < 1);
     }
   }
+
+  @Test
+  void testSeededFloatsAreRepeatableAndBelowOne() {
+    assertEquals(Seeds.fraction(1, 2, 3), Seeds.fraction(1, 2, 3));
+    for (int index = 0; index < 100_000; index++) {
+      final float value = Seeds.fraction(index, index * 7L, 11);
+      assertTrue(value >= 0 && value < 1, "fraction " + value);
+    }
+  }
 }
