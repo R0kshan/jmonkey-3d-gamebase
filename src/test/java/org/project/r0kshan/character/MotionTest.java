@@ -77,6 +77,10 @@ public class MotionTest {
         new Motion(ClimbPhase.WALL_DESCENDING, true, false, false, 0f, false, false, false).clip());
     assertEquals(CharacterClip.CLIMB_WALL_IDLE,
         new Motion(ClimbPhase.WALL_HOLDING, false, false, false, 1f, false, false, false).clip());
+    assertEquals(CharacterClip.SHIMMY_LEFT,
+        new Motion(ClimbPhase.HANGING, false, false, false, 0f, false, true, false).clip());
+    assertEquals(CharacterClip.SHIMMY_RIGHT,
+        new Motion(ClimbPhase.WALL_CLIMBING, false, false, false, 0f, false, false, true).clip());
     assertTrue(new Motion(ClimbPhase.HANGING, false, false, false, 0f, false, false, false).isClimbing());
     assertFalse(motion(true, false, false, 0f).isClimbing());
   }

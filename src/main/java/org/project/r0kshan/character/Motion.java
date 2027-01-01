@@ -18,18 +18,29 @@ public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolea
 
   /** The full-body animation for this motion, when the character is not jumping. */
   public CharacterClip clip() {
-    if (climb != ClimbPhase.NONE && (strafeLeft || strafeRight)) {
-      return strafeLeft ? CharacterClip.SHIMMY_LEFT : CharacterClip.SHIMMY_RIGHT;
+    final CharacterClip result;
+    if (climb == ClimbPhase.NONE) {
+      result = groundClip();
+    } else if (strafeLeft) {
+      result = CharacterClip.SHIMMY_LEFT;
+    } else if (strafeRight) {
+      result = CharacterClip.SHIMMY_RIGHT;
+    } else {
+      result = climbClip();
     }
+    return result;
+  }
+
+  private CharacterClip climbClip() {
     return switch (climb) {
-      case NONE -> groundClip();
-      case HANGING -> strafeLeft ? CharacterClip.SHIMMY_LEFT : strafeRight ? CharacterClip.SHIMMY_RIGHT : CharacterClip.HANG;
+      case HANGING -> CharacterClip.HANG;
       case SHIMMYING_LEFT -> CharacterClip.SHIMMY_LEFT;
       case SHIMMYING_RIGHT -> CharacterClip.SHIMMY_RIGHT;
       case CLIMBING_UP -> CharacterClip.CLIMB_UP;
       case WALL_HOLDING -> CharacterClip.CLIMB_WALL_IDLE;
       case WALL_CLIMBING -> CharacterClip.CLIMB_WALL_UP;
       case WALL_DESCENDING -> CharacterClip.CLIMB_WALL_DOWN;
+      default -> CharacterClip.IDLE;
     };
   }
 
