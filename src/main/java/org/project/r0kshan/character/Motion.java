@@ -18,9 +18,12 @@ public record Motion(ClimbPhase climb, boolean moving, boolean sprinting, boolea
 
   /** The full-body animation for this motion, when the character is not jumping. */
   public CharacterClip clip() {
+    if (climb != ClimbPhase.NONE && (strafeLeft || strafeRight)) {
+      return strafeLeft ? CharacterClip.SHIMMY_LEFT : CharacterClip.SHIMMY_RIGHT;
+    }
     return switch (climb) {
       case NONE -> groundClip();
-      case HANGING -> CharacterClip.HANG;
+      case HANGING -> strafeLeft ? CharacterClip.SHIMMY_LEFT : strafeRight ? CharacterClip.SHIMMY_RIGHT : CharacterClip.HANG;
       case SHIMMYING_LEFT -> CharacterClip.SHIMMY_LEFT;
       case SHIMMYING_RIGHT -> CharacterClip.SHIMMY_RIGHT;
       case CLIMBING_UP -> CharacterClip.CLIMB_UP;

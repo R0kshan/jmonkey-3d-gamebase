@@ -69,9 +69,9 @@ public class PlayerState extends GameAppState {
     body = new BetterCharacterControl(CAPSULE_RADIUS, CAPSULE_HEIGHT, MASS);
     groundFriction = body.getRigidBody().getFriction();
     climb = new ClimbControl(input::climbInput);
-    character.addControl(animation);
     character.addControl(body);
     character.addControl(climb);
+    character.addControl(animation);
     camera = ThirdPersonCamera.follow(app.getCamera(), character, app.getInputManager(), input);
     rootNode().attachChild(character);
     physicsSpace().orElseThrow().add(body);

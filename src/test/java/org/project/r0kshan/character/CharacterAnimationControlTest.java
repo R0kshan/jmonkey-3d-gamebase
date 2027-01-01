@@ -79,6 +79,26 @@ public class CharacterAnimationControlTest {
   }
 
   @Test
+  public void testHangingWithStrafeInputShowsShimmy() {
+    motion.set(new Motion(ClimbPhase.HANGING, true, false, false, 0f, false, true, false));
+    advance(FRAME);
+    assertEquals("Climb_Left", playing(AnimComposer.DEFAULT_LAYER));
+    motion.set(new Motion(ClimbPhase.HANGING, true, false, false, 0f, false, false, true));
+    advance(FRAME);
+    assertEquals("Climb_Right", playing(AnimComposer.DEFAULT_LAYER));
+  }
+
+  @Test
+  public void testShimmyingPhaseShowsShimmy() {
+    motion.set(new Motion(ClimbPhase.SHIMMYING_LEFT, false, false, false, 0f, false, false, false));
+    advance(FRAME);
+    assertEquals("Climb_Left", playing(AnimComposer.DEFAULT_LAYER));
+    motion.set(new Motion(ClimbPhase.SHIMMYING_RIGHT, false, false, false, 0f, false, false, false));
+    advance(FRAME);
+    assertEquals("Climb_Right", playing(AnimComposer.DEFAULT_LAYER));
+  }
+
+  @Test
   public void testPickUpUsesTheUpperBodyOnlyAndOnce() {
     motion.set(RUNNING);
     advance(FRAME);
