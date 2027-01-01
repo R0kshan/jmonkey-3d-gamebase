@@ -144,7 +144,7 @@ public class ClimbControl extends AbstractControl {
         ledge = found;
         spatial.setLocalTranslation(next);
       });
-      phase = along.isPresent() ? ClimbPhase.shimmying(controls.sideways()) : ClimbPhase.HANGING;
+      phase = ClimbPhase.shimmying(controls.sideways());
     }
   }
 
