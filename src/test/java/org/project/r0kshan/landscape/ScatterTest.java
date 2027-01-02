@@ -13,9 +13,16 @@ import org.junit.jupiter.api.Test;
 /** Scenery stands where it should, the same way every time, and plenty of it. */
 public class ScatterTest {
   private static final int PATCH_CELLS = 32;
+  private static final long CRASHED_WORLD = 3_402_439_068_638_798_042L;
 
   private final Heightmap map =
       Heightmap.generate(LandscapeShape.defaults(11L).withSize(400f, 2f));
+
+  @Test
+  void testDrawsClosestToOneStillPickAModel() {
+    final Heightmap world = Heightmap.generate(LandscapeShape.defaults(CRASHED_WORLD));
+    assertFalse(Scatter.place(world, Scenery.PLANTS).isEmpty());
+  }
 
   @Test
   void testTheSameLandGetsTheSameScenery() {
