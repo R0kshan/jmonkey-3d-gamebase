@@ -100,14 +100,14 @@ final class Landforming {
    */
   private Mountain mountain(final long stream, final int index) {
     final Relief relief = shape.relief();
-    final float angle = (float) Seeds.unit(stream, index, MOUNTAIN_ANGLE) * FastMath.TWO_PI;
+    final float angle = Seeds.fraction(stream, index, MOUNTAIN_ANGLE) * FastMath.TWO_PI;
     final float reach = map.outlineRadius(angle);
     final float out = NEAREST_MOUNTAIN + (FARTHEST_MOUNTAIN - NEAREST_MOUNTAIN)
-        * (float) Seeds.unit(stream, index, MOUNTAIN_REACH);
-    final float wide = 1 + WIDTH_VARIATION * (2f * (float) Seeds.unit(stream, index,
+        * Seeds.fraction(stream, index, MOUNTAIN_REACH);
+    final float wide = 1 + WIDTH_VARIATION * (2f * Seeds.fraction(stream, index,
         MOUNTAIN_WIDTH) - 1);
     final float width = relief.mountainSize() * wide;
-    final float tall = 1 + HEIGHT_VARIATION * (2f * (float) Seeds.unit(stream, index,
+    final float tall = 1 + HEIGHT_VARIATION * (2f * Seeds.fraction(stream, index,
         MOUNTAIN_HEIGHT) - 1);
     final float carried = width * FastMath.tan(MOUNTAIN_SLOPE * FastMath.DEG_TO_RAD)
         / SMOOTH_STEP_RISE;

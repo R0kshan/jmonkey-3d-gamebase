@@ -96,7 +96,7 @@ public final class Scatter {
   /** The random numbers drawn for one square. */
   private record Draws(long stream, int column, int row) {
     /* default */ float get(final int draw) {
-      return (float) Seeds.unit(stream, column, (long) row * DRAWS + draw);
+      return Seeds.fraction(stream, column, (long) row * DRAWS + draw);
     }
   }
 }

@@ -9,6 +9,7 @@ import com.jme3.system.AppSettings;
 import com.jme3.system.JmeContext;
 import com.jme3.system.NativeLibraryLoader;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -128,9 +129,19 @@ public final class Headless<T extends SimpleApplication> {
     }
   }
 
-  /** Stops the app and waits until it has stopped. */
+  /**
+   * Stops the app and waits until it has stopped. If its thread died of an uncaught exception
+   * it never reports that it stopped, so the wait gives up instead of hanging the build.
+   */
   public void close() {
-    app.stop(true);
+    try {
+      CompletableFuture.runAsync(() -> app.stop(true)).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException(e);
+    } catch (ExecutionException | TimeoutException e) {
+      throw new IllegalStateException("The app did not stop; look for an uncaught exception", e);
+    }
   }
 
   /** An app with nothing in it but the game's assets, its controls and a sound listener. */

@@ -11,7 +11,7 @@ import org.project.r0kshan.climb.ClimbPhase;
 public class MotionTest {
   private static Motion motion(final boolean moving, final boolean sprinting,
       final boolean pushing, final float airTime) {
-    return new Motion(ClimbPhase.NONE, moving, sprinting, pushing, airTime);
+    return new Motion(ClimbPhase.NONE, moving, sprinting, pushing, airTime, false, false, false);
   }
 
   @Test
@@ -32,6 +32,30 @@ public class MotionTest {
   }
 
   @Test
+  public void testShimmyLeftWinsOverRun() {
+    assertEquals(CharacterClip.STRAFE_LEFT,
+        new Motion(ClimbPhase.NONE, true, false, false, 0f, false, true, false).clip());
+  }
+
+  @Test
+  public void testShimmyRightWinsOverRun() {
+    assertEquals(CharacterClip.STRAFE_RIGHT,
+        new Motion(ClimbPhase.NONE, true, false, false, 0f, false, false, true).clip());
+  }
+
+  @Test
+  public void testBackwardsWalk() {
+    assertEquals(CharacterClip.BACKWARD,
+        new Motion(ClimbPhase.NONE, true, false, false, 0f, true, false, false).clip());
+  }
+
+  @Test
+  public void testStrafeWinsOverBackwards() {
+    assertEquals(CharacterClip.STRAFE_LEFT,
+        new Motion(ClimbPhase.NONE, true, false, false, 0f, true, true, false).clip());
+  }
+
+  @Test
   public void testShortDropsDoNotLookLikeFalls() {
     assertEquals(CharacterClip.RUN, motion(true, false, false, 0.1f).clip());
     assertEquals(CharacterClip.FALL, motion(true, false, false, 0.6f).clip());
@@ -40,20 +64,24 @@ public class MotionTest {
 
   @Test
   public void testClimbingClipsWinOverEverythingElse() {
-    assertEquals(CharacterClip.HANG, new Motion(ClimbPhase.HANGING, true, true, true, 1f).clip());
+    assertEquals(CharacterClip.HANG, new Motion(ClimbPhase.HANGING, true, true, true, 1f, false, false, false).clip());
     assertEquals(CharacterClip.SHIMMY_LEFT,
-        new Motion(ClimbPhase.SHIMMYING_LEFT, true, false, false, 0f).clip());
+        new Motion(ClimbPhase.SHIMMYING_LEFT, true, false, false, 0f, false, false, false).clip());
     assertEquals(CharacterClip.SHIMMY_RIGHT,
-        new Motion(ClimbPhase.SHIMMYING_RIGHT, true, false, false, 0f).clip());
+        new Motion(ClimbPhase.SHIMMYING_RIGHT, true, false, false, 0f, false, false, false).clip());
     assertEquals(CharacterClip.CLIMB_UP,
-        new Motion(ClimbPhase.CLIMBING_UP, false, false, false, 0f).clip());
+        new Motion(ClimbPhase.CLIMBING_UP, false, false, false, 0f, false, false, false).clip());
     assertEquals(CharacterClip.CLIMB_WALL_UP,
-        new Motion(ClimbPhase.WALL_CLIMBING, true, false, false, 0f).clip());
+        new Motion(ClimbPhase.WALL_CLIMBING, true, false, false, 0f, false, false, false).clip());
     assertEquals(CharacterClip.CLIMB_WALL_DOWN,
-        new Motion(ClimbPhase.WALL_DESCENDING, true, false, false, 0f).clip());
+        new Motion(ClimbPhase.WALL_DESCENDING, true, false, false, 0f, false, false, false).clip());
     assertEquals(CharacterClip.CLIMB_WALL_IDLE,
-        new Motion(ClimbPhase.WALL_HOLDING, false, false, false, 1f).clip());
-    assertTrue(new Motion(ClimbPhase.HANGING, false, false, false, 0f).isClimbing());
+        new Motion(ClimbPhase.WALL_HOLDING, false, false, false, 1f, false, false, false).clip());
+    assertEquals(CharacterClip.SHIMMY_LEFT,
+        new Motion(ClimbPhase.HANGING, false, false, false, 0f, false, true, false).clip());
+    assertEquals(CharacterClip.SHIMMY_RIGHT,
+        new Motion(ClimbPhase.WALL_CLIMBING, false, false, false, 0f, false, false, true).clip());
+    assertTrue(new Motion(ClimbPhase.HANGING, false, false, false, 0f, false, false, false).isClimbing());
     assertFalse(motion(true, false, false, 0f).isClimbing());
   }
 

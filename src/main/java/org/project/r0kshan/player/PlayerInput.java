@@ -48,6 +48,21 @@ public class PlayerInput implements LookInput {
     return movement().lengthSquared() > 0;
   }
 
+  /** Whether the player wants to move backwards. */
+  public boolean isMovingBackwards() {
+    return active && value(GameAction.BACKWARD) > 0f;
+  }
+
+  /** Whether the player wants to strafe left. */
+  public boolean isStrafeLeft() {
+    return active && value(GameAction.LEFT) > 0f;
+  }
+
+  /** Whether the player wants to strafe right. */
+  public boolean isStrafeRight() {
+    return active && value(GameAction.RIGHT) > 0f;
+  }
+
   /** Whether sprint is held. */
   public boolean isSprinting() {
     return held(GameAction.SPRINT);

@@ -10,12 +10,15 @@ public enum CharacterClip {
   JUMP("Jump"),
   PICK_UP("PickUp"),
   HANG("Hang"),
-  SHIMMY_LEFT("ShimmyLeft"),
-  SHIMMY_RIGHT("ShimmyRight"),
+  SHIMMY_LEFT("Climb_Left"),
+  SHIMMY_RIGHT("Climb_Right"),
+  STRAFE_LEFT("StrafeLeft"),
+  STRAFE_RIGHT("StrafeRight"),
   CLIMB_UP("ClimbUp"),
   CLIMB_WALL_IDLE("ClimbWallIdle"),
   CLIMB_WALL_UP("ClimbWallUp"),
-  CLIMB_WALL_DOWN("ClimbWallDown");
+  CLIMB_WALL_DOWN("ClimbWallDown"),
+  BACKWARD("WalkBack");
 
   private final String clipName;
 

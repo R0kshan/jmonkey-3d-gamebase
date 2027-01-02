@@ -24,11 +24,14 @@ public final class Steering {
       final Vector3f walk = viewForward.multLocal(keys.z)
           .addLocal(viewLeft.multLocal(keys.x)).normalizeLocal();
       body.setWalkDirection(walk.mult(speed));
-      final Vector3f facing = body.getViewDirection();
-      final float yaw = turnToward(FastMath.atan2(facing.x, facing.z),
-          FastMath.atan2(walk.x, walk.z), TURN_SPEED * tpf);
-      body.setViewDirection(
-          new Quaternion().fromAngleAxis(yaw, Vector3f.UNIT_Y).mult(Vector3f.UNIT_Z));
+      final boolean movingForwardOnly = keys.z > 0f && Math.abs(keys.x) < 1e-5f;
+      if (movingForwardOnly) {
+        final Vector3f facing = body.getViewDirection();
+        final float yaw = turnToward(FastMath.atan2(facing.x, facing.z),
+            FastMath.atan2(walk.x, walk.z), TURN_SPEED * tpf);
+        body.setViewDirection(
+            new Quaternion().fromAngleAxis(yaw, Vector3f.UNIT_Y).mult(Vector3f.UNIT_Z));
+      }
     }
   }
 

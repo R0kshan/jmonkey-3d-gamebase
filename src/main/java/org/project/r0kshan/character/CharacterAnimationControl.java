@@ -84,6 +84,7 @@ public class CharacterAnimationControl extends AbstractControl {
     if (anim != null && anim.hasAnimClip(jump)) {
       anim.setCurrentAction(jump, AnimComposer.DEFAULT_LAYER, false);
       anim.getLayer(AnimComposer.DEFAULT_LAYER).setLooping(false);
+      anim.getLayer(AnimComposer.DEFAULT_LAYER).setTime(0f);
       jumpTimeLeft = (float) anim.getAnimClip(jump).getLength();
     }
   }
