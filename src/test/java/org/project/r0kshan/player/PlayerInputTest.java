@@ -119,4 +119,33 @@ public class PlayerInputTest {
     Setting.INVERT_Y.select(settings, 1);
     assertTrue(input.isInvertedY());
   }
+
+  @Test
+  public void testIsMovingBackwardsWhenBackwardPressed() {
+    pad.push(PadAxis.LEFT_Y, 1f);
+    frame();
+    assertTrue(input.isMovingBackwards());
+  }
+
+  @Test
+  public void testIsMovingBackwardsFalseWhenInactive() {
+    pad.push(PadAxis.LEFT_Y, 1f);
+    frame();
+    input.setActive(false);
+    assertFalse(input.isMovingBackwards());
+  }
+
+  @Test
+  public void testIsStrafeLeftWhenLeftPressed() {
+    pad.push(PadAxis.LEFT_X, -1f);
+    frame();
+    assertTrue(input.isStrafeLeft());
+  }
+
+  @Test
+  public void testIsStrafeRightWhenRightPressed() {
+    pad.push(PadAxis.LEFT_X, 1f);
+    frame();
+    assertTrue(input.isStrafeRight());
+  }
 }
