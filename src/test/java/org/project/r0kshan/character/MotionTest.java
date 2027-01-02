@@ -21,7 +21,7 @@ public class MotionTest {
   }
 
   @Test
-  public void testMovingRunsOrSprints() {
+  public void testMovingRunsRegardlessOfSprint() {
     assertEquals(CharacterClip.RUN, motion(true, false, false, 0f).clip());
     assertEquals(CharacterClip.RUN, motion(true, true, false, 0f).clip());
   }
@@ -32,13 +32,9 @@ public class MotionTest {
   }
 
   @Test
-  public void testShimmyLeftWinsOverRun() {
+  public void testStrafeLeftAndRightWinOverRun() {
     assertEquals(CharacterClip.STRAFE_LEFT,
         new Motion(ClimbPhase.NONE, true, false, false, 0f, false, true, false).clip());
-  }
-
-  @Test
-  public void testShimmyRightWinsOverRun() {
     assertEquals(CharacterClip.STRAFE_RIGHT,
         new Motion(ClimbPhase.NONE, true, false, false, 0f, false, false, true).clip());
   }

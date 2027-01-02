@@ -121,29 +121,19 @@ public class PlayerInputTest {
   }
 
   @Test
-  public void testIsMovingBackwardsWhenBackwardPressed() {
+  public void testIsMovingBackwardsRespectsActive() {
     pad.push(PadAxis.LEFT_Y, 1f);
     frame();
     assertTrue(input.isMovingBackwards());
-  }
-
-  @Test
-  public void testIsMovingBackwardsFalseWhenInactive() {
-    pad.push(PadAxis.LEFT_Y, 1f);
-    frame();
     input.setActive(false);
     assertFalse(input.isMovingBackwards());
   }
 
   @Test
-  public void testIsStrafeLeftWhenLeftPressed() {
+  public void testIsStrafeLeftAndRightDetected() {
     pad.push(PadAxis.LEFT_X, -1f);
     frame();
     assertTrue(input.isStrafeLeft());
-  }
-
-  @Test
-  public void testIsStrafeRightWhenRightPressed() {
     pad.push(PadAxis.LEFT_X, 1f);
     frame();
     assertTrue(input.isStrafeRight());
